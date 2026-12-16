@@ -16,12 +16,13 @@ import { CircleScreen } from './screens/circle'
 import { TricksScreen } from './screens/tricks'
 import { FaqScreen } from './screens/faq'
 import { MoreScreen } from './screens/more'
-
+import { ModosScreen } from './screens/ModosScreen'
 const NAV = [
   { to: 'inicio', label: 'Inicio', icon: Home, match: ['inicio'] },
   { to: 'aprender', label: 'Aprender', icon: BookOpen, match: ['aprender', 'modulo', 'examen'] },
   { to: 'acordes', label: 'Acordes', icon: Music, match: ['acordes', 'acorde'] },
   { to: 'piano', label: 'Piano', icon: Piano, match: ['piano', 'hoja'] },
+  { to: 'modos', label: 'Modos', icon: '🎲' },
   { to: 'mas', label: 'Más', icon: LayoutGrid, match: ['mas', 'circulo', 'trucos', 'preguntas'] },
 ]
 
@@ -68,8 +69,10 @@ export function TeoricApp() {
     case 'preguntas':
       screen = <FaqScreen />
       break
-    case 'mas':
-      screen = <MoreScreen />
+      case 'modos':
+  screen = <ModosScreen />
+  break
+   case 'mas':   screen = <MoreScreen />
       break
     default:
       screen = <HomeScreen />
