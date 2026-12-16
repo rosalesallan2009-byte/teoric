@@ -15,10 +15,15 @@ const TONOS = [
   { nombre: "Sib", relativo: "Gm", alt: "2b Sib Mib", acordes: "Bb - Cm - Dm - Eb - F - Gm" },
   { nombre: "Fa", relativo: "Dm", alt: "1b Sib", acordes: "F - Gm - Am - Bb - C - Dm" },
 ];
-
+const CUARTAS = [
+  TONOS[0], TONOS[11], TONOS[10], TONOS[9], TONOS[8], TONOS[7],
+  TONOS[6], TONOS[5], TONOS[4], TONOS[3], TONOS[2], TONOS[1],
+];
 export function CircleScreen() {
   const [sel, setSel] = useState(0);
   const t = TONOS[sel];
+    const [sel2, setSel2] = useState(0);
+  const c = CUARTAS[sel2];
   return (
     <div className="flex flex-col items-center">
       <h2 className="text-white text-xl font-bold mb-2">Círculo de Quintas</h2>
