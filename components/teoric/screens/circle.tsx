@@ -19,13 +19,37 @@ const CUARTAS = [
   TONOS[0], TONOS[11], TONOS[10], TONOS[9], TONOS[8], TONOS[7],
   TONOS[6], TONOS[5], TONOS[4], TONOS[3], TONOS[2], TONOS[1],
 ];
+const TUTORIAL = [
+  { titulo: "1. Círculos", texto: "Toca una bolita y te dice los acordes de ese tono. Amarillo = Quintas, Azul = Cuartas." },
+  { titulo: "2. Rueda de progresiones", texto: "Elige acordes y ármala en orden. Así construyes tu canción." },
+  { titulo: "3. Rueda de acordes", texto: "Elige un tono y te muestra sus 6 acordes. Toca uno para verlo." },
+  { titulo: "4. Generador", texto: "Dale a Generar y te da 4 acordes que suenan bien juntos." },
+  { titulo: "5. Progresiones famosas", texto: "Las que usan las canciones famosas. Tócalas y úsalas." },
+  { titulo: "6. Acordes de Paso", texto: "Elige: Estoy en Do, quiero ir a Lam. Y te da el acorde puente para llegar bonito." },
+];
 export function CircleScreen() {
   const [sel, setSel] = useState(0);
   const t = TONOS[sel];
     const [sel2, setSel2] = useState(0);
   const c = CUARTAS[sel2];
+    const [prog, setProg] = useState<string[]>(["C", "G", "Am", "F"]);
+  const ACORDES_BASE = ["C", "Dm", "Em", "F", "G", "Am", "B"];
+  const agregarAcorde = (acorde: string) => {
+    if (prog.length < 8) setProg([...prog, acorde]);
+  };
+    const [tonoRueda, setTonoRueda] = useState(0);
+  const acordesRueda = TONOS[tonoRueda].acordes.split(" - ");
   return (
     <div className="flex flex-col items-center">
+            <div className="w-full max-w-[360px] bg-[#111] rounded-2xl p-4 border border-[#333] mb-4">
+        <p className="text-white font-bold text-[16px]">¿Cómo funciona? 🎵</p>
+        {TUTORIAL.map((paso) => (
+          <div key={paso.titulo} className="mt-2">
+            <p className="text-yellow-400 font-bold text-[13px]">{paso.titulo}</p>
+            <p className="text-white/80 text-[12px]">{paso.texto}</p>
+          </div>
+        ))}
+      </div>
       <h2 className="text-white text-xl font-bold mb-2">Círculo de Quintas</h2>
       <div className="relative" style={{ width: 360, height: 360 }}>
         <svg width={360} height={360} viewBox="0 0 360 360" className="absolute inset-0">
@@ -119,6 +143,41 @@ export function CircleScreen() {
         <p className="text-white/80 text-[13px] mt-1">Alteraciones: {c.alt}</p>
         <p className="text-white font-bold text-[17px] mt-2 leading-7">{c.acordes}</p>
         <p className="text-white/60 text-[11px] mt-1">Toca una bolita del círculo para cambiar de tono</p>
+      </div>
+            <h2 className="text-white text-xl font-bold mb-2 mt-8">Rueda de Progresiones</h2>
+      <div className="w-full max-w-[360px] bg-[#111] rounded-2xl p-4 border border-[#333] text-center">
+        <p className="text-white/80 text-[13px]">Tu progresión:</p>
+        <p className="text-yellow-400 font-bold text-[18px] mt-1">{prog.join(" - ")}</p>
+        <div className="flex flex-wrap gap-2 justify-center mt-3">
+          {ACORDES_BASE.map((acorde) => (
+            <button key={acorde} onClick={() => agregarAcorde(acorde)} className="bg-[#222] text-white border border-[#555] rounded-full px-3 py-1 text-[13px] font-bold">
+              + {acorde}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2 justify-center mt-3">
+          <button onClick={() => setProg([])} className="bg-red-500 text-white rounded-full px-4 py-1 text-[13px] font-bold">Limpiar</button>
+          <button onClick={() => setProg(["C", "G", "Am", "F"])} className="bg-white text-black rounded-full px-4 py-1 text-[13px] font-bold">Ejemplo</button>
+        </div>
+        <p className="text-white/60 text-[11px] mt-2">Toca un acorde para agregarlo a tu progresión. Máximo 8.</p>
+      </div>
+            <h2 className="text-white text-xl font-bold mb-2 mt-8">Rueda de Acordes</h2>
+      <div className="w-full max-w-[360px] bg-[#111] rounded-2xl p-4 border border-[#333] text-center">
+        <p className="text-white/80 text-[13px]">Elige un tono:</p>
+        <div className="flex flex-wrap gap-2 justify-center mt-2">
+          {TONOS.map((tono, i) => (
+            <button key={tono.nombre} onClick={() => setTonoRueda(i)} className={`rounded-full px-3 py-1 text-[12px] font-bold border ${i === tonoRueda ? "bg-yellow-400 text-black border-yellow-400" : "bg-[#222] text-white border-[#555]"}`}>
+              {tono.nombre}
+            </button>
+          ))}
+        </div>
+        <p className="text-yellow-400 font-bold text-[16px] mt-3">Acordes de {TONOS[tonoRueda].nombre} Mayor</p>
+        <p className="text-white text-[13px] mt-1">Relativo: {TONOS[tonoRueda].relativo} - {TONOS[tonoRueda].alt}</p>
+        <div className="flex flex-wrap gap-2 justify-center mt-3">
+          {acordesRueda.map((acorde) => (
+            <span key={acorde} className="bg-white text-black rounded-full px-3 py-1 text-[13px] font-bold">{acorde}</span>
+          ))}
+        </div>
       </div>
     </div>
   );
