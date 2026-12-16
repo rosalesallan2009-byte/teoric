@@ -61,6 +61,13 @@ export function CircleScreen() {
           <p className="text-black/80 text-[13px] mt-1">Si estás en Do Mayor, tus acordes son: C - Dm - Em - F - G - Am. Si te mueves un paso a la derecha, a Sol Mayor, ya cambias a: G - Am - Bm - C - D - Em.</p>
           <p className="text-black/80 text-[13px] mt-1">Toca cualquier bolita del círculo y abajo te muestra su relativo y sus acordes.</p>
         </div>
+              <div className="mt-3 w-full max-w-[360px] bg-[#111] rounded-2xl p-4 border border-[#333] text-center">
+          <p className="text-yellow-400 font-bold text-[16px]">Acordes de {t.nombre} Mayor</p>
+          <p className="text-white text-[14px] mt-1">Relativo menor: {t.relativo}</p>
+          <p className="text-white/80 text-[13px] mt-1">Alteraciones: {t.alt}</p>
+          <p className="text-white font-bold text-[17px] mt-2 leading-7">{t.acordes}</p>
+          <p className="text-white/60 text-[11px] mt-1">Toca una bolita del círculo para cambiar de tono</p>
+        </div>
     </div>
   );
   }
