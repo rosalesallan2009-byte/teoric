@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { BookOpen, Home, LayoutGrid, Music, Piano } from 'lucide-react'
+import { BookOpen,Dices,Home, LayoutGrid, Music, Piano } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { href, useRoute } from '@/lib/router'
 import { touchStreak } from '@/lib/progress'
@@ -22,8 +22,7 @@ const NAV = [
   { to: 'aprender', label: 'Aprender', icon: BookOpen, match: ['aprender', 'modulo', 'examen'] },
   { to: 'acordes', label: 'Acordes', icon: Music, match: ['acordes', 'acorde'] },
   { to: 'piano', label: 'Piano', icon: Piano, match: ['piano', 'hoja'] },
-  { to: 'modos', label: 'Modos', icon: '🎲' },
-  { to: 'mas', label: 'Más', icon: LayoutGrid, match: ['mas', 'circulo', 'trucos', 'preguntas'] },
+   { to: 'modos', label: 'Modos', icon: Dices, match: ['modos'] }, { to: 'mas', label: 'Más', icon: LayoutGrid, match: ['mas', 'circulo', 'trucos', 'preguntas'] },
 ]
 
 export function TeoricApp() {
