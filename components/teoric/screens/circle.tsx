@@ -16,7 +16,7 @@ const TONOS = [
   { nombre: "Fa", relativo: "Dm", alt: "1b Sib", acordes: "F - Gm - Am - Bb - C - Dm" },
 ];
 
-export default function Circle() {
+export function Circle() {
   const [sel, setSel] = useState(0);
   const t = TONOS[sel];
   return (
