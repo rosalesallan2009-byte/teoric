@@ -84,3 +84,4 @@ export function ModosScreen() {
     </div>
   )
   }
+export default ModosScreen
