@@ -74,5 +74,51 @@ export function CircleScreen() {
           <p className="text-white/60 text-[11px] mt-1">Toca una bolita del círculo para cambiar de tono</p>
         </div>
     </div>
+          <h2 className="text-white text-xl font-bold mb-2 mt-8">Círculo de Cuartas</h2>
+      <div className="relative" style={{ width: 360, height: 360 }}>
+        <svg width={360} height={360} viewBox="0 0 360 360" className="absolute inset-0">
+          <circle cx={180} cy={180} r={135} fill="none" stroke="#333" strokeWidth={1} />
+          <circle cx={180} cy={180} r={65} fill="#111" stroke="#444" strokeWidth={1} />
+        </svg>
+        {CUARTAS.map((tono, i) => {
+          const ang = ((270 + i * 30) * Math.PI) / 180;
+          const x = 180 + 135 * Math.cos(ang);
+          const y = 180 + 135 * Math.sin(ang);
+          const activo = i === sel2;
+          return (
+            <button
+              key={tono.nombre}
+              onClick={() => setSel2(i)}
+              style={{ left: x - 26, top: y - 26 }}
+              className={`absolute w-[52px] h-[52px] rounded-full flex items-center justify-center border text-[13px] font-bold ${activo ? "bg-blue-400 text-black border-blue-400" : "bg-[#222] text-white border-[#555]"}`}
+            >
+              {tono.nombre}
+            </button>
+          );
+        })}
+        <div className="absolute flex flex-col items-center justify-center text-center p-2" style={{ width: 130, height: 130, left: 115, top: 115 }}>
+          <p className="text-blue-400 font-bold text-base">{c.nombre} Mayor</p>
+          <p className="text-white text-[11px]">Relativo: {c.relativo}</p>
+          <p className="text-white text-[11px]">{c.alt}</p>
+          <p className="text-white text-[10px] mt-1">{c.acordes}</p>
+        </div>
+      </div>
+
+      <div className="mt-4 w-full max-w-[360px] bg-white rounded-2xl p-4 border border-black/10">
+        <p className="text-black font-bold text-[15px]">¿Qué es?</p>
+        <p className="text-black/80 text-[13px] mt-1">Es el mismo círculo de Quintas, pero recorrido al revés, hacia la izquierda. Cada paso es una cuarta.</p>
+        <p className="text-black font-bold text-[15px] mt-3">¿Para qué sirve?</p>
+        <p className="text-black/80 text-[13px] mt-1">Para moverte hacia los tonos con bemoles, para practicar progresiones de jazz y para encontrar acordes que suenan bien juntos.</p>
+        <p className="text-black font-bold text-[15px] mt-3">Ejemplo claro:</p>
+        <p className="text-black/80 text-[13px] mt-1">Si estás en Do Mayor y vas una cuarta a la izquierda, llegas a Fa Mayor: F - Gm - Am - Bb - C - Dm. Si vas otra, llegas a Sib Mayor: Bb - Cm - Dm - Eb - F - Gm.</p>
+      </div>
+
+      <div className="mt-3 w-full max-w-[360px] bg-[#111] rounded-2xl p-4 border border-[#333] text-center">
+        <p className="text-blue-400 font-bold text-[16px]">Acordes de {c.nombre} Mayor</p>
+        <p className="text-white text-[14px] mt-1">Relativo menor: {c.relativo}</p>
+        <p className="text-white/80 text-[13px] mt-1">Alteraciones: {c.alt}</p>
+        <p className="text-white font-bold text-[17px] mt-2 leading-7">{c.acordes}</p>
+        <p className="text-white/60 text-[11px] mt-1">Toca una bolita del círculo para cambiar de tono</p>
+      </div>
   );
   }
