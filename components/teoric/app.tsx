@@ -82,5 +82,5 @@ export function ModosScreen() {
         </div>
       )}
     </div>
-  
+  )
   }
