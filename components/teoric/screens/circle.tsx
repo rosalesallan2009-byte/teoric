@@ -40,7 +40,7 @@ export function CircleScreen() {
     const [tonoRueda, setTonoRueda] = useState(0);
   const acordesRueda = TONOS[tonoRueda].acordes.split(" - ");
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex flex-col items-center bg-black min-h-screen w-full py-8 px-4">
             <div className="w-full max-w-[360px] bg-[#111] rounded-2xl p-4 border border-[#333] mb-4">
         <p className="text-white font-bold text-[16px]">¿Cómo funciona? 🎵</p>
         {TUTORIAL.map((paso) => (
