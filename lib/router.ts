@@ -1,0 +1,25 @@
+'use client'
+
+import { useSyncExternalStore } from 'react'
+
+function subscribe(cb: () => void) {
+  window.addEventListener('hashchange', cb)
+  return () => window.removeEventListener('hashchange', cb)
+}
+
+const getHash = () => window.location.hash.replace(/^#\/?/, '') || 'inicio'
+
+export function useRoute() {
+  const hash = useSyncExternalStore(subscribe, getHash, () => 'inicio')
+  const [path, query = ''] = hash.split('?')
+  const segments = path.split('/').filter(Boolean)
+  const params = new URLSearchParams(query)
+  return { segments, params, path }
+}
+
+export function navigate(to: string) {
+  window.location.hash = '/' + to.replace(/^\//, '')
+  window.scrollTo({ top: 0 })
+}
+
+export const href = (to: string) => '#/' + to.replace(/^\//, '')
