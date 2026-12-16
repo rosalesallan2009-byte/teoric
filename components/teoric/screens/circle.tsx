@@ -50,6 +50,17 @@ export function CircleScreen() {
           <p className="text-white text-[10px] mt-1">{t.acordes}</p>
         </div>
       </div>
+              <div className="mt-4 w-full max-w-[360px] bg-white rounded-2xl p-4 border border-black/10">
+          <p className="text-black font-bold text-[15px]">¿Qué es?</p>
+          <p className="text-black/80 text-[13px] mt-1">Es un mapa de todas las tonalidades. Te dice cuántos sostenidos o bemoles tiene cada tono y cuáles son sus acordes.</p>
+
+          <p className="text-black font-bold text-[15px] mt-3">¿Para qué sirve?</p>
+          <p className="text-black/80 text-[13px] mt-1">Para saber en qué tono estás, qué acordes puedes usar, y para cambiar una canción a otro tono sin perderte.</p>
+
+          <p className="text-black font-bold text-[15px] mt-3">Ejemplo claro:</p>
+          <p className="text-black/80 text-[13px] mt-1">Si estás en Do Mayor, tus acordes son: C - Dm - Em - F - G - Am. Si te mueves un paso a la derecha, a Sol Mayor, ya cambias a: G - Am - Bm - C - D - Em.</p>
+          <p className="text-black/80 text-[13px] mt-1">Toca cualquier bolita del círculo y abajo te muestra su relativo y sus acordes.</p>
+        </div>
     </div>
   );
   }
