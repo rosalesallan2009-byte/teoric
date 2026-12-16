@@ -73,7 +73,7 @@ export function CircleScreen() {
           <p className="text-white font-bold text-[17px] mt-2 leading-7">{t.acordes}</p>
           <p className="text-white/60 text-[11px] mt-1">Toca una bolita del círculo para cambiar de tono</p>
         </div>
-    </div>
+    
           <h2 className="text-white text-xl font-bold mb-2 mt-8">Círculo de Cuartas</h2>
       <div className="relative" style={{ width: 360, height: 360 }}>
         <svg width={360} height={360} viewBox="0 0 360 360" className="absolute inset-0">
@@ -120,5 +120,6 @@ export function CircleScreen() {
         <p className="text-white font-bold text-[17px] mt-2 leading-7">{c.acordes}</p>
         <p className="text-white/60 text-[11px] mt-1">Toca una bolita del círculo para cambiar de tono</p>
       </div>
+    </div>
   );
-  }
+      }
