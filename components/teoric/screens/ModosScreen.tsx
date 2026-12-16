@@ -60,5 +60,65 @@ const POOLS: Record<string, string[]> = {
   Feliz: ["C","F","G","Am","Em","Cmaj7","Fmaj7","G7"],
   Triste: ["Am","Em","Dm","F","C","Am7","Dm7","Em7"],
   Épica: ["Dm","Bb","F","C","Gm","Am","Eb","Bb"],
-  Oscura: ["Am","Dm","E","F","Bdim","Em","A","Dm
-          
+  Oscura: ["Am","Dm","E","F","Bdim","Em","A","Dm"],
+};
+
+export function ModosScreen() {
+  const [tab, setTab] = useState<"gen" | "famosas" | "paso">("gen");
+  const [animo, setAnimo] = useState("Todos");
+  const [generada, setGenerada] = useState<string[]>(["C", "G", "Am", "F"]);
+  const generar = () => {
+    const pool = POOLS[animo];
+    const nueva: string[] = [];
+    for (let i = 0; i < 4; i++) nueva.push(pool[Math.floor(Math.random() * pool.length)]);
+    setGenerada(nueva);
+  };
+  return (
+    <div className="flex flex-col items-center bg-black min-h-screen w-full py-8 px-4">
+      <h2 className="text-white text-xl font-bold mb-2">Modos</h2>
+      <p className="text-white/60 text-[13px] mb-4">Genera ideas para tus canciones</p>
+      <div className="w-full max-w-[360px] grid grid-cols-3 gap-1 bg-[#222] rounded-full p-1 mb-4">
+        <button onClick={() => setTab("gen")} className={tab === "gen" ? "bg-yellow-400 text-black rounded-full py-2 text-[12px] font-bold" : "text-white/70 py-2 text-[12px] font-bold"}>Generador</button>
+        <button onClick={() => setTab("famosas")} className={tab === "famosas" ? "bg-yellow-400 text-black rounded-full py-2 text-[12px] font-bold" : "text-white/70 py-2 text-[12px] font-bold"}>Famosas • 24</button>
+        <button onClick={() => setTab("paso")} className={tab === "paso" ? "bg-yellow-400 text-black rounded-full py-2 text-[12px] font-bold" : "text-white/70 py-2 text-[12px] font-bold"}>De Paso • 24</button>
+      </div>
+      {tab === "gen" && (
+        <div className="w-full max-w-[360px] bg-[#111] rounded-2xl p-4 border border-[#333] text-center">
+          <p className="text-white/80 text-[13px]">Elige un ánimo:</p>
+          <div className="flex flex-wrap justify-center gap-2 my-3">
+            {Object.keys(POOLS).map((a) => (
+              <button key={a} onClick={() => setAnimo(a)} className={animo === a ? "bg-yellow-400 text-black rounded-full px-3 py-1 text-[12px] font-bold" : "bg-[#222] text-white rounded-full px-3 py-1 text-[12px] font-bold"}>{a}</button>
+            ))}
+          </div>
+          <p className="text-white/80 text-[13px]">Tu progresión generada:</p>
+          <p className="text-yellow-400 font-bold text-[20px] mt-2">{generada.join(" - ")}</p>
+          <button onClick={generar} className="bg-yellow-400 text-black rounded-full px-6 py-2 text-[14px] font-bold mt-4">🎲 Generar • {animo}</button>
+          <p className="text-white/60 text-[11px] mt-2">Dale a Generar y te da 4 acordes que suenan bien juntos.</p>
+        </div>
+      )}
+      {tab === "famosas" && (
+        <div className="w-full max-w-[360px] flex flex-col gap-3">
+          {FAMOSAS.map(([nombre, prog, ejemplo]) => (
+            <div key={nombre} className="bg-[#111] rounded-2xl p-4 border border-[#333]">
+              <p className="text-white font-bold text-[14px]">{nombre}</p>
+              <p className="text-yellow-400 font-bold text-[18px]">{prog}</p>
+              <p className="text-white/60 text-[12px]">{ejemplo}</p>
+              <button onClick={() => { setGenerada(prog.split(" - ")); setTab("gen"); }} className="bg-[#222] text-white rounded-full px-4 py-1 text-[12px] font-bold mt-2">Usar esta</button>
+            </div>
+          ))}
+        </div>
+      )}
+      {tab === "paso" && (
+        <div className="w-full max-w-[360px] flex flex-col gap-3">
+          <p className="text-white/60 text-[12px] text-center">Un acorde De Paso es uno que pones en medio para llegar más suave al siguiente.</p>
+          {DE_PASO.map(([de, paso, a, por], i) => (
+            <div key={i} className="bg-[#111] rounded-2xl p-4 border border-[#333]">
+              <p className="text-white font-bold text-[18px]">{de} → <span className="text-yellow-400">{paso}</span> → {a}</p>
+              <p className="text-white/60 text-[12px]">{por}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+          }
