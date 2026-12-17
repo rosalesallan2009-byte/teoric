@@ -10,12 +10,11 @@ export const metadata: Metadata = {
   title: 'Teoric · Aprende piano',
   description: 'De tu primera nota a tocar como profesional. 4 niveles, 16 módulos, biblioteca de acordes, detector de acordes y círculo de quintas. Funciona sin internet.',
   generator: 'v0.app',
-  manifest: '/manifest.webmanifest',
+  manifest: '/manifest.json',
   applicationName: 'Teoric',
   appleWebApp: { capable: true, title: 'Teoric', statusBarStyle: 'default' },
   icons: {
-    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
-    apple: '/apple-icon.png',
+    icon: [{ url: '/IMG-20261217-WA9875.jpg', type: 'image/jpeg' }],
   },
 }
 
