@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
 
-export default function TeoriaPro() {
+export function TeoriaProScreen() {
   const [tab, setTab] = useState(0);
   const [vol, setVol] = useState(90);
   const [tonalidad, setTonalidad] = useState("Do");
@@ -41,7 +41,7 @@ export default function TeoriaPro() {
     C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196, A3: 220, B3: 246.94,
     C4: 261.63, Db4: 277.18, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23,
     G4: 392, Ab4: 415.3, A4: 440, Bb4: 466.16, B4: 493.88, C5: 523.25, Gb4: 369.99, "F#4": 369.99,
-  };
+  Ab3: 207.65, Bb3: 233.08,};
 
   function playTone(freq: number, dur = 1.2, when = 0) {
     initAudio();
@@ -60,9 +60,10 @@ export default function TeoriaPro() {
     });
   }
 
-  function playNotes(notes: string[], seq = false) {
+    function playNotes(notes: string[], seq = false) {
     if (seq) notes.forEach((n, i) => playTone(freqMap[n], 1.0, i * 0.6));
-    else notes.forEach((n) => playTone(freqMap
+    else notes.forEach((n) => playTone(freqMap[n], 1.2));
+    }
       function playChord(notes: string[]) { playNotes(notes, false); }
   function playSeq(chords: string[][]) {
     chords.forEach((ch, i) => ch.forEach((n) => playTone(freqMap[n], 1.3, i * 0.9)));
