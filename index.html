@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teoric - Piano</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#f4f1ff;color:#1a1a2e;padding-bottom:110px}
+header{padding:24px 20px 10px}
+header h1{font-size:32px;margin:0}
+header h1 span{color:#7c3aed}
+header p{color:#666;margin:6px 0 0}
+.page{display:none;padding:0 18px 20px}
+.page.active{display:block}
+.card{background:#fff;border-radius:24px;padding:22px;margin:20px 0;box-shadow:0 10px 30px rgba(0,0,0,.07)}
+.card h2{margin:0 0 6px;font-size:22px}
+.card p{color:#666;margin:0 0 16px;line-height:1.5}
+.badge{display:inline-block;background:#ede9fe;color:#6d28d9;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:10px}
+.btn{width:100%;border:0;border-radius:16px;padding:16px;font-size:16px;font-weight:800;cursor:pointer}
+.btn-purple{background:#7c3aed;color:#fff}
+.btn-dark{background:#1a1a2e;color:#fff}
+.btn-light{background:#f1f0ff;color:#4c1d95}
+select,input{width:100%;padding:14px;border-radius:14px;border:1.5px solid #e5e7eb;font-size:16px;margin:8px 0;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.chip{padding:10px 16px;border-radius:999px;background:#f1f0ff;cursor:pointer;font-weight:700}
+.chip.active{background:#7c3aed;color:#fff}
+.result{background:#f8f7ff;border-radius:18px;padding:18px;margin-top:14px;text-align:center}
+.result b{font-size:26px}
+.piano{display:flex;justify-content:center;margin:16px 0;gap:2px}
+.key{width:42px;height:110px;background:#fff;border:1.5px solid #ddd;border-radius:0 0 10px 10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-weight:800;font-size:12px}
+.key.on{background:#7c3aed;color:#fff}
+.flash{font-size:52px;text-align:center;margin:18px 0;font-weight:900}
+.list-item{background:#fff;border-radius:18px;padding:16px;margin:14px 0;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.05)}
+.modos-card{background:#fff;border-radius:26px;padding:26px;margin:26px 0;box-shadow:0 10px 30px rgba(0,0,0,.07)}
+.modos-card h3{font-size:24px;margin:0 0 8px}
+.modos-card p{color:#666;line-height:1.5}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #eee;padding:10px 6px}
+nav button{flex:1;border:0;background:transparent;padding:10px 2px;font-size:12px;font-weight:700;color:#888;cursor:pointer;border-radius:12px}
+nav button.active{background:#ede9fe;color:#6d28d9}
+.tabs{display:flex;gap:10px;overflow-x:auto;padding:6px 0}
+.tabs button{white-space:nowrap;padding:11px 18px;border-radius:999px;border:0;background:#eee;font-weight:700;cursor:pointer}
+.tabs button.active{background:#1a1a2e;color:#fff}
+.small{font-size:13px;color:#888;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<header><h1>Teoric <span>🎹</span></h1><p>¿Qué quieres practicar hoy? Elige un modo.</p></header>
+<div id="page-traductor" class="page active"><div class="card"><span class="badge">🔢 MODO TRADUCTOR</span><h2>Traductor de Números a Acordes</h2><p>¿Te dicen "1 - 6 - 4 - 5 en Sol"? Aquí lo traduces en 1 segundo.</p><label>Tono</label><select id="tono"><option value="C">Do (C)</option><option value="G" selected>Sol (G)</option><option value="D">Re (D)</option><option value="A">La (A)</option><option value="E">Mi (E)</option><option value="F">Fa (F)</option><option value="Bb">Sib (Bb)</option><option value="Eb">Mib (Eb)</option></select><label>Números (ej: 1 6 4 5)</label><input id="numeros" value="1 6 4 5"><button class="btn btn-purple" onclick="traducir()">Traducir →</button><div id="tradResult" class="result"><b>G - Em - C - D</b></div><p class="small">1 es tu casa, 6 es el triste, 4 abre, 5 crea tensión.</p></div></div>
+<div id="page-tarjetas" class="page"><div class="card"><span class="badge">🃏 MODO TARJETAS</span><h2>Tarjetas - Adivina el acorde</h2><p>Te muestra el nombre y tú adivinas las teclas.</p><div class="flash" id="tarjetaQ">G7</div><div id="tarjetaA" style="display:none;text-align:center"><b id="tarjetaAns" style="font-size:20px">Sol - Si - Re - Fa</b><br><span style="color:#666">Dedos: 1 - 2 - 3 - 5</span></div><button class="btn btn-dark" onclick="revelar()" id="btnRevelar">Revelar</button><button class="btn btn-light" onclick="siguienteTarjeta()" style="margin-top:10px">Siguiente →</button><p class="small" id="puntaje">Puntaje: 0</p></div></div>
+<div id="page-progresiones" class="page"><div class="card"><span class="badge">🔁 MODO PROGRESIONES</span><h2>Progresiones - Crea canciones</h2><p>Las de worship, pop y balada.</p><label>Tono</label><select id="tonoProg" onchange="renderProg()"><option value="C">Do (C)</option><option value="G" selected>Sol (G)</option><option value="D">Re (D)</option><option value="F">Fa (F)</option></select><div id="progList"></div></div></div>
+<div id="page-modos" class="page">
+<div class="modos-card"><span class="badge">🎲 GENERADOR</span><h3>Generador</h3><p>Genera ideas para tus canciones.</p><div class="chips"><span class="chip active" onclick="setMood('Todos',this)">Todos</span><span class="chip" onclick="setMood('Feliz',this)">Feliz</span><span class="chip" onclick="setMood('Triste',this)">Triste</span><span class="chip" onclick="setMood('Épica',this)">Épica</span><span class="chip" onclick="setMood('Oscura',this)">Oscura</span></div><div class="result"><b id="genProg">C - G - Am - F</b><br><span style="color:#666" id="genDesc">La de alabanzas • I - V - vi - IV</span></div><button class="btn btn-purple" onclick="generar()" style="margin-top:14px">🎲 Generar</button></div>
+<div class="modos-card"><span class="badge">⭐ FAMOSAS • 50</span><h3>Famosas</h3><p>Las progresiones de canciones famosas.</p><div class="list-item"><div><b>C - G - Am - F</b><br><span>Pop / Worship</span></div><b>→</b></div><div class="list-item"><div><b>G - Em - C - D</b><br><span>Balada</span></div><b>→</b></div><button class="btn btn-dark">Ver Famosas →</button></div>
+<div class="modos-card"><span class="badge">✨ DE PASO • 50</span><h3>De Paso</h3><p>Acordes de paso para sonar más pro.</p><div class="list-item"><div><b>C → E7 → Am</b><br><span>Para ir a Am</span></div><b>→</b></div><button class="btn btn-dark">Ver De Paso →</button></div>
+<div class="modos-card"><span class="badge">🔄 CAMBIAR</span><h3>Cambiar Tono</h3><p>Cambia de tono sin calcular.</p><input id="progCambiar" value="C G Am F"><select id="tonoNuevo"><option value="G">A Sol (G)</option><option value="D">A Re (D)</option><option value="F">A Fa (F)</option><option value="Bb">A Sib (Bb)</option></select><button class="btn btn-purple" onclick="cambiarTono()">Cambiar Tono →</button><div id="cambiarResult" class="result" style="display:none"><b id="cambiarOut"></b></div></div>
+</div>
+<nav><button class="active" onclick="show('traductor',this)">🔢<br>Traductor</button><button onclick="show('tarjetas',this)">🃏<br>Tarjetas</button><button onclick="show('progresiones',this)">🔁<br>Progresiones</button><button onclick="show('modos',this)">🎲<br>Modos</button></nav>
+<script>
+const ESCALAS={C:['C','Dm','Em','F','G','Am','Bdim'],G:['G','Am','Bm','C','D','Em','F#dim'],D:['D','Em','F#m','G','A','Bm','C#dim'],F:['F','Gm','Am','Bb','C','Dm','Edim'],A:['A','Bm','C#m','D','E','F#m','G#dim'],E:['E','F#m','G#m','A','B','C#m','D#dim'],Bb:['Bb','Cm','Dm','Eb','F','Gm','Adim'],Eb:['Eb','Fm','Gm','Ab','Bb','Cm','Ddim']};
+function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');window.scrollTo(0,0)}
+function traducir(){let tono=document.getElementById('tono').value;let nums=document.getElementById('numeros').value.trim().split(/[\s,-]+/);let escala=ESCALAS[tono]||ESCALAS['C'];let out=nums.map(n=>escala[parseInt(n)-1]||'?');document.getElementById('tradResult').innerHTML='<b>'+out.join(' - ')+'</b>'}
+let tarjetas=[{q:'G7',a:'Sol - Si - Re - Fa'},{q:'C',a:'Do - Mi - Sol'},{q:'Am',a:'La - Do - Mi'},{q:'F',a:'Fa - La - Do'},{q:'Bb',a:'Sib - Re - Fa'}];let ti=0,puntos=0;
+function revelar(){document.getElementById('tarjetaA').style.display='block';puntos+=10;document.getElementById('puntaje').innerText='Puntaje: '+puntos;document.getElementById('btnRevelar').innerText='¡Lo logré! +10'}
+function siguienteTarjeta(){ti=(ti+1)%tarjetas.length;document.getElementById('tarjetaQ').innerText=tarjetas[ti].q;document.getElementById('tarjetaAns').innerText=tarjetas[ti].a;document.getElementById('tarjetaA').style.display='none';document.getElementById('btnRevelar').innerText='Revelar'}
+function renderProg(){let tono=document.getElementById('tonoProg').value;let esc=ESCALAS[tono];let list=[['I - V - vi - IV','La de alabanzas','1-5-6-4'],['I - vi - IV - V','La de balada','1-6-4-5'],['vi - IV - I - V','La triste épica','6-4-1-5'],['I - IV - V','La básica','1-4-5']];document.getElementById('progList').innerHTML=list.map(p=>{let chords=p[2].split('-').map(n=>esc[parseInt(n)-1]);return '<div class="list-item"><div><b>'+chords.join(' - ')+'</b><br><span>'+p[1]+' • '+p[0]+'</span></div><b>▶</b></div>'}).join('')}renderProg();
+function setMood(m,el){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active')}
+let gens=[['C - G - Am - F','La de alabanzas'],['G - Em - C - D','Balada'],['Am - F - C - G','Épica'],['C - Am - F - G','Feliz']];
+function generar(){let g=gens[Math.floor(Math.random()*gens.length)];document.getElementById('genProg').innerText=g[0];document.getElementById('genDesc').innerText=g[1]}
+function cambiarTono(){let nuevo=document.getElementById('tonoNuevo').value;let esc=ESCALAS[nuevo];document.getElementById('cambiarResult').style.display='block';document.getElementById('cambiarOut').innerText=esc.slice(0,4).join(' - ')}
+traducir();
+</script>
+</body>
+                                                                                                                                                                                                                                                                                                                                                                                                             </html>
