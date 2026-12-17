@@ -17,7 +17,7 @@ import { TricksScreen } from './screens/tricks'
 import { FaqScreen } from './screens/faq'
 import { MoreScreen } from './screens/more'
 import { ModosScreen } from './screens/ModosScreen'
-const NAV = [
+const NAV = [import { TeoriaProScreen } from './screens/teoria-pro'
   { to: 'inicio', label: 'Inicio', icon: Home, match: ['inicio'] },
   { to: 'aprender', label: 'Aprender', icon: BookOpen, match: ['aprender', 'modulo', 'examen'] },
   { to: 'acordes', label: 'Acordes', icon: Music, match: ['acordes', 'acorde'] },
@@ -70,6 +70,9 @@ export function TeoricApp() {
       break
       case 'modos':
   screen = <ModosScreen />
+  break
+      case 'teoria-pro':
+  screen = <TeoriaProScreen />
   break
    case 'mas':   screen = <MoreScreen />
       break
