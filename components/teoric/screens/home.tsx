@@ -20,6 +20,7 @@ const SHORTCUTS = [
   { to: 'circulo', title: 'Círculo de quintas', text: 'Gíralo y mira los acordes' },
   { to: 'hoja', title: 'Hoja con puntos', text: 'Imprime tu escala' },
   { to: 'acordes', title: 'Biblioteca', text: '156 acordes con inversiones' },
+    { to: 'teoria-pro', title: 'Teoría Pro', text: '9 trucos con sonido fuerte + piano',  },
 ]
 
 export function HomeScreen() {
