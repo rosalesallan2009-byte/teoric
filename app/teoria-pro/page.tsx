@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
 
-export function TeoriaProScreen() {
+export default function TeoriaProScreen() {
   const [tab, setTab] = useState(0);
   const [vol, setVol] = useState(90);
   const [tonalidad, setTonalidad] = useState("Do");
