@@ -17,8 +17,8 @@ import { TricksScreen } from './screens/tricks'
 import { FaqScreen } from './screens/faq'
 import { MoreScreen } from './screens/more'
 import { ModosScreen } from './screens/ModosScreen'
-import { ModosScreen } from './screens/ModosScreen'
 import { TeoriaProScreen } from './screens/teoria-pro'
+const NAV = [
   { to: 'inicio', label: 'Inicio', icon: Home, match: ['inicio'] },
   { to: 'aprender', label: 'Aprender', icon: BookOpen, match: ['aprender', 'modulo', 'examen'] },
   { to: 'acordes', label: 'Acordes', icon: Music, match: ['acordes', 'acorde'] },
