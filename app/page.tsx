@@ -1,5 +1,10 @@
 import { TeoricApp } from '@/components/teoric/app'
+import { ThemeProvider } from '@/components/teoric/theme'
 
 export default function Page() {
-  return <TeoricApp />
+  return (
+    <ThemeProvider>
+      <TeoricApp />
+    </ThemeProvider>
+  )
 }
