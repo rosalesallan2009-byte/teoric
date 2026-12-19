@@ -18,7 +18,7 @@ export function MoreScreen() {
   return (
     <>
       <PageHeader title="Más" />
-      <button onClick={ponerOscuro} className="w-full bg-black text-white rounded-2xl p-3 text-left font-bold text-[13px]">Modo Oscuro</button>
+      <button onClick={() => dark ? ponerClaro() : ponerOscuro()} className={dark ? "w-full bg-white text-black rounded-2xl p-3 text-left font-bold text-[13px]" : "w-full bg-black text-white rounded-2xl p-3 text-left font-bold text-[13px]"}>{dark ? "☀️ Modo Claro - Volver a clarito" : "🌙 Modo Oscuro"}</button>
       <ul className="flex flex-col gap-2">
         {items.map(({ to, label, icon: Icon }) => (
           <li key={to}>
