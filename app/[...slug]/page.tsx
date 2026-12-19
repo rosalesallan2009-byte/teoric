@@ -1,10 +1,9 @@
-import { TeoricApp } from '@/components/teoric/app'
-import { ThemeProvider } from '@/components/teoric/theme'
-
-export default function Page() {
-  return (
-    <ThemeProvider>
-      <TeoricApp />
-    </ThemeProvider>
-  )
+"use client";
+import { useEffect } from "react";
+export default function SlugRedirect({ params }: any) {
+  useEffect(() => {
+    const slug = params?.slug?.join("/") || "";
+    window.location.replace("/#/" + slug);
+  }, [params]);
+  return null;
 }
