@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { Lock } from 'lucide-react'
 import { href } from '@/lib/router'
 import { useProgress } from '@/lib/progress'
@@ -8,11 +9,19 @@ import { btn, PageHeader, PlayButton } from '../ui'
 
 export function ModuleScreen({ id }: { id: number }) {
   const p = useProgress()
+  const [bloqueo, setBloqueo] = useState(true)
+
+  useEffect(() => {
+    const guardado = localStorage.getItem("teoric-bloqueo")
+    if (guardado === "off") setBloqueo(false)
+    else setBloqueo(true)
+  }, [])
+
   const m = MODULES.find((x) => x.id === id)
   if (!m) return <PageHeader title="Módulo no encontrado" back="aprender" />
   const level = LEVELS[m.level - 1]
 
-  if (m.id > p.unlocked) {
+  if (bloqueo && m.id > p.unlocked) {
     return (
       <>
         <PageHeader title={`M${m.id} ${m.title}`} back="aprender" />
