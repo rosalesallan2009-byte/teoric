@@ -47,14 +47,14 @@ export function ExamScreen({ id }: { id: number }) {
             <span className="text-3xl">/10</span>
           </span>
           <p className="text-pretty text-lg font-bold">
-            {result.passed ? (result.unlockedNew && m.id < 16 ? `¡Aprobado! Desbloqueaste el M${m.id + 1}` : '¡Aprobado!') : 'Te faltó poco. Repasa el módulo y vuelve a intentar.'}
+            {result.passed ? (result.unlockedNew && m.id < 24 ? `¡Aprobado! Desbloqueaste el M${m.id + 1}` : '¡Aprobado!') : 'Te faltó poco. Repasa el módulo y vuelve a intentar.'}
           </p>
           <span className="flex items-center gap-1 font-semibold">
             <Flame className="size-5" aria-hidden /> Racha: {p.streak} {p.streak === 1 ? 'día' : 'días'}
           </span>
         </section>
         <div className="flex flex-col gap-2">
-          {result.passed && m.id < 16 ? (
+          {result.passed && m.id < 24 ? (
             <a href={href(`modulo/${m.id + 1}`)} className={btn('black', 'lg')}>
               Ir al M{m.id + 1}
             </a>
@@ -89,13 +89,13 @@ export function ExamScreen({ id }: { id: number }) {
     }
     const grade = Math.round((score / questions.length) * 10)
     const passed = grade >= 7
-    const unlockedNew = passed && m.id === p.unlocked && m.id < 16
+    const unlockedNew = passed && m.id === p.unlocked && m.id < 24
     updateProgress((prev) => ({
       ...prev,
       lastGrade: grade,
       exams: prev.exams + 1,
       best: { ...prev.best, [m.id]: Math.max(prev.best[m.id] ?? 0, grade) },
-      unlocked: passed && m.id === prev.unlocked ? Math.min(17, prev.unlocked + 1) : prev.unlocked,
+      unlocked: passed && m.id === prev.unlocked ? Math.min(25, prev.unlocked + 1) : prev.unlocked,
     }))
     touchStreak()
     setResult({ grade, passed, unlockedNew })
