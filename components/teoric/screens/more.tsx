@@ -4,7 +4,7 @@ import { ArrowRight, CircleDot, ClipboardCheck, HelpCircle, Lightbulb, Printer, 
 import { href } from '@/lib/router'
 import { updateProgress, useProgress } from '@/lib/progress'
 import { btn, PageHeader } from '../ui'
-
+import { useTheme } from "../theme";
 export function MoreScreen() {
   const { ponerOscuro } = useTheme();
   const p = useProgress()
