@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { Check, Lock } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { href } from '@/lib/router'
@@ -9,9 +10,17 @@ import { PageHeader } from '../ui'
 
 export function LearnScreen() {
   const p = useProgress()
+  const [bloqueo, setBloqueo] = useState(true)
+
+  useEffect(() => {
+    const guardado = localStorage.getItem("teoric-bloqueo")
+    if (guardado === "off") setBloqueo(false)
+    else setBloqueo(true)
+  }, [])
+
   return (
     <>
-      <PageHeader title="Niveles y módulos" subtitle="Aprueba el examen de cada módulo con 7 o más para desbloquear el siguiente." />
+      <PageHeader title="Niveles y módulos" subtitle={bloqueo ? "Aprueba el examen de cada módulo con 7 o más para desbloquear el siguiente." : "Modo Libre: puedes entrar a cualquier módulo."} />
       {LEVELS.map((level) => (
         <section key={level.id} aria-labelledby={`nivel-${level.id}`} className="flex flex-col gap-3">
           <div className="flex items-center gap-3">
@@ -27,7 +36,7 @@ export function LearnScreen() {
           </div>
           <ul className="flex flex-col gap-2">
             {MODULES.filter((m) => m.level === level.id).map((m) => {
-              const locked = m.id > p.unlocked
+              const locked = bloqueo ? m.id > p.unlocked : false
               const passed = m.id < p.unlocked
               const best = p.best[m.id]
               const content = (
