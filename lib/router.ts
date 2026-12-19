@@ -13,7 +13,6 @@ function subscribe(cb: () => void) {
 
 const getHash = () => {
   if (typeof window === 'undefined') return 'inicio'
-  // Si entraste con /trucos sin #, lo convertimos a #/trucos
   if (!window.location.hash && window.location.pathname !== '/') {
     const p = window.location.pathname.replace(/^\//, '')
     window.location.replace('/#/' + p)
