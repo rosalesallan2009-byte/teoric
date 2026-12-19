@@ -35,9 +35,6 @@ export function TeoricApp() {
 
   useEffect(() => {
     touchStreak()
-    if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
-      navigator.serviceWorker.register('/sw.js').catch(() => {})
-    }
   }, [])
 
   let screen: React.ReactNode
