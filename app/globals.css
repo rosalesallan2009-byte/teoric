@@ -101,3 +101,15 @@
     margin: 0.5cm;
   }
 }
+.dark {
+  --background: #0A0A0A;
+  --foreground: #FFFFFF;
+  --card: #1A1A1A;
+  --card-foreground: #FFFFFF;
+  --secondary: #1A1A1A;
+  --secondary-foreground: #FFFFFF;
+  --muted: #1A1A1A;
+  --muted-foreground: #CCCCCC;
+  --border: #333333;
+}
+.dark body { background: #0A0A0A !important; color: #FFFFFF !important; }
