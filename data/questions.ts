@@ -76,6 +76,16 @@ const THEORY: Record<number, Draft[]> = {
     ),
   ],
   2: [
+    ...['pulgar', 'índice', 'medio', 'anular', 'meñique'].map((d, i, all) =>
+      mk(`¿Qué dedo es el número ${i + 1}?`, d, all.filter((x) => x !== d).slice(0, 3), `Dedo ${i + 1} = ${d}, igual en ambas manos.`),
+    ),
+    mk('¿Qué dedo pasa por debajo en una escala?', 'El pulgar (1)', ['El meñique (5)', 'El medio (3)', 'El índice (2)'], 'El pulgar pasa por debajo para seguir la escala.'),
+    mk('¿Cómo deben estar los dedos al tocar?', 'Curvos, como tomando una pelota', ['Planos y rectos', 'Tensos y duros', 'Con la uña'], 'Dedos curvos dan control y buen sonido.'),
+    mk('¿Qué mano suele tocar el bajo?', 'La izquierda', ['La derecha', 'Ninguna', 'Las dos siempre'], 'La izquierda toca el bajo.'),
+    mk('En la mano izquierda, ¿qué dedo es el 1?', 'El pulgar', ['El meñique', 'El índice', 'El anular'], 'En las dos manos el 1 es el pulgar.'),
+    mk('¿Qué dedos tocan una octava en la izquierda?', 'Meñique y pulgar (5 y 1)', ['Índice y medio', 'Pulgar e índice', 'Medio y anular'], 'Octava: meñique y pulgar, misma nota.'),
+  ],
+  3: [
     ...['C', 'D', 'E', 'F', 'G', 'A', 'B'].map((l, i) =>
       mk(`En cifrado, ¿qué nota es ${l}?`, ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'][i], ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'].filter((_, j) => j !== i).slice(i % 3, (i % 3) + 3), `${l} = ${['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'][i]} en cifrado americano.`),
     ),
@@ -86,16 +96,6 @@ const THEORY: Record<number, Draft[]> = {
     mk('¿Cuál es la fórmula de la escala mayor?', 'T-T-S-T-T-T-S', ['T-S-T-T-S-T-T', 'T-T-T-S-T-T-S', 'S-T-T-T-S-T-T'], 'La escala mayor es T-T-S-T-T-T-S.'),
     mk('¿Un tono equivale a cuántos semitonos?', '2', ['1', '3', '4'], 'Un tono son 2 semitonos.'),
   ],
-  3: [
-    ...['pulgar', 'índice', 'medio', 'anular', 'meñique'].map((d, i, all) =>
-      mk(`¿Qué dedo es el número ${i + 1}?`, d, all.filter((x) => x !== d).slice(0, 3), `Dedo ${i + 1} = ${d}, igual en ambas manos.`),
-    ),
-    mk('¿Qué dedo pasa por debajo en una escala?', 'El pulgar (1)', ['El meñique (5)', 'El medio (3)', 'El índice (2)'], 'El pulgar pasa por debajo para seguir la escala.'),
-    mk('¿Cómo deben estar los dedos al tocar?', 'Curvos, como tomando una pelota', ['Planos y rectos', 'Tensos y duros', 'Con la uña'], 'Dedos curvos dan control y buen sonido.'),
-    mk('¿Qué mano suele tocar el bajo?', 'La izquierda', ['La derecha', 'Ninguna', 'Las dos siempre'], 'La izquierda toca el bajo.'),
-    mk('En la mano izquierda, ¿qué dedo es el 1?', 'El pulgar', ['El meñique', 'El índice', 'El anular'], 'En las dos manos el 1 es el pulgar.'),
-    mk('¿Qué dedos tocan una octava en la izquierda?', 'Meñique y pulgar (5 y 1)', ['Índice y medio', 'Pulgar e índice', 'Medio y anular'], 'Octava: meñique y pulgar, misma nota.'),
-  ],
   4: [
     ...NAT.map((pc) => chordQ(pc, 'mayor', '% porque es mayor (4+3).')),
     ...NAT.map((pc) => chordQ(pc, 'menor', '% porque es menor (3+4).')),
@@ -104,14 +104,36 @@ const THEORY: Record<number, Draft[]> = {
     mk('¿Qué regla forma un acorde mayor?', '4+3 semitonos', ['3+4 semitonos', '3+3 semitonos', '4+4 semitonos'], 'Mayor: 4 semitonos y luego 3.'),
   ],
   5: [
+    mk('¿Qué hace el metrónomo?', 'Marca el pulso exacto', ['Toca la canción', 'Cambia los acordes', 'Apaga el piano'], 'El metrónomo te corrige si te aceleras o atrasas.'),
+    mk('¿Cuánto dura una corchea?', 'Medio tiempo', ['1 tiempo', '2 tiempos', '4 tiempos'], 'En un tiempo caben 2 corcheas.'),
+    mk('¿Qué es acentuar?', 'Tocar algunos golpes más fuerte', ['Tocar todo igual', 'Tocar suave siempre', 'No tocar'], 'Acentuar el 2 y el 4 le da groove.'),
+    mk('¿Qué es la síncopa?', 'Acentuar entre los tiempos, donde no se espera', ['Tocar todo en el tiempo', 'Tocar lento', 'Tocar sin ritmo'], 'Síncopa es lo que hace que suene a pop y latin.'),
+    mk('¿Qué es el tresillo?', '3 notas en el tiempo de 2', ['2 notas en tiempo de 3', '1 nota larga', 'Un acorde'], 'Tresillo suena a swing y balada con feeling.'),
+    mk('¿Cuál es el error más común en ritmo?', 'Acelerarse', ['Tocar lento', 'Contar en voz alta', 'Usar metrónomo'], 'Casi todos se aceleran sin darse cuenta.'),
+    mk('¿Por qué contar en voz alta?', 'Te obliga a estar a tiempo', ['Para cansarte', 'Para sonar fuerte', 'No sirve'], 'Si no cuentas, te pierdes.'),
+    mk('¿Qué es el silencio en música?', 'También es música, da respiro', ['Un error', 'No tocar nunca', 'Un acorde'], 'El silencio hace que lo siguiente suene más fuerte.'),
+  ],
+  6: [
+    mk('¿Qué toca la izquierda al acompañar?', 'El bajo, la raíz', ['La melodía', 'Nada', 'El pedal'], 'Sin bajo, el acompañamiento suena vacío.'),
+    mk('¿Qué es un arpegio?', 'Tocar las notas del acorde una por una', ['Tocar muy fuerte', 'Tocar sin pedal', 'Tocar dos acordes juntos'], 'Arpegio = acorde desarmado.'),
+    mk('¿Cuándo se cambia el pedal?', 'Al tocar el acorde nuevo: suelta y pisa', ['Nunca', 'Antes de tocar', 'Solo al final'], 'Toca el acorde nuevo, suelta y vuelve a pisar.'),
+    mk('¿Qué es una intro?', 'Lo que tocas antes de que entre la voz', ['El final', 'Un acorde', 'El pedal'], 'La intro prepara el ambiente y dice el tono.'),
+    mk('¿Cómo debe ser un final?', 'Claro, dejando sonar el último acorde', ['Cortado de golpe', 'Sin acorde', 'Muy rápido'], 'Deja sonar el último acorde, no lo cortes.'),
+    mk('¿Qué es tocar octavas en la izquierda?', 'Tocar la raíz en octava con 5 y 1', ['Tocar una sola nota', 'Tocar con la derecha', 'No tocar'], 'Da sonido lleno sin tocar más notas.'),
+    mk('¿Cómo debe sonar el acompañamiento?', 'Más suave que la voz', ['Más fuerte que la voz', 'Igual que la voz', 'Sin ritmo'], 'Si tapas la voz, no estás acompañando.'),
+    mk('¿Qué es dinámica suave y fuerte?', 'Verso suave, coro fuerte', ['Todo igual', 'Todo fuerte', 'Todo suave'], 'Las dinámicas le dan vida a la canción.'),
+  ],
+  7: [
     ...[0, 5, 7, 2].map((pc) => chordQ(pc, 'maj7', '% porque maj7 agrega la 7ma mayor.')),
     ...[0, 7, 2, 9].map((pc) => chordQ(pc, 'sus4', '% porque sus4 cambia la 3ra por la 4ta.')),
     ...[11, 2, 4].map((pc) => chordQ(pc, 'dim', '% porque son dos terceras menores.')),
     ...[0, 5, 7].map((pc) => chordQ(pc, 'aug', '% porque son dos terceras mayores.')),
     mk('¿Qué significa C/G?', 'Acorde C con Sol en el bajo', ['Acorde C y luego G', 'C menor con Sol', 'Mitad de C'], 'La nota después de la barra es el bajo.'),
     mk('¿Cuál es la 1ra inversión de C?', 'Mi - Sol - Do', ['Sol - Do - Mi', 'Do - Mi - Sol', 'Do - Sol - Mi'], 'La 1ra inversión empieza en la 3ra: Mi-Sol-Do.'),
+    mk('¿Qué es una tríada?', 'Acorde de 3 notas: raíz, 3ra y 5ta', ['Acorde de 2 notas', 'Un ritmo', 'Una escala'], 'Es la base de todos los acordes.'),
+    mk('¿Para qué sirven las inversiones?', 'Para no saltar con la mano', ['Para cambiar de canción', 'Para tocar más fuerte', 'Para afinar'], 'Usas la inversión más cercana.'),
   ],
-  6: [
+  8: [
     ...[7, 2, 5, 9].map((pc) => {
       const c = notesEs(buildScale(pc, 'mayor').notes.slice(0, 7))
       const w = [notesEs(buildScale(pc, 'menor').notes.slice(0, 7)), notesEs(buildScale((pc + 7) % 12, 'mayor').notes.slice(0, 7)), notesEs(buildScale(pc, 'armonica').notes.slice(0, 7))]
@@ -127,7 +149,7 @@ const THEORY: Record<number, Draft[]> = {
     mk('¿Qué nota cambia en la menor armónica de La?', 'Sol sube a Sol#', ['Fa sube a Fa#', 'Do baja a Si', 'Mi baja a Mib'], 'La armónica sube la 7ma: Sol#.'),
     mk('¿Cuántas notas tiene la pentatónica?', '5', ['7', '6', '4'], 'Penta = 5 notas.'),
   ],
-  7: [
+  9: [
     ...[0, 7, 2, 5, 9].flatMap((key) =>
       [4, 5].map((deg) => {
         const c = degreeChord(key, deg)
@@ -137,24 +159,38 @@ const THEORY: Record<number, Draft[]> = {
     ),
     mk('¿Qué cadencia es G-C?', 'Perfecta (5-1)', ['Amén (4-1)', 'Rota', 'Ninguna'], 'G-C es 5-1: cadencia perfecta.'),
     mk('¿Qué cadencia es F-C?', 'Amén (4-1)', ['Perfecta (5-1)', 'Jazz', 'Rota'], 'F-C es 4-1: cadencia plagal o Amén.'),
+    mk('¿Qué progresión es típica del pop?', '1-5-6-4', ['2-5-1', '1-1-1-1', '7-3-6'], 'El pop usa mucho 1-5-6-4.'),
+    mk('¿Por qué aprender con números?', 'Para tocar en cualquier tono', ['Para memorizar letras', 'Para no tocar', 'Para sonar fuerte'], 'Con números puedes cambiar de tono sin pensar en letras.'),
   ],
-  8: [
+  10: [
     ...MAJ_KEYS.map((key) => {
       const c = [1, 5, 1].map((d) => degreeChord(key, d)).join(' - ')
       const w = [[1, 4, 1], [1, 6, 1], [4, 5, 6]].map((ds) => ds.map((d) => degreeChord(key, d)).join(' - '))
       return mk(`¿Cuál es el final pro (1-5-1) en ${SHARP_ES[key]}?`, c, w, `Final pro en ${SHARP_ES[key]}: ${c}.`)
     }),
     mk('¿Qué toca normalmente la mano izquierda al acompañar?', 'El bajo', ['La melodía', 'Nada', 'Adornos'], 'La izquierda toca el bajo.'),
-    mk('¿Qué es un arpegio?', 'Tocar las notas del acorde una por una', ['Tocar muy fuerte', 'Tocar sin pedal', 'Tocar dos acordes juntos'], 'Arpegio = acorde desarmado.'),
-    mk('¿Cuándo se cambia el pedal?', 'Al tocar el acorde nuevo: suelta y pisa', ['Nunca', 'Antes de tocar', 'Solo al final'], 'Toca el acorde nuevo, suelta y vuelve a pisar.'),
+    mk('¿Qué es un relleno?', 'Notas en las pausas de la voz', ['Notas encima de la voz', 'Un acorde fuerte', 'Un error'], 'Nunca encima de la voz, solo en los huecos.'),
+    mk('¿Cuál es el error al acompañar?', 'Tapar al cantante', ['Tocar suave', 'Escuchar', 'Usar pedal'], 'Tu trabajo es que el cantante suene bien.'),
   ],
-  9: [
+  11: [
+    mk('¿Qué es el oído musical?', 'Reconocer notas y acordes solo escuchando', ['Un don con el que se nace', 'Tocar rápido', 'Leer partitura'], 'No es un don, se entrena con práctica diaria.'),
+    mk('¿Cómo suena un mayor?', 'Alegre', ['Triste', 'Sin sonido', 'Igual que menor'], 'Mayor alegre, menor triste.'),
+    mk('¿Cómo suena un menor?', 'Triste', ['Alegre', 'Sin sonido', 'Igual que mayor'], 'Menor suena triste.'),
+    mk('¿Por qué cantar lo que tocas?', 'Entrena tu oído y memoria', ['Para sonar fuerte', 'Para no tocar', 'No sirve'], 'Si puedes cantarlo, puedes tocarlo.'),
+    mk('¿Qué es transcribir?', 'Escuchar una melodía y tocarla', ['Escribir sin escuchar', 'Tocar sin escuchar', 'Copiar'], 'Empieza con melodías de 3 notas.'),
+    mk('¿Cuánto practicar oído al día?', '5 minutos todos los días', ['1 hora una vez al mes', 'Nunca', 'Solo en examen'], '5 minutos al día valen más que 1 hora a la semana.'),
+    mk('¿Qué te dice el bajo?', 'En qué acorde estás', ['Nada', 'El ritmo', 'El pedal'], 'Si escuchas el bajo, sabes el acorde.'),
+    mk('¿Cuál es el error al entrenar oído?', 'Adivinar sin escuchar', ['Escuchar 3 veces', 'Cantar', 'Practicar diario'], 'No adivines, escucha con calma.'),
+  ],
+  12: [
     ...[0, 7, 2].map((pc) => chordQ(pc, 'sus2', '% porque sus2 cambia la 3ra por la 2da.')),
     ...[0, 5, 7].map((pc) => chordQ(pc, 'add9', '% porque add9 agrega la 9na.')),
     ...[9, 2, 4].map((pc) => chordQ(pc, 'm7', '% porque m7 es menor con 7ma menor.')),
     ...[0, 7].map((pc) => chordQ(pc, '9', '% porque el 9 suma 7ma menor y 9na.')),
+    mk('¿Qué son las tensiones?', 'Notas extra 9, 11, 13 que dan color', ['Acordes sin color', 'Ritmos', 'Pedales'], 'No cambian el acorde, solo lo decoran.'),
+    mk('¿Cuál es el error con acordes modernos?', 'Usar muchos colores sin sentido', ['Usar uno por frase', 'Usar voicings', 'Usar sus'], 'Menos es más, un color por frase.'),
   ],
-  10: [
+  13: [
     ...[0, 5, 7, 2, 9].map((pc) => {
       const ch = buildChord(pc, pc === 2 || pc === 9 ? 'menor' : 'mayor')
       const n = ch.notes.map((x) => x.es)
@@ -167,9 +203,9 @@ const THEORY: Record<number, Draft[]> = {
       return mk(`¿Cuál es la 2da inversión de ${rootSymbol(pc)}?`, c, [[n[1], n[2], n[0]].join(' - '), n.join(' - '), [n[1], n[0], n[2]].join(' - ')], `2da inversión: empieza en la 5ta, ${c}.`)
     }),
     mk('¿Qué notas definen un acorde de séptima?', 'La 3ra y la 7ma', ['La raíz y la 5ta', 'Solo la raíz', 'La 5ta y la 9na'], 'Las notas guía son 3ra y 7ma.'),
-    mk('¿Para qué sirven las inversiones?', 'Para no saltar con la mano', ['Para cambiar de canción', 'Para tocar más fuerte', 'Para afinar'], 'Usas la inversión más cercana.'),
+    mk('¿Qué es un voicing?', 'Cómo acomodas las notas del acorde', ['Un ritmo', 'Un pedal', 'Una escala'], 'El mismo acorde puede sonar muy distinto.'),
   ],
-  11: [
+  14: [
     mk('¿Qué progresión es típica del pop?', '1-5-6-4', ['2-5-1', '1-1-1-1', '7-3-6'], 'El pop usa mucho 1-5-6-4.'),
     mk('¿Qué progresión es clave en el jazz?', '2-5-1', ['1-5-6-4', '1-4-1', '6-4-1'], 'El jazz se basa en 2-5-1.'),
     mk('¿Cuántos compases tiene el blues clásico?', '12', ['8', '16', '4'], 'Es el blues de 12 compases.'),
@@ -181,7 +217,7 @@ const THEORY: Record<number, Draft[]> = {
     mk('¿Qué ritmo romántico usa séptimas y novenas lento?', 'Bolero', ['Rock', 'Marcha', 'Reggaetón'], 'El bolero es lento y muy expresivo.'),
     mk('¿Qué tiene el swing del jazz?', 'Corcheas desiguales, largo-corto', ['Notas iguales', 'Sin tiempo', 'Solo negras'], 'El swing alarga la primera corchea.'),
   ],
-  12: [
+  15: [
     ...[0, 7, 2, 5, 9].map((pc) => {
       const c = notesEs(buildScale(pc, 'pentatonica').notes.slice(0, 5))
       const w = [notesEs(buildScale((pc + 7) % 12, 'pentatonica').notes.slice(0, 5)), notesEs(buildScale(pc, 'blues').notes.slice(0, 5)), notesEs(buildScale((pc + 4) % 12, 'pentatonica').notes.slice(0, 5))]
@@ -193,7 +229,17 @@ const THEORY: Record<number, Draft[]> = {
     mk('¿Qué es un adorno?', 'Una nota rápida que decora otra', ['Un acorde largo', 'Un pedal', 'Un error'], 'Adornos: notas de paso, mordentes, glissandos.'),
     mk('¿Cómo empezar a improvisar?', 'Con pocas notas', ['Con todas las notas', 'Muy rápido', 'Sin escuchar'], 'Pocas notas y bien puestas.'),
   ],
-  13: [
+  16: [
+    mk('¿Qué es clave de sol?', 'Para la mano derecha, agudos', ['Para la izquierda', 'Un acorde', 'Un ritmo'], 'Sol derecha, Fa izquierda.'),
+    mk('¿Qué es clave de fa?', 'Para la mano izquierda, graves', ['Para la derecha', 'Un acorde', 'Un ritmo'], 'Fa es graves.'),
+    mk('¿Qué es 4/4?', '4 tiempos por compás', ['3 tiempos', '6 tiempos', '1 tiempo'], '4/4 tiene 4, 3/4 tiene 3 como vals.'),
+    mk('¿Qué es una ligadura?', 'Une dos notas y las hace durar más', ['Separa notas', 'Un acorde', 'Un ritmo'], 'La ligadura alarga.'),
+    mk('¿Qué hace el puntillo?', 'Agrega la mitad del valor', ['Quita valor', 'No hace nada', 'Cambia el tono'], 'Blanca con puntillo dura 3 tiempos.'),
+    mk('¿Cuál es el error al leer?', 'No contar', ['Contar en voz alta', 'Usar metrónomo', 'Leer lento'], 'Sin contar, te pierdes.'),
+    mk('¿Cómo se ven los acordes en partitura?', 'Notas apiladas', ['Una sola nota', 'Sin notas', 'Solo ritmo'], 'Léelas como bloque, es un acorde.'),
+    mk('¿Cómo se lee con dos manos?', 'Primero cada mano sola, luego juntas lento', ['Juntas rápido', 'Solo derecha', 'Sin practicar'], 'Primero separado, luego junto.'),
+  ],
+  17: [
     ...([[2, 'A7'], [4, 'B7'], [5, 'C7'], [7, 'D7'], [9, 'E7']] as [number, string][]).map(([pc, d]) => {
       const target = buildChord(pc, pc === 5 || pc === 7 ? 'mayor' : 'menor').symbol
       const wrong = ['A7', 'B7', 'C7', 'D7', 'E7', 'G7'].filter((x) => x !== d).slice(0, 3)
@@ -204,8 +250,10 @@ const THEORY: Record<number, Draft[]> = {
     ),
     mk('¿Qué es el intercambio modal?', 'Tomar acordes del tono menor paralelo', ['Cambiar de instrumento', 'Tocar sin bajo', 'Subir la velocidad'], 'Ej: Fm prestado en Do mayor.'),
     mk('¿Qué acorde ayuda a modular de Do a Re?', 'A7', ['F', 'Em', 'Bdim'], 'A7 es el 5 de Re y te lleva allí.'),
+    mk('¿Qué es un acorde alterado?', 'Dominante con 5ta o 9na alteradas', ['Acorde simple', 'Un ritmo', 'Una escala'], 'G7#5 suena con mucha tensión.'),
+    mk('¿Qué es un acorde de paso?', 'Acorde breve entre dos principales', ['Acorde largo', 'Un ritmo', 'Un pedal'], 'Suaviza el cambio, como C-C/E-F.'),
   ],
-  14: [
+  18: [
     mk('¿Qué sonido es tipo nube, ideal para worship?', 'Pad', ['Organ', 'Grand Piano', 'Bass'], 'El Pad crea un colchón de fondo.'),
     mk('¿Qué hace la función Split?', 'Divide el teclado en dos sonidos', ['Mezcla dos sonidos', 'Graba', 'Sube el volumen'], 'Split: bajo a la izquierda, piano a la derecha.'),
     mk('¿Qué hace Dual o Layer?', 'Suena dos sonidos a la vez', ['Divide el teclado', 'Apaga el piano', 'Cambia de tono'], 'Layer suma dos sonidos, ej. Piano+Strings.'),
@@ -216,7 +264,7 @@ const THEORY: Record<number, Draft[]> = {
     mk('¿Qué sonido es el más versátil?', 'Grand Piano', ['Pad', 'Choir', 'Synth'], 'El piano de cola sirve para casi todo.'),
     mk('¿Para qué sirven los ritmos del teclado?', 'Practicar a tiempo', ['Afinar', 'Cambiar de sonido', 'Grabar video'], 'Te mantienen en el pulso.'),
   ],
-  15: [
+  19: [
     mk('¿Qué es un remate?', 'El golpe final de una frase', ['Un acorde suave', 'La intro', 'Un error'], 'El remate da energía al cierre.'),
     mk('¿Qué es un intermedio?', 'Un puente instrumental entre partes', ['El final', 'La primera nota', 'El pedal'], 'Une verso y coro sin voz.'),
     mk('¿Qué final suave es elegante?', 'Cmaj7 lento', ['Cdim rápido', 'Bdim', 'C+ cortado'], 'Cmaj7 lento cierra con dulzura.'),
@@ -228,7 +276,7 @@ const THEORY: Record<number, Draft[]> = {
     mk('¿Qué es la composición?', 'Crear canciones con progresión y melodía', ['Copiar una canción', 'Afinar el piano', 'Tocar escalas'], 'Componer es crear tu propia música.'),
     mk('¿Qué intro es fácil y efectiva?', 'La progresión del coro suave', ['Un acorde disminuido', 'Silencio', 'Una escala cromática'], 'Usar el coro prepara la canción.'),
   ],
-  16: [
+  20: [
     mk('¿Cómo se tocan verso y coro?', 'Verso suave, coro fuerte', ['Todo fuerte', 'Todo suave', 'Verso fuerte, coro suave'], 'Las dinámicas hacen crecer la canción.'),
     mk('¿Cómo subir la velocidad?', 'Lento primero y subir de 5 en 5 BPM', ['Empezar rápido', 'Sin metrónomo', 'Saltar partes'], 'Lento es rápido.'),
     mk('Si fallas en vivo, ¿qué haces?', 'Sigues sin parar', ['Te detienes', 'Empiezas de nuevo', 'Haces caras'], 'Nadie lo nota si no paras.'),
@@ -239,9 +287,47 @@ const THEORY: Record<number, Draft[]> = {
     mk('¿Qué es la adaptación?', 'Cambiar tono o estilo según quien cante', ['Tocar siempre igual', 'No escuchar', 'Usar solo un tono'], 'Un buen pianista se adapta.'),
     mk('¿Qué es la expresión?', 'Dar emoción con tiempo, pedal y volumen', ['Tocar todo igual', 'Tocar más notas', 'Tocar sin pedal'], 'Expresión = emoción.'),
   ],
+  21: [
+    mk('¿Qué es groove?', 'Sensación de que la música te mueve', ['Tocar cuadrado', 'Tocar sin ritmo', 'Un acorde'], 'No es tocar perfecto, es tocar con sensación.'),
+    mk('¿Qué es swing?', 'Corcheas con vaivén, larga-corta', ['Corcheas parejas', 'Sin ritmo', 'Un acorde'], 'Así suena jazz y blues.'),
+    mk('¿Qué es subdivisión?', 'Contar los tiempos pequeños dentro de cada tiempo', ['Contar solo 1-2-3-4', 'No contar', 'Un acorde'], '1-y-2-y-3-y-4-y.'),
+    mk('¿Qué es tocar cuadrado?', 'Tocar todo parejo, sin groove', ['Tocar con groove', 'Tocar con swing', 'Tocar con acentos'], 'Para no sonar cuadrado, acentúa el 2 y el 4.'),
+    mk('¿Qué es polirritmia 3 contra 2?', 'Una mano toca 3 y la otra 2 al mismo tiempo', ['Las dos tocan igual', 'Sin ritmo', 'Un acorde'], 'Entrena tu cerebro.'),
+    mk('¿Qué es click en vivo?', 'Metrónomo en el oído para no perderse', ['Un acorde', 'Un pedal', 'Un ritmo sin tiempo'], 'Practica con click.'),
+    mk('¿Cómo cambia el tempo la emoción?', 'Lento suena triste, rápido alegre', ['No cambia nada', 'Siempre igual', 'No importa'], 'Elige tempo según lo que quieres transmitir.'),
+    mk('¿Qué es síncopa avanzada?', 'Acentuar entre tiempos en patrones complejos', ['Tocar en el tiempo', 'Tocar lento', 'Sin ritmo'], 'Así suena latin, gospel y funk.'),
+  ],
+  22: [
+    mk('¿Qué haces al entrar al escenario?', 'Entras tranquilo, sonríes, respiras', ['Entras corriendo', 'Empiezas sin respirar', 'No miras'], 'No empieces corriendo.'),
+    mk('¿Qué haces si fallas en vivo?', 'Sigues', ['Paras', 'Te vas', 'Pones cara de error'], 'Si sigues, nadie lo nota.'),
+    mk('¿Cuál es el error en vivo?', 'Tocar muy fuerte por nervios', ['Tocar suave', 'Escuchar monitor', 'Mirar al público'], 'Toca al 70%, no al 100%.'),
+    mk('¿Qué es el monitor?', 'Lo que te devuelve tu sonido', ['Un pedal', 'Un acorde', 'Un ritmo'], 'Si no te escuchas, pide que te suban un poquito.'),
+    mk('¿Cómo debe ser el final en vivo?', 'Claro, fuerte, deja sonar y levanta manos', ['Cortado', 'Sin acorde', 'Dudoso'], 'Que la gente sepa que terminó.'),
+    mk('¿Por qué tocar frente a alguien antes?', 'Para entrenar los nervios', ['Para no practicar', 'No sirve', 'Para presumir'], 'Toca frente a familia antes de vivo.'),
+    mk('¿Cómo te comunicas con la banda?', 'Con miradas y gestos', ['Gritando', 'Sin mirar', 'No te comunicas'], 'Avisa con la cabeza.'),
+    mk('¿Qué debes llevar al escenario?', 'Tus cables, pedal y adaptador', ['Nada', 'Solo piano', 'Depender de otros'], 'El profesional lleva todo.'),
+  ],
+  23: [
+    mk('¿Qué es grabar?', 'Guardar tu música para que otros la escuchen', ['Tocar en vivo', 'No tocar', 'Un acorde'], 'Puedes grabar con celular.'),
+    mk('¿Qué es MIDI?', 'Información: qué nota, cuánto duró, con qué fuerza', ['Sonido grabado', 'Un acorde', 'Un ritmo'], 'Con MIDI puedes cambiar el sonido después.'),
+    mk('¿Qué es audio?', 'Sonido grabado, no lo puedes cambiar', ['Información', 'Un acorde', 'Un ritmo'], 'Audio no se puede cambiar, MIDI sí.'),
+    mk('¿Cuál es el error al grabar?', 'Grabar con ruido de fondo', ['Grabar en silencio', 'Usar celular', 'Escucharte'], 'Graba en silencio, puertas cerradas.'),
+    mk('¿Qué es editar?', 'Cortar errores, ajustar volumen, poner reverb', ['Hacer trampa', 'No grabar', 'Tocar mal'], 'Editar es limpiar tu grabación.'),
+    mk('¿Qué es mezclar?', 'Equilibrar piano, voz, bajo', ['Subir todo', 'Bajar todo', 'No tocar'], 'Que ninguno tape al otro.'),
+    mk('¿Cuánto reverb en grabación?', '20-30%', ['80-100%', '0%', '100%'], 'Mucho suena a iglesia vacía.'),
+    mk('¿Qué es un cover?', 'Tocar una canción que ya existe con tu estilo', ['Crear canción nueva', 'Copiar sin crédito', 'No tocar'], 'Es la mejor forma de practicar grabación.'),
+  ],
+  24: [
+    mk('¿Qué es tu estilo?', 'Tu forma de tocar: acordes, ritmo, dinámicas', ['Copiar a otro', 'Tocar sin pensar', 'Un acorde'], 'No se copia, se construye con el tiempo.'),
+    mk('¿Cuánto tocar al día?', '20 minutos todos los días', ['2 horas un día a la semana', '0 minutos', 'Solo en examen'], 'La constancia hace al maestro.'),
+    mk('¿Con quién compararte?', 'Contigo de hace 3 meses', ['Con otros', 'Con profesionales', 'Con nadie'], 'Compararte con otros te frustra.'),
+    mk('¿Cuál es el reto final?', '3 canciones + improvisación 1 min + grabarlo', ['1 acorde', 'No tocar', 'Solo teoría'], 'Si lo logras, ¡eres Maestro!'),
+    mk('¿Cuántas canciones debe tener tu repertorio dominado?', '10 perfectas, no 50 a medias', ['50 a medias', '0', '1'], 'Mejor 10 perfectas.'),
+    mk('¿Qué hacer cuando no tienes ganas?', 'Tocar 10 minutos aunque sea', ['No tocar', 'Dejar el piano', 'Esperar motivación'], 'La motivación se acaba, la disciplina queda.'),
+  ],
 }
 
-const TARGET = [19, 19, 19, 18]
+const TARGET = [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16]
 
 function topicDrafts(moduleIndex: number): Draft[] {
   const mod = MODULES[moduleIndex]
@@ -254,7 +340,7 @@ function topicDrafts(moduleIndex: number): Draft[] {
 }
 
 export const QUESTIONS: Question[] = MODULES.flatMap((mod, idx) => {
-  const target = TARGET[idx % 4]
+  const target = TARGET[idx % 24]
   const theory = THEORY[mod.id] ?? []
   const topics = topicDrafts(idx)
   const drafts: Draft[] = []
