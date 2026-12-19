@@ -1,6 +1,7 @@
 'use client'
 
-import { ArrowRight, CircleDot, ClipboardCheck, HelpCircle, Lightbulb, Printer, WifiOff } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowRight, CircleDot, ClipboardCheck, HelpCircle, Lightbulb, Printer, WifiOff, Lock, Unlock } from 'lucide-react'
 import { href } from '@/lib/router'
 import { updateProgress, useProgress } from '@/lib/progress'
 import { btn, PageHeader } from '../ui'
@@ -8,6 +9,19 @@ import { useTheme } from "../theme";
 export function MoreScreen() {
   const { dark, ponerOscuro, ponerClaro } = useTheme();
   const p = useProgress()
+  const [bloqueo, setBloqueo] = useState(true)
+
+  useEffect(() => {
+    const guardado = localStorage.getItem("teoric-bloqueo")
+    if (guardado === "off") setBloqueo(false)
+  }, [])
+
+  const cambiarBloqueo = () => {
+    const nuevo = !bloqueo
+    setBloqueo(nuevo)
+    localStorage.setItem("teoric-bloqueo", nuevo ? "on" : "off")
+  }
+
   const items = [
     { to: 'circulo', label: 'Círculo de quintas', icon: CircleDot },
     { to: 'trucos', label: 'Trucos del piano', icon: Lightbulb },
@@ -19,6 +33,18 @@ export function MoreScreen() {
     <>
       <PageHeader title="Más" />
       <button onClick={() => dark ? ponerClaro() : ponerOscuro()} className="w-full bg-[#FFD400] text-black rounded-2xl p-3 text-left font-bold text-[13px]">{dark ? "☀️ Modo Claro - Volver a clarito" : "🌙 Modo Oscuro"}</button>
+
+      <button onClick={cambiarBloqueo} className="w-full flex justify-between items-center bg-card border-2 border-foreground rounded-2xl p-3 text-left font-bold text-[13px]">
+        <span className="flex items-center gap-2">
+          {bloqueo ? <Lock className="size-5" /> : <Unlock className="size-5" />}
+          {bloqueo ? "🔒 Exámenes Bloqueados" : "🔓 Exámenes Libres"}
+        </span>
+        <span>{bloqueo ? "ON" : "OFF"}</span>
+      </button>
+      <p className="text-[12px] text-muted-foreground px-1">
+        {bloqueo ? "Tienes que pasar un examen para desbloquear el siguiente." : "Puedes entrar a cualquier examen, libre."}
+      </p>
+
       <ul className="flex flex-col gap-2">
         {items.map(({ to, label, icon: Icon }) => (
           <li key={to}>
