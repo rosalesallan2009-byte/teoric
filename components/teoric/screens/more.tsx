@@ -6,6 +6,7 @@ import { updateProgress, useProgress } from '@/lib/progress'
 import { btn, PageHeader } from '../ui'
 
 export function MoreScreen() {
+  const { ponerOscuro } = useTheme();
   const p = useProgress()
   const items = [
     { to: 'circulo', label: 'Círculo de quintas', icon: CircleDot },
@@ -17,6 +18,7 @@ export function MoreScreen() {
   return (
     <>
       <PageHeader title="Más" />
+      <button onClick={ponerOscuro} className="w-full bg-black text-white rounded-2xl p-3 text-left font-bold text-[13px]">Modo Oscuro</button>
       <ul className="flex flex-col gap-2">
         {items.map(({ to, label, icon: Icon }) => (
           <li key={to}>
