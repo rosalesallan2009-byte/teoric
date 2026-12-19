@@ -7,7 +7,16 @@ function subscribe(cb: () => void) {
   return () => window.removeEventListener('hashchange', cb)
 }
 
-const getHash = () => window.location.hash.replace(/^#\/?/, '') || 'inicio'
+const getHash = () => {
+  if (typeof window === 'undefined') return 'inicio'
+  const h = window.location.hash.replace(/^#\/?/, '')
+  // Si no hay #/ , lo forzamos a inicio en vez de dejar 404
+  if (!h) {
+    window.location.hash = '/inicio'
+    return 'inicio'
+  }
+  return h
+}
 
 export function useRoute() {
   const hash = useSyncExternalStore(subscribe, getHash, () => 'inicio')
