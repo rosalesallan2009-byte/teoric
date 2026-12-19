@@ -4,18 +4,22 @@ import { useSyncExternalStore } from 'react'
 
 function subscribe(cb: () => void) {
   window.addEventListener('hashchange', cb)
-  return () => window.removeEventListener('hashchange', cb)
+  window.addEventListener('popstate', cb)
+  return () => {
+    window.removeEventListener('hashchange', cb)
+    window.removeEventListener('popstate', cb)
+  }
 }
 
 const getHash = () => {
   if (typeof window === 'undefined') return 'inicio'
-  const h = window.location.hash.replace(/^#\/?/, '')
-  // Si no hay #/ , lo forzamos a inicio en vez de dejar 404
-  if (!h) {
-    window.location.hash = '/inicio'
-    return 'inicio'
+  // Si entraste con /trucos sin #, lo convertimos a #/trucos
+  if (!window.location.hash && window.location.pathname !== '/') {
+    const p = window.location.pathname.replace(/^\//, '')
+    window.location.replace('/#/' + p)
+    return p
   }
-  return h
+  return window.location.hash.replace(/^#\/?/, '') || 'inicio'
 }
 
 export function useRoute() {
