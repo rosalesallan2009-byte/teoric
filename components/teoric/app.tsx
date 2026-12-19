@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { BookOpen,Dices,Home, LayoutGrid, Music, Piano } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { href, useRoute } from '@/lib/router'
@@ -18,6 +18,7 @@ import { FaqScreen } from './screens/faq'
 import { MoreScreen } from './screens/more'
 import { ModosScreen } from './screens/ModosScreen'
 import { TeoriaProScreen } from './screens/teoria-pro'
+import PanelAdmin from './screens/PanelAdmin'
 const NAV = [
   { to: 'inicio', label: 'Inicio', icon: Home, match: ['inicio'] },
   { to: 'aprender', label: 'Aprender', icon: BookOpen, match: ['aprender', 'modulo', 'examen'] },
@@ -29,6 +30,19 @@ const NAV = [
 export function TeoricApp() {
   const { segments, params } = useRoute()
   const [section = 'inicio', arg] = segments
+  const [toques, setToques] = useState(0);
+  const [mostrarAdmin, setMostrarAdmin] = useState(false);
+
+  const tocarLogo = () => {
+    const nuevo = toques + 1;
+    setToques(nuevo);
+    if (nuevo === 5) {
+      const clave = prompt("Clave de Admin:");
+      if (clave === "allan142") setMostrarAdmin(true);
+      else alert("Clave incorrecta");
+      setToques(0);
+    }
+  };
 
   useEffect(() => {
     touchStreak()
@@ -36,6 +50,10 @@ export function TeoricApp() {
       navigator.serviceWorker.register('/sw.js').catch(() => {})
     }
   }, [])
+
+  if (mostrarAdmin) {
+    return <PanelAdmin onClose={() => setMostrarAdmin(false)} />;
+  }
 
   let screen: React.ReactNode
   switch (section) {
@@ -84,6 +102,7 @@ export function TeoricApp() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col">
       <main className="flex flex-1 flex-col gap-6 px-4 pb-28 pt-4">{screen}</main>
+      <button onClick={tocarLogo} style={{ opacity: 0.2, fontSize: 10, padding: 4 }}>•</button>
       <nav aria-label="Menú principal" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-foreground bg-card pb-safe">
         <ul className="mx-auto flex max-w-xl">
           {NAV.map((item) => {
