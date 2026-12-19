@@ -7,7 +7,7 @@ import { LEVELS, MODULES } from '@/data/curriculum'
 import { TRICK_COUNT } from '@/data/tricks'
 import { btn } from '../ui'
 import { PianoKeyboard } from '../piano-keyboard'
-
+import { compartirApp } from "../theme";
 const STATS = [
   { n: '4', label: 'Niveles', to: 'aprender' },
   { n: '16', label: 'Módulos', to: 'aprender' },
@@ -36,8 +36,8 @@ export function HomeScreen() {
         </h1>
         <p className="text-pretty text-xl font-semibold leading-snug">De tu primera nota a tocar como profesional</p>
       </header>
-
-      <PianoKeyboard start={60} end={76} lit={[60, 64, 67]} size="sm" />
+      <button onClick={compartirApp} className="bg-black text-white rounded-full px-3 py-1.5 text-[12px] font-bold">Compartir</button>
+    <PianoKeyboard start={60} end={76} lite={false} />
 
       <section aria-label="Tu progreso" className="grid grid-cols-3 gap-2">
         <Stat icon={<Flame className="size-5" aria-hidden />} value={`${p.streak}`} label={p.streak === 1 ? 'día de racha' : 'días de racha'} />
