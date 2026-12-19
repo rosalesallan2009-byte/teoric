@@ -102,7 +102,7 @@ export function TeoricApp() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col">
       <main className="flex flex-1 flex-col gap-6 px-4 pb-28 pt-4">{screen}</main>
-      <button onClick={tocarLogo} style={{ opacity: 0.2, fontSize: 10, padding: 4 }}>•</button>
+      <button onClick={tocarLogo} style={{ background: "#FFD700", fontSize: 12, padding: 8, borderRadius: 10, fontWeight: "bold" }}>• ADMIN •</button>
       <nav aria-label="Menú principal" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-foreground bg-card pb-safe">
         <ul className="mx-auto flex max-w-xl">
           {NAV.map((item) => {
