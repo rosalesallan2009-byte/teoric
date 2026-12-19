@@ -6,7 +6,7 @@ import { updateProgress, useProgress } from '@/lib/progress'
 import { btn, PageHeader } from '../ui'
 import { useTheme } from "../theme";
 export function MoreScreen() {
-  const { ponerOscuro } = useTheme();
+  const { dark, ponerOscuro, ponerClaro } = useTheme();
   const p = useProgress()
   const items = [
     { to: 'circulo', label: 'Círculo de quintas', icon: CircleDot },
