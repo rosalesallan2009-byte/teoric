@@ -113,3 +113,6 @@
   --border: #333333;
 }
 .dark body { background: #0A0A0A !important; color: #FFFFFF !important; }
+* {
+  transition: none !important;
+}
