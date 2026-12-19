@@ -48,12 +48,12 @@ export default function Juego(){
       const c = NOTAS[Math.floor(Math.random()*NOTAS.length)];
       let o = NOTAS[Math.floor(Math.random()*NOTAS.length)];
       while(o===c) o = NOTAS[Math.floor(Math.random()*NOTAS.length)];
-      setCorrecto(c); setOpciones([c,o].sort(()=>Math.random()-0.5));
+      setCorrecto(c); setOpciones(Math.random()<0.5 ? [c,o] : [o,c]);
     } else {
       const c = ACORDES[Math.floor(Math.random()*ACORDES.length)];
       let o = ACORDES[Math.floor(Math.random()*ACORDES.length)];
       while(o.nombre===c.nombre) o = ACORDES[Math.floor(Math.random()*ACORDES.length)];
-      setCorrecto(c); setOpciones([c,o].sort(()=>Math.random()-0.5));
+      setCorrecto(c); setOpciones(Math.random()<0.5 ? [c,o] : [o,c]);
     }
     setElegido(null); setRonda(r);
   }
