@@ -7,12 +7,14 @@ export const useTheme = () => useContext(ThemeCtx);
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [dark, setDark] = useState(false);
   useEffect(()=>{ if(localStorage.getItem("teoric-theme")==="dark") setDark(true); },[]);
-  useEffect(()=>{ localStorage.setItem("teoric-theme", dark?"dark":"light"); },[dark]);
+  useEffect(()=>{
+    localStorage.setItem("teoric-theme", dark?"dark":"light");
+    document.documentElement.classList.toggle("dark", dark);
+    document.documentElement.style.colorScheme = dark ? "dark" : "light";
+  },[dark]);
   return (
     <ThemeCtx.Provider value={{ dark, ponerOscuro:()=>setDark(true), ponerClaro:()=>setDark(false) }}>
-      <div className={dark ? "bg-[#0A0A0A] text-white min-h-screen" : "bg-[#FFF8E7] text-black min-h-screen"}>
-        {children}
-      </div>
+      {children}
     </ThemeCtx.Provider>
   );
 }
