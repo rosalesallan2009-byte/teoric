@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
 import { href } from '@/lib/router'
 import { CHORD_TYPES, TONES, notesEs, searchChords, type ChordTypeId } from '@/lib/music'
-import { Chip, ChipRow, PageHeader } from '../ui'
+import { btn, Chip, ChipRow, PageHeader } from '../ui'
 
 const saved = { q: '', type: 'all' as ChordTypeId | 'all', tone: -1 }
 
@@ -24,6 +24,9 @@ export function ChordLibrary() {
   return (
     <>
       <PageHeader title="Biblioteca de acordes" subtitle="13 tipos en los 12 tonos. Toca un acorde para ver notas, dedos e inversiones." />
+      <a href={href('juego-acordes')} className={btn('yellow', 'lg')}>
+        🎮 Juego: ¿Cómo se forma este acorde?
+      </a>
       <label className="relative block">
         <span className="sr-only">Buscar acorde</span>
         <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
