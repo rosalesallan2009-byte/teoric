@@ -11,6 +11,7 @@ import { ModuleScreen } from './screens/module'
 import { ExamScreen } from './screens/exam'
 import { ChordLibrary } from './screens/chord-library'
 import { ChordDetail } from './screens/chord-detail'
+import { ChordGameScreen } from './screens/chord-game'
 import { PianoHub } from './screens/piano-hub'
 import { CircleScreen } from './screens/circle'
 import { TricksScreen } from './screens/tricks'
@@ -22,7 +23,7 @@ import { TeoriaProScreen } from './screens/teoria-pro'
 const NAV = [
   { to: 'inicio', label: 'Inicio', icon: Home, match: ['inicio'] },
   { to: 'aprender', label: 'Aprender', icon: BookOpen, match: ['aprender', 'modulo', 'examen'] },
-  { to: 'acordes', label: 'Acordes', icon: Music, match: ['acordes', 'acorde'] },
+  { to: 'acordes', label: 'Acordes', icon: Music, match: ['acordes', 'acorde', 'juego-acordes'] },
   { to: 'piano', label: 'Piano', icon: Piano, match: ['piano', 'hoja'] },
   { to: 'modos', label: 'Modos', icon: Dices, match: ['modos'] },
   { to: 'mas', label: 'Más', icon: LayoutGrid, match: ['mas', 'circulo', 'trucos', 'preguntas'] },
@@ -55,6 +56,9 @@ export function TeoricApp() {
       break
     case 'acorde':
       screen = <ChordDetail key={arg} id={decodeURIComponent(arg ?? '')} />
+      break
+    case 'juego-acordes':
+      screen = <ChordGameScreen />
       break
     case 'piano':
       screen = <PianoHub tab={arg ?? 'detector'} params={params} />
