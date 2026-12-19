@@ -15,12 +15,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     <ThemeCtx.Provider value={{ dark, ponerOscuro:()=>setDark(true), ponerClaro:()=>setDark(false) }}>
       {dark && (
         <style>{`
-          html.dark body, html.dark main, html.dark div { background-color: #0A0A0A !important; }
-          html.dark * { color: #FFFFFF !important; border-color: #333333 !important; }
-          html.dark button { background-color: #1A1A1A !important; color: #FFFFFF !important; }
-          html.dark [class*="bg-[#FFF8E7]"] { background-color: #0A0A0A !important; }
-          html.dark [class*="bg-white"] { background-color: #1A1A1A !important; }
-          html.dark [class*="bg-[#FFD400]"] { background-color: #FFD400 !important; color: #000000 !important; }
+          html.dark body { background-color: #0A0A0A !important; color: #FFFFFF !important; }
+          html.dark header, html.dark nav, html.dark footer { background-color: #0A0A0A !important; }
+          html.dark h1, html.dark h2, html.dark h3, html.dark p, html.dark span { color: #FFFFFF !important; }
+          html.dark [class*="bg-card"] { background-color: #1A1A1A !important; }
+          html.dark [class*="bg-secondary"] { background-color: #1A1A1A !important; }
+          html.dark [class*="bg-white"]:not([class*="piano"]):not([class*="key"]) { background-color: #1A1A1A !important; }
         `}</style>
       )}
       {children}
