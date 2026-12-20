@@ -22,18 +22,33 @@ type GameQ = {
   notes: string
 }
 
-const CHORDS_FACIL: [number, ChordTypeId][] = [
-  [0, 'mayor'], [0, 'menor'], [2, 'mayor'], [2, 'menor'], [4, 'mayor'], [4, 'menor'],
-  [5, 'mayor'], [5, 'menor'], [7, 'mayor'], [7, 'menor'], [9, 'menor'], [9, 'mayor'], [11, 'mayor'], [11, 'menor'],
-]
-const CHORDS_MEDIO: [number, ChordTypeId][] = [
-  [0, 'maj7'], [0, 'm7'], [0, '7'], [0, 'sus4'], [0, 'sus2'], [0, 'add9'],
-  [7, 'maj7'], [7, 'm7'], [7, '7'], [5, 'maj7'], [5, 'm7'], [9, 'm7'], [2, 'm7'], [4, 'm7'],
-]
-const CHORDS_DIFICIL: [number, ChordTypeId][] = [
-  [0, 'aug'], [0, 'dim'], [7, 'aug'], [7, 'dim'], [5, 'aug'], [2, 'dim'],
-  [0, '9'], [7, '9'], [0, '6'], [7, '6'], [0, 'm7b5'], [7, 'm7b5'],
-]
+// 0=C, 1=C#/Db, 2=D, 3=Eb, 4=E, 5=F, 6=F#/Gb, 7=G, 8=Ab, 9=A, 10=Bb, 11=B
+const TODAS_LAS_NOTAS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+
+// 🟢 FACIL: Los 12, naturales + sostenidos, solo Mayor / Menor
+const CHORDS_FACIL: [number, ChordTypeId][] = TODAS_LAS_NOTAS.flatMap((pc) => [
+  [pc, 'mayor'] as [number, ChordTypeId],
+  [pc, 'menor'] as [number, ChordTypeId],
+])
+
+// 🟡 MEDIO: Los 12, con 7ma / Sus / Maj7 / Add9
+const CHORDS_MEDIO: [number, ChordTypeId][] = TODAS_LAS_NOTAS.flatMap((pc) => [
+  [pc, 'maj7'] as [number, ChordTypeId],
+  [pc, 'm7'] as [number, ChordTypeId],
+  [pc, '7'] as [number, ChordTypeId],
+  [pc, 'sus4'] as [number, ChordTypeId],
+  [pc, 'sus2'] as [number, ChordTypeId],
+  [pc, 'add9'] as [number, ChordTypeId],
+])
+
+// 🔴 DIFICIL: Los 12, con Aumentado / Disminuido / 9 / 6 / m7b5
+const CHORDS_DIFICIL: [number, ChordTypeId][] = TODAS_LAS_NOTAS.flatMap((pc) => [
+  [pc, 'aug'] as [number, ChordTypeId],
+  [pc, 'dim'] as [number, ChordTypeId],
+  [pc, '9'] as [number, ChordTypeId],
+  [pc, '6'] as [number, ChordTypeId],
+  [pc, 'm7b5'] as [number, ChordTypeId],
+])
 
 const SLASH = [
   { symbol: 'C/E', chord: 'C', bass: 'Mi', notes: 'Do - Mi - Sol', bassNote: 'Mi', explain: 'C/E es C con Mi en el bajo, la izquierda toca Mi.' },
