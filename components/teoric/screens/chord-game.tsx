@@ -47,24 +47,55 @@ function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5)
 }
 
-// Convertir lo que escribe el usuario a notas, sin importar orden, guiones o espacios
+// CORREGIDO: identifica bien TODO - naturales, sostenidos, bemoles, americano y latino
 const MAPA_PC: Record<string, number> = {
-  'do': 0, 'c': 0, 'do#': 1, 'c#': 1, 'db': 1, 'reb': 1,
-  're': 2, 'd': 2, 're#': 3, 'd#': 3, 'eb': 3, 'mib': 3,
-  'mi': 4, 'e': 4, 'fa': 5, 'f': 5, 'fa#': 6, 'f#': 6, 'gb': 6, 'solb': 6,
-  'sol': 7, 'g': 7, 'sol#': 8, 'g#': 8, 'ab': 8, 'lab': 8,
-  'la': 9, 'a': 9, 'la#': 10, 'a#': 10, 'bb': 10, 'sib': 10,
+  // Naturales latino + americano
+  'do': 0, 'c': 0,
+  're': 2, 'd': 2,
+  'mi': 4, 'e': 4,
+  'fa': 5, 'f': 5,
+  'sol': 7, 'g': 7,
+  'la': 9, 'a': 9,
   'si': 11, 'b': 11,
+  // Sostenidos latino
+  'do#': 1, 're#': 3, 'fa#': 6, 'sol#': 8, 'la#': 10,
+  // Sostenidos americano
+  'c#': 1, 'd#': 3, 'f#': 6, 'g#': 8, 'a#': 10,
+  // Bemoles latino
+  'reb': 1, 'mib': 3, 'solb': 6, 'lab': 8, 'sib': 10,
+  'dob': 11, 'fab': 4,
+  // Bemoles americano
+  'db': 1, 'eb': 3, 'gb': 6, 'ab': 8, 'bb': 10,
+  'cb': 11, 'fb': 4,
+  // Sostenidos raros que también suenan igual
+  'mi#': 5, 'si#': 0, 'e#': 5, 'b#': 0,
 }
 
-function parseNotas(texto: string): number[] {
-  return texto.toLowerCase()
-    .replace(/♯/g, '#').replace(/♭/g, 'b').replace(/sostenido/g, '#')
-    .split(/[\s,\-+;]+/)
-    .filter(Boolean)
-    .map((n) => MAPA_PC[n])
-    .filter((v) => v !== undefined)
-    .sort((a, b) => a - b)
+function parseNotas(texto: string): number[] | null {
+  let t = texto.toLowerCase().trim()
+  if (!t) return null
+  // 1. Convertimos "sostenido / sharp / #" a # y "bemol / flat" a b, pegados a la nota
+  t = t.replace(/♯/g, '#').replace(/♭/g, 'b')
+  t = t.replace(/sostenido/g, '#').replace(/sharp/g, '#')
+  t = t.replace(/bemol/g, 'b').replace(/flat/g, 'b')
+  // "do #", "do #", "c #" -> "do#", "c#"
+  t = t.replace(/([a-z]+)\s+([#b])\b/g, '$1$2')
+  // 2. Quitamos separadores, dejamos solo letras, # y b
+  // 3. Buscamos notas con regex, las más largas primero: do#, reb, etc antes que do, re
+  const regex = /(do#|reb|re#|mib|fa#|solb|sol#|lab|la#|sib|dob|fab|do|re|mi|fa|sol|la|si|c#|db|d#|eb|f#|gb|g#|ab|a#|bb|cb|fb|mi#|si#|e#|b#|c|d|e|f|g|a|b)/g
+  const encontradas: number[] = []
+  let match: any
+  let resto = t
+  while ((match = regex.exec(t)) !== null) {
+    const pc = MAPA_PC[match[0]]
+    if (pc === undefined) return null
+    encontradas.push(pc)
+  }
+  if (encontradas.length === 0) return null
+  // 4. Si quedó alguna letra que no es nota, es basura -> MAL. Ej: "Go" deja "go", "asdf" deja "asdf"
+  resto = t.replace(regex, '').replace(/[\s,\-+;:.]+/g, '')
+  if (resto.length > 0) return null
+  return encontradas.sort((a, b) => a - b)
 }
 
 function buildQuestions(level: Level): GameQ[] {
@@ -121,7 +152,6 @@ const LEVELS: { id: Level; label: string; desc: string; color: string }[] = [
   { id: 'mezcla', label: '🎲 Mezclar todo', desc: 'De todo un poco', color: 'bg-card' },
 ]
 
-// Pista que NO regala las notas, solo te orienta para que pienses
 function getPista(q: GameQ) {
   const cant = q.notes.split(' - ').length
   if (q.type === 'bajo') return `💡 Pista: Tiene ${cant} notas y es un acorde con bajo. Piensa: ¿qué nota va abajo en la izquierda? No es la misma que la del acorde.`
@@ -215,17 +245,9 @@ export function ChordGameScreen() {
 
   const verificar = () => {
     if (answered || !respuesta.trim()) return
-    // Para preguntas de bajo, aceptamos si escribe la nota del bajo o el acorde completo
-    let esCorrecto = false
-    if (q.type === 'bajo') {
-      const texto = respuesta.toLowerCase()
-      const bajo = q.notes.split(' - ')[0]
-      esCorrecto = parseNotas(respuesta).join(',') === parseNotas(q.notes).join(',') || texto.includes('bajo') || texto.includes(q.symbol.toLowerCase())
-      // Si solo escribe las notas del acorde, también vale, pero lo marcamos bien si coinciden las notas
-      if (parseNotas(respuesta).join(',') === parseNotas(q.notes).join(',')) esCorrecto = true
-    } else {
-      esCorrecto = parseNotas(respuesta).join(',') === parseNotas(q.notes).join(',')
-    }
+    const miRespuesta = parseNotas(respuesta)
+    const correcta = parseNotas(q.notes)
+    const esCorrecto = miRespuesta !== null && correcta !== null && miRespuesta.length === correcta.length && miRespuesta.join(',') === correcta.join(',')
     setCorrect(esCorrecto)
     setAnswered(true)
     if (esCorrecto) {
@@ -259,7 +281,6 @@ export function ChordGameScreen() {
       </div>
       <h2 className="text-center font-heading text-6xl font-extrabold">{q.symbol}</h2>
       <p className="text-center text-lg font-bold">¿Cómo se conforma {q.symbol}?</p>
-
       <div className="flex gap-2">
         <button type="button" onClick={() => setShowHint(true)} className={btn('white', 'sm')}><Lightbulb className="size-4" /> Pista</button>
         {answered && (
@@ -274,7 +295,6 @@ export function ChordGameScreen() {
           <p className="mt-1 text-sm">Toca estas notas juntas. Izquierda = bajo, Derecha = acorde.</p>
         </div>
       )}
-
       <p className="text-center font-bold">Escribe las notas:</p>
       <input
         value={respuesta}
@@ -284,14 +304,13 @@ export function ChordGameScreen() {
         placeholder="Ej: Do - Mi - Sol"
         className="w-full rounded-xl border-2 border-foreground bg-card px-4 py-4 text-center text-xl font-extrabold outline-none placeholder:text-muted-foreground"
       />
-      <p className="text-center text-sm font-semibold">Puedes escribir: Do Mi Sol &nbsp;•&nbsp; C E G &nbsp;•&nbsp; Do-Mi-Sol</p>
-
+      <p className="text-center text-sm font-semibold">Puedes escribir: Do Mi Sol • C E G • Do# Fa Lab • Do sostenido</p>
       {!answered && (
         <button type="button" onClick={verificar} className="w-full rounded-xl border-2 border-foreground bg-primary px-4 py-4 text-lg font-extrabold">✅ Verificar respuesta</button>
       )}
       {answered && (
-        <div className={cn('flex flex-col gap-3 rounded-2xl border-2 border-foreground p-4', correct ? 'bg-card' : 'bg-secondary')}>
-          <p className="text-lg font-extrabold">{correct ? '¡Bien! +10 puntos' : 'Casi.'}</p>
+        <div className={cn('flex flex-col gap-3 rounded-2xl border-2 border-foreground p-4', correct ? 'bg-primary' : 'bg-destructive text-white')}>
+          <p className="text-lg font-extrabold">{correct ? '✅ ¡Bien! +10 puntos' : '❌ Mal. No era eso.'}</p>
           <p className="leading-relaxed">{correct ? q.explain : `Era ${q.notes}. ${q.explain}`}</p>
           <button type="button" onClick={next} className={btn('yellow', 'lg')}>{idx + 1 < questions.length ? 'Siguiente' : 'Ver mi resultado'}</button>
         </div>
