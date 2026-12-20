@@ -1,119 +1,54 @@
 'use client'
+import { useState } from 'react'
+import { href } from '@/lib/router'
 
-import { useEffect, useState } from 'react'
-import { BookOpen,Dices,Home, LayoutGrid, Music, Piano } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { href, useRoute } from '@/lib/router'
-import { touchStreak } from '@/lib/progress'
-import { HomeScreen } from './screens/home'
-import { LearnScreen } from './screens/learn'
-import { ModuleScreen } from './screens/module'
-import { ExamScreen } from './screens/exam'
-import { ChordLibrary } from './screens/chord-library'
-import { ChordDetail } from './screens/chord-detail'
-import { ChordGameScreen } from './screens/chord-game'
-import { PianoHub } from './screens/piano-hub'
-import { CircleScreen } from './screens/circle'
-import { TricksScreen } from './screens/tricks'
-import { FaqScreen } from './screens/faq'
-import { MoreScreen } from './screens/more'
-import { ModosScreen } from './screens/ModosScreen'
-import { TeoriaProScreen } from './screens/teoria-pro'
-import { JuegoOidoScreen } from './screens/juego-oido'
+type Modo = 'acordes' | 'notas'
+type Nivel = 'facil' | 'medio' | 'dificil'
+type Sistema = 'americano' | 'latino'
 
-const NAV = [
-  { to: 'inicio', label: 'Inicio', icon: Home, match: ['inicio'] },
-  { to: 'aprender', label: 'Aprender', icon: BookOpen, match: ['aprender', 'modulo', 'examen'] },
-  { to: 'acordes', label: 'Acordes', icon: Music, match: ['acordes', 'acorde', 'juego-acordes'] },
-  { to: 'piano', label: 'Piano', icon: Piano, match: ['piano', 'hoja'] },
-  { to: 'modos', label: 'Modos', icon: Dices, match: ['modos'] },
-  { to: 'mas', label: 'Más', icon: LayoutGrid, match: ['mas', 'circulo', 'trucos', 'preguntas'] },
-]
+const NOTAS_TODAS = ['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','Sib','Si']
 
-export function TeoricApp() {
-  const { segments, params } = useRoute()
-  const [section = 'inicio', arg] = segments
-
-  useEffect(() => {
-    touchStreak()
-  }, [])
-
-  let screen: React.ReactNode
-  switch (section) {
-    case 'aprender':
-      screen = <LearnScreen />
-      break
-    case 'modulo':
-      screen = <ModuleScreen id={Number(arg)} />
-      break
-    case 'examen':
-      screen = <ExamScreen key={arg} id={Number(arg)} />
-      break
-    case 'acordes':
-      screen = <ChordLibrary />
-      break
-    case 'acorde':
-      screen = <ChordDetail key={arg} id={decodeURIComponent(arg ?? '')} />
-      break
-    case 'juego-acordes':
-      screen = <ChordGameScreen />
-      break
-    case 'juego-oido':
-      screen = <JuegoOidoScreen />
-      break
-    case 'piano':
-      screen = <PianoHub tab={arg ?? 'detector'} params={params} />
-      break
-    case 'hoja':
-      screen = <PianoHub tab="hoja" params={params} />
-      break
-    case 'circulo':
-      screen = <CircleScreen />
-      break
-    case 'trucos':
-      screen = <TricksScreen />
-      break
-    case 'preguntas':
-      screen = <FaqScreen />
-      break
-    case 'modos':
-      screen = <ModosScreen />
-      break
-    case 'teoria-pro':
-      screen = <TeoriaProScreen />
-      break
-    case 'mas':
-      screen = <MoreScreen />
-      break
-    default:
-      screen = <HomeScreen />
-  }
-
-  return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col">
-      <main className="flex flex-1 flex-col gap-6 px-4 pb-28 pt-4">{screen}</main>
-      <nav aria-label="Menú principal" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-foreground bg-card pb-safe">
-        <ul className="mx-auto flex max-w-xl">
-          {NAV.map((item) => {
-            const active = item.match.includes(section)
-            const Icon = item.icon
-            return (
-              <li key={item.to} className="flex-1">
-                <a
-                  href={href(item.to)}
-                  aria-current={active ? 'page' : undefined}
-                  className="flex flex-col items-center gap-1 pt-2 text-xs font-semibold"
-                >
-                  <span className={cn('flex h-8 w-12 items-center justify-center rounded-full transition-colors', active ? 'bg-primary ring-2 ring-foreground' : '')}>
-                    <Icon className="size-5" aria-hidden />
-                  </span>
-                  <span className={active ? 'text-foreground' : 'text-muted-foreground'}>{item.label}</span>
-                </a>
-              </li>
-            )
-          })}
-        </ul>
-      </nav>
-    </div>
-  )
+const A_AMERICANO: any = {
+  'Do':'C', 'Do#':'C#', 'Re':'D', 'Re#':'D#', 'Mi':'E', 'Fa':'F',
+  'Fa#':'F#', 'Sol':'G', 'Sol#':'G#', 'La':'A', 'Sib':'Bb', 'Si':'B'
 }
+const A_LATINO: any = {
+  'C':'Do', 'C#':'Do#', 'D':'Re', 'D#':'Re#', 'E':'Mi', 'F':'Fa',
+  'F#':'Fa#', 'G':'Sol', 'G#':'Sol#', 'A':'La', 'Bb':'Sib', 'B':'Si',
+  'A#':'Sib', 'DB':'Re#', 'EB':'Re#', 'GB':'Sol#', 'AB':'Sib'
+}
+
+const MAPA_NOTAS: any = {
+  'Do': 'C4', 'Do#': 'Cs4', 'Re': 'D4', 'Re#': 'Ds4',
+  'Mi': 'E4', 'Fa': 'F4', 'Fa#': 'Fs4', 'Sol': 'G4',
+  'Sol#': 'Gs4', 'La': 'A4', 'Sib': 'As4', 'Si': 'B4'
+}
+const cacheAudio: any = {}
+let audioCtx: AudioContext | null = null
+
+async function sonar(notas: string[]) {
+  if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)()
+  if (audioCtx.state === 'suspended') await audioCtx.resume()
+  const master = audioCtx.createGain()
+  master.gain.value = 0.9
+  const comp = audioCtx.createDynamicsCompressor()
+  comp.threshold.value = -18
+  comp.ratio.value = 6
+  master.connect(comp); comp.connect(audioCtx.destination)
+  for (const n of notas) {
+    const archivo = MAPA_NOTAS[n]
+    if (!archivo) continue
+    if (!cacheAudio[archivo]) {
+      const res = await fetch(`https://tonejs.github.io/audio/salamander/${archivo}.mp3`)
+      const buf = await res.arrayBuffer()
+      cacheAudio[archivo] = await audioCtx.decodeAudioData(buf)
+    }
+    const src = audioCtx.createBufferSource()
+    src.buffer = cacheAudio[archivo]
+    const g = audioCtx.createGain()
+    g.gain.setValueAtTime(1, audioCtx.currentTime)
+    g.gain.setValueAtTime(1, audioCtx.currentTime + 0.9)
+    g.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 1.3)
+    src.connect(g); g.connect(master)
+    src.start()
+    src.stop(audioCtx.currentTime + 1
