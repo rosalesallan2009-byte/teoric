@@ -24,20 +24,17 @@ const MAPA_NOTAS: any = {
   'Sol#': 'Gs4', 'La': 'A4', 'Sib': 'As4', 'Si': 'B4'
 }
 
-// Piano REAL - todas las notas del acorde juntas
+// Piano REAL - CORREGIDO PARA TODO: suena TODAS las notas del acorde juntas
 const cacheBuffers: any = {}
 let audioCtx: AudioContext | null = null
 
 async function sonar(notas: string[]) {
   if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)()
   if (audioCtx.state === 'suspended') await audioCtx.resume()
-
   const master = audioCtx.createGain()
   master.gain.value = 0.9
   master.connect(audioCtx.destination)
-
   const t = audioCtx.currentTime
-
   for (const n of notas) {
     const archivo = MAPA_NOTAS[n]
     if (!archivo) continue
@@ -56,9 +53,7 @@ async function sonar(notas: string[]) {
       src.connect(g); g.connect(master)
       src.start(t)
       src.stop(t + 1.45)
-    } catch (e) {
-      console.log('no cargó', archivo)
-    }
+    } catch (e) { console.log('no cargó', archivo) }
   }
 }
 
@@ -139,16 +134,13 @@ export function JuegoOidoScreen() {
   const [mostrar, setMostrar] = useState(false)
   const [mensaje, setMensaje] = useState('')
   const [respuesta, setRespuesta] = useState('')
-
   const lista = modo === 'notas' ? NOTAS_TODAS : Object.keys(ACORDES_POR_NIVEL[nivel])
   const actual = lista[indice % lista.length]
   const actualMostrar = convertirAcorde(actual, sistema)
-
   const sonarActual = () => {
     if (modo === 'notas') sonar([actual])
     else sonar(ACORDES_POR_NIVEL[nivel][actual])
   }
-
   const normalizar = (s: string) => {
     let t = s.trim().toLowerCase().replace(/\s+/g, '').replace('sostenido','#').replace('♯','#').replace('♭','b')
     const raicesAm = ['c#','d#','f#','g#','a#','bb','c','d','e','f','g','a','b']
@@ -161,7 +153,6 @@ export function JuegoOidoScreen() {
     }
     return t
   }
-
   const verificar = () => {
     if (mostrar || !respuesta.trim()) return
     if (normalizar(respuesta) === normalizar(actual)) {
@@ -171,37 +162,28 @@ export function JuegoOidoScreen() {
     }
     setMostrar(true)
   }
-
   const siguiente = () => {
     let nuevo = Math.floor(Math.random()*lista.length)
     while (lista[nuevo] === actual) nuevo = Math.floor(Math.random()*lista.length)
     setIndice(nuevo + Math.floor(Math.random()*1000))
     setMostrar(false); setMensaje(''); setRespuesta('')
   }
-
   const cambiar = (m: Modo, n: Nivel) => {
     setModo(m); setNivel(n)
     setIndice(Math.floor(Math.random()*1000))
     setMostrar(false); setMensaje(''); setRespuesta('')
   }
-
   return (
     <div className="flex flex-col gap-4">
       <a href={href('aprender')} className="text-sm font-bold">← Volver a Aprender</a>
       <h1 className="text-2xl font-extrabold">👂 Adivina por Oído</h1>
       <p className="text-sm text-muted-foreground">Sin opciones. Escucha y escribe.</p>
-
       <div className="flex items-center justify-between rounded-xl border-2 border-foreground bg-card px-3 py-2">
         <span className="text-sm font-bold">{sistema === 'latino' ? '🎵 Normal: Do Re Mi' : '🇺🇸 Americano: C D E'}</span>
-        <button
-          onClick={() => setSistema(sistema === 'latino' ? 'americano' : 'latino')}
-          className={`relative h-6 w-11 shrink-0 rounded-full border-2 border-foreground transition-colors ${sistema === 'americano' ? 'bg-primary' : 'bg-muted'}`}
-          aria-label="Cambiar a cifrado americano"
-        >
+        <button onClick={() => setSistema(sistema === 'latino' ? 'americano' : 'latino')} className={`relative h-6 w-11 shrink-0 rounded-full border-2 border-foreground transition-colors ${sistema === 'americano' ? 'bg-primary' : 'bg-muted'}`} aria-label="Cambiar a cifrado americano">
           <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-foreground transition-all ${sistema === 'americano' ? 'left-6' : 'left-0.5'}`} />
         </button>
       </div>
-
       <div className="flex gap-2">
         <button onClick={() => cambiar('acordes', nivel)} className={`flex-1 rounded-xl border-2 border-foreground px-3 py-3 font-extrabold ${modo==='acordes' ? 'bg-primary' : 'bg-card'}`}>🎹 Acordes</button>
         <button onClick={() => cambiar('notas', nivel)} className={`flex-1 rounded-xl border-2 border-foreground px-3 py-3 font-extrabold ${modo==='notas' ? 'bg-primary' : 'bg-card'}`}>🎵 Notas</button>
@@ -219,17 +201,8 @@ export function JuegoOidoScreen() {
       <button onClick={sonarActual} className="rounded-xl border-2 border-foreground bg-primary px-4 py-6 text-xl font-extrabold">🔊 Escuchar {modo==='acordes'?'acorde':'nota'}</button>
       <button onClick={sonarActual} className="rounded-xl border-2 border-foreground bg-card px-4 py-3 font-bold">🔁 Repetir de nuevo</button>
       <p className="text-center font-bold">¿Qué {modo==='acordes'?'acorde':'nota'} sonó?</p>
-      <input
-        value={respuesta}
-        onChange={(e) => setRespuesta(e.target.value)}
-        onKeyDown={(e) => { if (e.key === 'Enter') verificar() }}
-        disabled={mostrar}
-        placeholder="Escribe aquí..."
-        className="w-full rounded-xl border-2 border-foreground bg-card px-4 py-4 text-center text-xl font-extrabold outline-none placeholder:text-muted-foreground"
-      />
-      {!mostrar && (
-        <button onClick={verificar} className="w-full rounded-xl border-2 border-foreground bg-primary px-4 py-4 text-lg font-extrabold">✅ Verificar respuesta</button>
-      )}
+      <input value={respuesta} onChange={(e) => setRespuesta(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') verificar() }} disabled={mostrar} placeholder="Escribe aquí..." className="w-full rounded-xl border-2 border-foreground bg-card px-4 py-4 text-center text-xl font-extrabold outline-none placeholder:text-muted-foreground" />
+      {!mostrar && (<button onClick={verificar} className="w-full rounded-xl border-2 border-foreground bg-primary px-4 py-4 text-lg font-extrabold">✅ Verificar respuesta</button>)}
       {mostrar && (
         <div className="rounded-xl border-2 border-foreground bg-card p-4">
           <p className="font-extrabold text-lg">{mensaje}</p>
