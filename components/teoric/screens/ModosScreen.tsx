@@ -252,7 +252,7 @@ export function ModosScreen() {
         <TabBtn id="ejer" label="✍️ Ejercicios" />
         <TabBtn id="busc" label="🔍 Buscador" />
       </div>
-      {tab==="gen" && (
+            {tab==="gen" && (
         <div className="w-full max-w-[360px] flex flex-col gap-3">
           <div className="bg-[#111] rounded-2xl p-4 border border-[#333] text-center">
             <div className="flex flex-wrap justify-center gap-2 my-3">{Object.keys(POOLS).map(x=>(<button key={x} onClick={()=>setAnimo(x)} className={animo===x?"bg-yellow-400 text-black rounded-full px-3 py-1 text-[12px] font-bold":"bg-[#222] text-white rounded-full px-3 py-1 text-[12px] font-bold"}>{x}</button>))}</div>
