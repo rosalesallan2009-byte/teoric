@@ -206,11 +206,21 @@ export function ModosScreen() {
     try{ await navigator.clipboard.writeText(p); }catch{ const ta=document.createElement("textarea"); ta.value=p; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
     setCopiado(p); setTimeout(()=>setCopiado(""),1500);
   };
-  const usarEnPiano = (prog:string[])=>{
+    const usarEnPiano = (prog:string[])=>{
     try{ localStorage.setItem("teoric-progresion", JSON.stringify(prog)); }catch{}
-    navigate("piano");
+    try{ (navigate as any)("piano"); }catch{}
+    try{ (navigate as any)("Piano"); }catch{}
+    try{ window.dispatchEvent(new CustomEvent("teoric-go-piano", { detail: prog })); }catch{}
+    try{ localStorage.setItem("teoric-ir-piano", "1"); }catch{}
+    // Plan B: tocar el botón Piano de abajo automáticamente
+    setTimeout(()=>{
+      const btns = Array.from(document.querySelectorAll("button"));
+      const b = btns.find(x=>x.textContent?.trim()==="Piano");
+      if(b) (b as HTMLButtonElement).click();
+      else window.location.hash = "piano";
+    }, 100);
   };
-  const generar = () => { const p = POOLS[animo]; const n: string[] = []; for(let i=0;i<4;i++) n.push(p[Math.floor(Math.random()*p.length)]); setGenerada(n); };
+  onsttgenerar = () => { const p = POOLS[animo]; const n: string[] = []; for(let i=0;i<4;i++) n.push(p[Math.floor(Math.random()*p.length)]); setGenerada(n); };
   const idx = CROM.indexOf(a);
   const ivBase = CROM[(idx+5)%12]; const vBase = CROM[(idx+7)%12];
   const ivShow = modo==="mayor" ? NOMBRE[ivBase] : NOMBRE[ivBase]+"m";
