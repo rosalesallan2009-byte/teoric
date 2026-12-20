@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { BookOpen,Dices,Home, LayoutGrid, Music, Piano } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { href, useRoute } from '@/lib/router'
+import { href, useRoute, navigate } from '@/lib/router'
 import { touchStreak } from '@/lib/progress'
 import { HomeScreen } from './screens/home'
 import { LearnScreen } from './screens/learn'
@@ -35,6 +35,18 @@ export function TeoricApp() {
 
   useEffect(() => {
     touchStreak()
+
+    // ARREGLO: agarra TODOS los clicks en links #/ y usa navigate()
+    // Así Chrome NO guarda historial y ya no sale lo encimado ni "This page couldn't load"
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest('a[href^="#/"]')
+      if (!a) return
+      e.preventDefault()
+      const to = a.getAttribute('href')!.replace(/^#\/?/, '')
+      navigate(to)
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
   }, [])
 
   let screen: React.ReactNode
@@ -90,9 +102,7 @@ export function TeoricApp() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col">
-      {/* CORREGIDO: key={section} hace que cada pantalla se cree de cero al cambiar.
-          Sin esto, al dar atrás con el botón natural, quedaba la pantalla vieja encimada. */}
-      <main key={section} className="flex flex-1 flex-col gap-6 px-4 pb-28 pt-4">{screen}</main>
+      <main key={section + (arg ?? '')} className="flex flex-1 flex-col gap-6 px-4 pb-28 pt-4">{screen}</main>
       <nav aria-label="Menú principal" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-foreground bg-card pb-safe">
         <ul className="mx-auto flex max-w-xl">
           {NAV.map((item) => {
@@ -100,16 +110,17 @@ export function TeoricApp() {
             const Icon = item.icon
             return (
               <li key={item.to} className="flex-1">
-                <a
-                  href={href(item.to)}
+                <button
+                  type="button"
+                  onClick={() => navigate(item.to)}
                   aria-current={active ? 'page' : undefined}
-                  className="flex flex-col items-center gap-1 pt-2 text-xs font-semibold"
+                  className="flex w-full flex-col items-center gap-1 pt-2 text-xs font-semibold"
                 >
                   <span className={cn('flex h-8 w-12 items-center justify-center rounded-full transition-colors', active ? 'bg-primary ring-2 ring-foreground' : '')}>
                     <Icon className="size-5" aria-hidden />
                   </span>
                   <span className={active ? 'text-foreground' : 'text-muted-foreground'}>{item.label}</span>
-                </a>
+                </button>
               </li>
             )
           })}
