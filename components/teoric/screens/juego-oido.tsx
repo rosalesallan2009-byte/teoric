@@ -6,7 +6,46 @@ type Modo = 'acordes' | 'notas'
 type Nivel = 'facil' | 'medio' | 'dificil'
 
 const NOTAS_TODAS = ['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','Sib','Si']
-const FREQ: any = { 'Do':261.6,'Do#':277.2,'Re':293.7,'Re#':311.1,'Mi':329.6,'Fa':349.2,'Fa#':370,'Sol':392,'Sol#':415.3,'La':440,'Sib':466.2,'Si':493.9 }
+
+// Piano REAL grabado - Salamander Grand Piano
+const MAPA_NOTAS: any = {
+  'Do': 'C4', 'Do#': 'Cs4', 'Re': 'D4', 'Re#': 'Ds4',
+  'Mi': 'E4', 'Fa': 'F4', 'Fa#': 'Fs4', 'Sol': 'G4',
+  'Sol#': 'Gs4', 'La': 'A4', 'Sib': 'As4', 'Si': 'B4'
+}
+const cacheAudio: any = {}
+let audioCtx: AudioContext | null = null
+
+async function sonar(notas: string[]) {
+  if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)()
+  if (audioCtx.state === 'suspended') await audioCtx.resume()
+
+  const master = audioCtx.createGain()
+  master.gain.value = 0.9
+  const comp = audioCtx.createDynamicsCompressor()
+  comp.threshold.value = -18
+  comp.ratio.value = 6
+  master.connect(comp); comp.connect(audioCtx.destination)
+
+  for (const n of notas) {
+    const archivo = MAPA_NOTAS[n]
+    if (!archivo) continue
+    if (!cacheAudio[archivo]) {
+      const res = await fetch(`https://tonejs.github.io/audio/salamander/${archivo}.mp3`)
+      const buf = await res.arrayBuffer()
+      cacheAudio[archivo] = await audioCtx.decodeAudioData(buf)
+    }
+    const src = audioCtx.createBufferSource()
+    src.buffer = cacheAudio[archivo]
+    const g = audioCtx.createGain()
+    g.gain.setValueAtTime(1, audioCtx.currentTime)
+    g.gain.setValueAtTime(1, audioCtx.currentTime + 0.9)
+    g.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 1.3)
+    src.connect(g); g.connect(master)
+    src.start()
+    src.stop(audioCtx.currentTime + 1.35)
+  }
+}
 
 function buildAcordes() {
   const raices = NOTAS_TODAS
@@ -17,15 +56,14 @@ function buildAcordes() {
     const n = (x:number) => NOTAS_TODAS[(i+x)%12]
     const mayor = [r, n(4), n(7)]
     const menor = [r, n(3), n(7)]
-    // FÁCIL - BASTANTES: 72 acordes (12 raíces x 6 tipos)
+    // FÁCIL - 72 acordes
     facil[r] = mayor
     facil[r+'m'] = menor
     facil[r+'7'] = [...mayor, n(10)]
     facil[r+'m7'] = [...menor, n(10)]
     facil[r+'sus2'] = [r, n(2), n(7)]
     facil[r+'sus4'] = [r, n(5), n(7)]
-
-    // MEDIO - BASTANTES: 96 acordes (12 x 8 tipos)
+    // MEDIO - 96 acordes
     medio[r] = mayor
     medio[r+'m'] = menor
     medio[r+'7'] = [...mayor, n(10)]
@@ -38,8 +76,7 @@ function buildAcordes() {
     medio[r+'m6'] = [...menor, n(9)]
     medio[r+'9'] = [...mayor, n(10), n(2)]
     medio[r+'dim'] = [r, n(3), n(6)]
-
-    // DIFÍCIL - BASTANTES: 120 acordes (12 x 10 tipos)
+    // DIFÍCIL - 120 acordes
     dificil[r] = mayor
     dificil[r+'m'] = menor
     dificil[r+'7'] = [...mayor, n(10)]
@@ -60,44 +97,6 @@ function buildAcordes() {
   return { facil, medio, dificil }
 }
 const ACORDES_POR_NIVEL = buildAcordes()
-function sonar(notas: string[]) {
-  const ctx = new (window.AudioContext || (window as any).webkitAudioContext)()
-  const master = ctx.createGain()
-  master.gain.value = 0.6
-  master.connect(ctx.destination)
-
-  notas.forEach((n, i) => {
-    const freq = FREQ[n] || 440
-    const t = ctx.currentTime + i * 0.005 // que suenen juntas, no una por una
-
-    // Piano nítido = 3 capas: golpe + cuerpo + brillo
-    const capas = [
-      { mult: 1, vol: 0.35, tipo: 'triangle' as OscillatorType, dur: 0.9 },
-      { mult: 2, vol: 0.12, tipo: 'sine' as OscillatorType, dur: 0.5 },
-      { mult: 3, vol: 0.05, tipo: 'sine' as OscillatorType, dur: 0.3 },
-    ]
-
-    capas.forEach((c) => {
-      const o = ctx.createOscillator()
-      const g = ctx.createGain()
-      const filtro = ctx.createBiquadFilter()
-      filtro.type = 'lowpass'
-      filtro.frequency.value = 3500
-
-      o.frequency.value = freq * c.mult
-      o.type = c.tipo
-
-      // Ataque fuerte y caída rápida = piano, no flauta
-      g.gain.setValueAtTime(0.0001, t)
-      g.gain.exponentialRampToValueAtTime(c.vol, t + 0.008)
-      g.gain.exponentialRampToValueAtTime(0.0001, t + c.dur)
-
-      o.connect(filtro); filtro.connect(g); g.connect(master)
-      o.start(t); o.stop(t + c.dur + 0.05)
-    })
-  })
-}
-
 
 export function JuegoOidoScreen() {
   const [modo, setModo] = useState<Modo>('acordes')
@@ -108,7 +107,6 @@ export function JuegoOidoScreen() {
   const [mostrar, setMostrar] = useState(false)
   const [mensaje, setMensaje] = useState('')
 
-  // NOTAS: siempre las 12 en todos los niveles
   const lista = modo === 'notas' ? NOTAS_TODAS : Object.keys(ACORDES_POR_NIVEL[nivel])
   const actual = lista[indice % lista.length]
 
