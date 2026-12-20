@@ -47,8 +47,8 @@ function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5)
 }
 
-// PIANO MEJORADO - EL MISMO DEL JUEGO DE OÍDO, que sí sonaba bien
-// Ahora con todos los bemoles para que suene en todos los acordes
+// PIANO MEJORADO - EL MISMO DEL JUEGO DE OÍDO
+// CORREGIDO: primero carga TODAS las notas y luego las suena TODAS JUNTAS como acorde
 const MAPA_NOTAS: Record<string, string> = {
   'Do': 'C4', 'Do#': 'Cs4', 'Reb': 'Cs4',
   'Re': 'D4', 'Re#': 'Ds4', 'Mib': 'Ds4',
@@ -63,10 +63,9 @@ let audioCtx: AudioContext | null = null
 async function sonar(notas: string[]) {
   if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)()
   if (audioCtx.state === 'suspended') await audioCtx.resume()
-  const master = audioCtx.createGain()
-  master.gain.value = 0.9
-  master.connect(audioCtx.destination)
-  const t = audioCtx.currentTime
+
+  // 1. PRIMERO cargamos TODAS las notas, sin sonar nada todavía
+  const buffers: any[] = []
   for (const n of notas) {
     const nombre = n.trim()
     const archivo = MAPA_NOTAS[nombre]
@@ -77,16 +76,25 @@ async function sonar(notas: string[]) {
         const buf = await res.arrayBuffer()
         cacheBuffers[archivo] = await audioCtx.decodeAudioData(buf)
       }
-      const src = audioCtx.createBufferSource()
-      src.buffer = cacheBuffers[archivo]
-      const g = audioCtx.createGain()
-      g.gain.setValueAtTime(1, t)
-      g.gain.setValueAtTime(1, t + 1.0)
-      g.gain.linearRampToValueAtTime(0.001, t + 1.4)
-      src.connect(g); g.connect(master)
-      src.start(t)
-      src.stop(t + 1.45)
+      buffers.push(cacheBuffers[archivo])
     } catch {}
+  }
+
+  // 2. AHORA sí, todas juntas al mismo tiempo como acorde
+  const master = audioCtx.createGain()
+  master.gain.value = 0.9
+  master.connect(audioCtx.destination)
+  const t = audioCtx.currentTime + 0.05
+  for (const buf of buffers) {
+    const src = audioCtx.createBufferSource()
+    src.buffer = buf
+    const g = audioCtx.createGain()
+    g.gain.setValueAtTime(1, t)
+    g.gain.setValueAtTime(1, t + 1.0)
+    g.gain.linearRampToValueAtTime(0.001, t + 1.4)
+    src.connect(g); g.connect(master)
+    src.start(t)
+    src.stop(t + 1.45)
   }
 }
 
@@ -193,124 +201,4 @@ export function ChordGameScreen() {
           <div className="mt-2 h-3 overflow-hidden rounded-full border-2 border-foreground bg-white">
             <div className="h-full bg-primary transition-all" style={{ width: `${Math.min(100, (totalKnown / 156) * 100)}%` }} />
           </div>
-          <p className="mt-2 text-sm">Si aciertas 3 veces el mismo acorde, se marca solo como "Ya me lo sé".</p>
-        </div>
-        <p className="font-bold">Elige tu nivel:</p>
-        <div className="flex flex-col gap-2">
-          {LEVELS.map((l) => (
-            <button key={l.id} type="button" onClick={() => start(l.id)} className={cn('rounded-xl border-2 border-foreground p-4 text-left font-bold shadow-block', l.color)}>
-              <span className="block text-lg">{l.label}</span>
-              <span className="text-sm font-semibold opacity-80">{l.desc}</span>
-            </button>
-          ))}
-        </div>
-      </>
-    )
-  }
-  if (finished) {
-    const grade = Math.round((score / questions.length) * 10)
-    return (
-      <>
-        <PageHeader title="Resultado" back="acordes" />
-        <section className="flex flex-col items-center gap-2 rounded-2xl border-2 border-foreground bg-primary p-6 text-center shadow-block">
-          <span className="text-sm font-bold uppercase">Tu nota</span>
-          <span className="font-heading text-7xl font-extrabold">{grade}<span className="text-3xl">/10</span></span>
-          <p className="text-lg font-bold">Acertaste {score} de {questions.length} • Mejor racha: {bestStreak} 🔥</p>
-          <p className="font-semibold">Ahora te sabes {totalKnown} de 156 acordes</p>
-        </section>
-        {failed.length > 0 && (
-          <div className="rounded-2xl border-2 border-foreground bg-card p-4">
-            <p className="font-extrabold">Estos todavía no te los sabes:</p>
-            <ul className="mt-2 flex flex-col gap-1">
-              {failed.map((f) => <li key={f.id} className="font-semibold">• {f.symbol} - {f.notes} <span className="text-sm font-normal">({f.explain})</span></li>)}
-            </ul>
-          </div>
-        )}
-        <div className="flex flex-col gap-2">
-          <button type="button" onClick={restart} className={btn('black', 'lg')}><RotateCcw className="size-5" /> Jugar otra vez</button>
-          <button type="button" onClick={() => setLevel(null)} className={btn('white', 'lg')}>Cambiar de nivel</button>
-        </div>
-      </>
-    )
-  }
-  const q = questions[idx]
-  const answered = picked !== null
-  const correct = picked === q.answer
-  const pick = (i: number) => {
-    if (answered) return
-    setPicked(i)
-    if (i === q.answer) {
-      setScore((s) => s + 1)
-      const ns = streak + 1
-      setStreak(ns); setBestStreak((b) => Math.max(b, ns))
-      setKnown((prev) => ({ ...prev, [q.symbol]: (prev[q.symbol] ?? 0) + 1 }))
-    } else {
-      setStreak(0)
-      setFailed((prev) => prev.some((x) => x.id === q.id) ? prev : [...prev, q])
-    }
-  }
-  const next = () => {
-    if (idx + 1 < questions.length) { setIdx(idx + 1); setPicked(null); setShowPiano(false); setShowHint(false); return }
-    setFinished(true)
-  }
-  const play = () => {
-    const notas = q.notes.split(' - ').map((n) => n.trim())
-    sonar(notas)
-  }
-  return (
-    <>
-      <PageHeader title={`¿Cómo se forma ${q.symbol}?`} subtitle={`${LEVELS.find((l) => l.id === level)?.label}`} back="acordes" />
-      <div className="flex items-center gap-3">
-        <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-foreground bg-card">
-          <div className="h-full bg-primary transition-all" style={{ width: `${((idx + (answered ? 1 : 0)) / questions.length) * 100}%` }} />
-        </div>
-        <span className="text-sm font-bold">{idx + 1}/{questions.length}</span>
-      </div>
-      <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1 font-bold"><Flame className="size-5" /> Racha: {streak}</span>
-        <span className="font-bold">Puntos: {score * 10}</span>
-      </div>
-      <h2 className="text-center font-heading text-6xl font-extrabold">{q.symbol}</h2>
-      <p className="text-center text-lg font-bold">{q.question}</p>
-      <div className="flex gap-2">
-        <button type="button" onClick={play} className={btn('white', 'sm')}><Volume2 className="size-4" /> Escuchar</button>
-        <button type="button" onClick={() => setShowHint(true)} className={btn('white', 'sm')}><Lightbulb className="size-4" /> Pista</button>
-        {answered && (
-          <button type="button" onClick={() => setShowPiano((v) => !v)} className={btn('white', 'sm')}><Eye className="size-4" /> Ver en piano</button>
-        )}
-      </div>
-      {showHint && <p className="rounded-xl border-2 border-foreground bg-yellow-100 p-3 font-semibold">{getPista(q)}</p>}
-      {answered && showPiano && (
-        <div className="rounded-2xl border-2 border-foreground bg-card p-4 text-center">
-          <p className="font-bold">Teclas de {q.symbol}:</p>
-          <p className="mt-1 font-heading text-2xl font-extrabold">{q.notes}</p>
-          <p className="mt-1 text-sm">Toca estas notas juntas. Izquierda = bajo, Derecha = acorde.</p>
-          <button type="button" onClick={play} className={cn(btn('white', 'sm'), 'mx-auto mt-2')}><Volume2 className="size-4" /> Escuchar en piano</button>
-        </div>
-      )}
-      <ul className="flex flex-col gap-2">
-        {q.options.map((opt, i) => {
-          const isRight = answered && i === q.answer
-          const isWrong = answered && i === picked && !correct
-          return (
-            <li key={opt}>
-              <button type="button" onClick={() => pick(i)} disabled={answered && !isRight && !isWrong} className={cn('flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border-2 border-foreground px-4 py-3 text-left font-semibold', isRight ? 'bg-primary' : isWrong ? 'bg-destructive text-white' : 'bg-card', answered && !isRight && !isWrong && 'opacity-60')}>
-                <span>{opt}</span>
-                {isRight && <Check className="size-5" />}
-                {isWrong && <X className="size-5" />}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-      {answered && (
-        <div className={cn('flex flex-col gap-3 rounded-2xl border-2 border-foreground p-4', correct ? 'bg-card' : 'bg-secondary')}>
-          <p className="text-lg font-extrabold">{correct ? '¡Bien! +10 puntos' : 'Casi.'}</p>
-          <p className="leading-relaxed">{q.explain}</p>
-          <button type="button" onClick={next} className={btn('yellow', 'lg')}>{idx + 1 < questions.length ? 'Siguiente' : 'Ver mi resultado'}</button>
-        </div>
-      )}
-      <p className="text-center text-sm font-semibold">Si aciertas 3 veces el mismo acorde, se marca como "Ya me lo sé" ✅</p>
-    </>
-  )
-}
+          <p className="mt-2 text-sm">Si aciertas 3 veces el mismo acorde, se marca solo como
