@@ -182,7 +182,7 @@ export function JuegoOidoScreen() {
     <div className="flex flex-col gap-4">
       <a href={href('aprender')} className="text-sm font-bold">← Volver a Aprender</a>
       <h1 className="text-2xl font-extrabold">👂 Adivina por Oído</h1>
-      <p className="text-sm text-muted-foreground">Sin opciones. Escucha y escribe. Fácil: 72 acordes • Medio: 96 • Difícil: 120 • Notas: 12 siempre</p>
+      <p className="text-sm text-muted-foreground">Sin opciones. Escucha y escribe.</p>
 
       <div className="flex items-center justify-between rounded-xl border-2 border-foreground bg-card px-3 py-2">
         <span className="text-sm font-bold">{sistema === 'latino' ? '🎵 Normal: Do Re Mi' : '🇺🇸 Americano: C D E'}</span>
@@ -211,14 +211,13 @@ export function JuegoOidoScreen() {
       </div>
       <button onClick={sonarActual} className="rounded-xl border-2 border-foreground bg-primary px-4 py-6 text-xl font-extrabold">🔊 Escuchar {modo==='acordes'?'acorde':'nota'}</button>
       <button onClick={sonarActual} className="rounded-xl border-2 border-foreground bg-card px-4 py-3 font-bold">🔁 Repetir de nuevo</button>
-      <p className="text-center font-bold">¿Qué {modo==='acordes'?'acorde':'nota'} sonó? Escríbelo en {sistema==='americano'?'americano (C, D#, Am7)':'normal (Do, Re#, Lam7)'}:</p>
-      <p className="text-center text-xs text-muted-foreground">{sistema==='americano' ? 'Ej: C, C#, Dm, F#m7, G#sus4, Bb' : 'Ej: Do, Do#, Rem, Fa#m7, Sol#sus4, Sib'}</p>
+      <p className="text-center font-bold">¿Qué {modo==='acordes'?'acorde':'nota'} sonó?</p>
       <input
         value={respuesta}
         onChange={(e) => setRespuesta(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') verificar() }}
         disabled={mostrar}
-        placeholder={sistema==='americano' ? (modo==='acordes' ? 'Escribe el acorde... Ej: Cmaj7' : 'Escribe la nota... Ej: F#') : (modo==='acordes' ? 'Escribe el acorde... Ej: Domaj7' : 'Escribe la nota... Ej: Fa#')}
+        placeholder="Escribe aquí..."
         className="w-full rounded-xl border-2 border-foreground bg-card px-4 py-4 text-center text-xl font-extrabold outline-none placeholder:text-muted-foreground"
       />
       {!mostrar && (
