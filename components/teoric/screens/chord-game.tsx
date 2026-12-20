@@ -64,43 +64,30 @@ const MAPA_PC: Record<string, number> = {
   'mi#': 5, 'si#': 0, 'e#': 5, 'b#': 0,
 }
 
-// CORREGIDO: NO se puede mezclar cifrado. Todo americano o todo latino, si mezclas = MAL
+const LATINAS = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si']
+
 function parseNotas(texto: string): number[] | null {
   let t = texto.toLowerCase().trim()
   if (!t) return null
   t = t.replace(/♯/g, '#').replace(/♭/g, 'b')
   t = t.replace(/sostenido/g, '#').replace(/sharp/g, '#')
   t = t.replace(/bemol/g, 'b').replace(/flat/g, 'b')
-  t = t.replace(/([a-z]+)\s+([#b])\b/g, '$1$2')
-  const regex = /(do#|reb|re#|mib|fa#|solb|sol#|lab|la#|sib|dob|fab|do|re|mi|fa|sol|la|si|c#|db|d#|eb|f#|gb|g#|ab|a#|bb|cb|fb|mi#|si#|e#|b#|c|d|e|f|g|a|b)/g
-  const tokens: string[] = []
-  const encontradas: number[] = []
-  let match: any
-  while ((match = regex.exec(t)) !== null) {
-    const pc = MAPA_PC[match[0]]
-    if (pc === undefined) return null
-    tokens.push(match[0])
-    encontradas.push(pc)
-  }
-  if (encontradas.length === 0) return null
-  const resto = t.replace(regex, '').replace(/[\s,\-+;:.]+/g, '')
-  if (resto.length > 0) return null
-
-  // Detectar si es latino o americano
-  const esLatino = (tok: string) => ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'].some((n) => tok.startsWith(n))
-  const esAmericano = (tok: string) => /^[a-g][#b]?$/.test(tok) && !esLatino(tok)
-  // Ojo: "mi", "fa", "la", "si" son latino aunque sean letras, "e", "f", "a", "b" son americano
+  t = t.replace(/([a-z]+)\s+([#b])(?![a-z])/g, '$1$2')
+  const tokens = t.split(/[\s,\-+;:.]+/).filter(Boolean)
+  if (tokens.length === 0) return null
+  const pcs: number[] = []
   let tieneLatino = false
   let tieneAmericano = false
   for (const tok of tokens) {
-    if (['do', 're', 'mi', 'fa', 'sol', 'la', 'si'].some((n) => tok.startsWith(n))) tieneLatino = true
-    else if (/^[cdefgab][#b]?$/.test(tok)) tieneAmericano = true
-    else return null
+    const pc = MAPA_PC[tok]
+    if (pc === undefined) return null
+    pcs.push(pc)
+    const esLatino = LATINAS.some((n) => tok.startsWith(n))
+    if (esLatino) tieneLatino = true
+    else tieneAmericano = true
   }
-  // Si tiene los dos = MEZCLADO = MAL
   if (tieneLatino && tieneAmericano) return null
-
-  return encontradas.sort((a, b) => a - b)
+  return pcs.sort((a, b) => a - b)
 }
 
 function buildQuestions(level: Level): GameQ[] {
@@ -192,10 +179,32 @@ export function ChordGameScreen() {
 
   useEffect(() => { localStorage.setItem('piano-known-chords', JSON.stringify(known)) }, [known])
   const totalKnown = useMemo(() => Object.values(known).filter((v) => v >= 3).length, [known])
+
+  // BOTÓN NATURAL DEL TELÉFONO = MISMO QUE LA FLECHITA
+  // Cuando entras al juego, guardamos un paso en el historial.
+  // Si le das al botón de retroceder del teléfono, en vez de salirse a una página rota,
+  // vuelve a elegir nivel, y si ya estás ahí, vuelve a Acordes.
+  useEffect(() => {
+    const onPop = () => {
+      if (level) {
+        setLevel(null)
+        setFinished(false)
+        setShowPiano(false)
+        setShowHint(false)
+        // Volvemos a guardar un paso para que el siguiente atrás también funcione
+        try { window.history.pushState({ chordGame: true }, '') } catch {}
+      }
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [level])
+
   const start = (l: Level) => {
     setLevel(l)
     setQuestions(buildQuestions(l))
     setIdx(0); setRespuesta(''); setAnswered(false); setCorrect(false); setMensajeError(''); setScore(0); setStreak(0); setBestStreak(0); setFinished(false); setFailed([]); setShowPiano(false); setShowHint(false)
+    // Guardamos un paso para que el botón natural del teléfono tenga a dónde volver
+    try { window.history.pushState({ chordGame: true }, '') } catch {}
   }
   const restart = () => { if (level) start(level) }
   if (!level) {
@@ -253,7 +262,6 @@ export function ChordGameScreen() {
     if (answered || !respuesta.trim()) return
     const miRespuesta = parseNotas(respuesta)
     const correcta = parseNotas(q.notes)
-    // Si parseNotas da null = mezclaste cifrado o escribiste basura = MAL
     let esCorrecto = false
     let error = ''
     if (miRespuesta === null) {
