@@ -47,8 +47,8 @@ function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5)
 }
 
-// PIANO MEJORADO - CORREGIDO: suena el ACORDE COMPLETO, no 1 nota
-// Las notas suenan pegaditas (60ms entre cada una) para que el oído sí escuche que son 3, 4 o 6 notas
+// PIANO MEJORADO - ACORDE DIRECTO, TODAS JUNTAS AL MISMO TIEMPO
+// Sin nota por nota, sin escalonado. Como aplastar las teclas con la mano.
 const MAPA_NOTAS: Record<string, string> = {
   'Do': 'C4', 'Do#': 'Cs4', 'Reb': 'Cs4',
   'Re': 'D4', 'Re#': 'Ds4', 'Mib': 'Ds4',
@@ -64,7 +64,7 @@ async function sonar(notas: string[]) {
   if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)()
   if (audioCtx.state === 'suspended') await audioCtx.resume()
 
-  // 1. Cargamos TODAS las notas primero
+  // 1. Cargamos TODAS las notas primero, sin sonar
   const buffers: any[] = []
   for (const n of notas) {
     const archivo = MAPA_NOTAS[n.trim()]
@@ -80,23 +80,22 @@ async function sonar(notas: string[]) {
   }
   if (buffers.length === 0) return
 
-  // 2. Las sonamos como acorde: pegaditas, 60ms entre cada una, y todas quedan sonando juntas
+  // 2. TODAS JUNTAS EN EL MISMO INSTANTE - acorde directo
   const master = audioCtx.createGain()
   master.gain.value = 0.9
   master.connect(audioCtx.destination)
-  const t0 = audioCtx.currentTime + 0.05
-  buffers.forEach((buf, i) => {
-    const t = t0 + i * 0.06
+  const t = audioCtx.currentTime + 0.05
+  for (const buf of buffers) {
     const src = audioCtx.createBufferSource()
     src.buffer = buf
     const g = audioCtx.createGain()
-    g.gain.setValueAtTime(1, t)
-    g.gain.setValueAtTime(1, t + 1.2)
+    g.gain.setValueAtTime(0.9, t)
+    g.gain.setValueAtTime(0.9, t + 1.2)
     g.gain.linearRampToValueAtTime(0.001, t + 1.6)
     src.connect(g); g.connect(master)
     src.start(t)
     src.stop(t + 1.65)
-  })
+  }
 }
 
 function buildQuestions(level: Level): GameQ[] {
