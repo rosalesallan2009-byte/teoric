@@ -52,12 +52,5 @@ export function goBack(fallback = 'inicio') {
     navigate(fallback)
   }
 }
-export function goBack(fallback = 'inicio') {
-  if (stack.length > 1) {
-    window.history.back()
-  } else {
-    navigate(fallback)
-  }
-}
 
 export const href = (to: string) => '#/' + to.replace(/^\/+/, '')
