@@ -15,16 +15,13 @@ function emit() { listeners.forEach(cb => cb()) }
 function start() {
   if (started || typeof window === 'undefined') return
   started = true
-  // Primera página, sin duplicar
   window.history.replaceState({ idx: 0 }, '', '#/inicio')
   window.addEventListener('popstate', (e) => {
     const idx = (e.state as any)?.idx
-    // Si no hay idx, es la negra vieja de Chrome, la ignoramos
     if (typeof idx !== 'number') {
       window.history.replaceState({ idx: stack.length - 1 }, '', '#/' + getRoute())
       return
     }
-    // Recortamos la pila hasta donde dice el historial, SIN hacer push de nuevo
     stack = stack.slice(0, idx + 1)
     emit()
   })
@@ -46,6 +43,14 @@ export function navigate(to: string) {
   window.history.pushState({ idx: stack.length - 1 }, '', '#/' + clean)
   window.scrollTo({ top: 0 })
   emit()
+}
+
+export function goBack(fallback = 'inicio') {
+  if (stack.length > 1) {
+    window.history.back()
+  } else {
+    navigate(fallback)
+  }
 }
 
 export const href = (to: string) => '#/' + to.replace(/^\/+/, '')
