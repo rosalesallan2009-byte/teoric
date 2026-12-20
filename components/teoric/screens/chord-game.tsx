@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Check, Ear, Eye, Flame, Lightbulb, Play, RotateCcw, Volume2, X } from 'lucide-react'
+import { Check, Eye, Flame, Lightbulb, RotateCcw, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { buildChord, notesEs, type ChordTypeId } from '@/lib/music'
 import { btn, PageHeader } from '../ui'
@@ -47,55 +47,24 @@ function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5)
 }
 
-// PIANO MEJORADO - ACORDE DIRECTO, TODAS JUNTAS AL MISMO TIEMPO
-// Sin nota por nota, sin escalonado. Como aplastar las teclas con la mano.
-const MAPA_NOTAS: Record<string, string> = {
-  'Do': 'C4', 'Do#': 'Cs4', 'Reb': 'Cs4',
-  'Re': 'D4', 'Re#': 'Ds4', 'Mib': 'Ds4',
-  'Mi': 'E4', 'Fa': 'F4', 'Fa#': 'Fs4', 'Solb': 'Fs4',
-  'Sol': 'G4', 'Sol#': 'Gs4', 'Lab': 'Gs4',
-  'La': 'A4', 'La#': 'As4', 'Sib': 'As4',
-  'Si': 'B4',
+// Convertir lo que escribe el usuario a notas, sin importar orden, guiones o espacios
+const MAPA_PC: Record<string, number> = {
+  'do': 0, 'c': 0, 'do#': 1, 'c#': 1, 'db': 1, 'reb': 1,
+  're': 2, 'd': 2, 're#': 3, 'd#': 3, 'eb': 3, 'mib': 3,
+  'mi': 4, 'e': 4, 'fa': 5, 'f': 5, 'fa#': 6, 'f#': 6, 'gb': 6, 'solb': 6,
+  'sol': 7, 'g': 7, 'sol#': 8, 'g#': 8, 'ab': 8, 'lab': 8,
+  'la': 9, 'a': 9, 'la#': 10, 'a#': 10, 'bb': 10, 'sib': 10,
+  'si': 11, 'b': 11,
 }
-const cacheBuffers: any = {}
-let audioCtx: AudioContext | null = null
 
-async function sonar(notas: string[]) {
-  if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)()
-  if (audioCtx.state === 'suspended') await audioCtx.resume()
-
-  // 1. Cargamos TODAS las notas primero, sin sonar
-  const buffers: any[] = []
-  for (const n of notas) {
-    const archivo = MAPA_NOTAS[n.trim()]
-    if (!archivo) continue
-    try {
-      if (!cacheBuffers[archivo]) {
-        const res = await fetch(`https://tonejs.github.io/audio/salamander/${archivo}.mp3`)
-        const buf = await res.arrayBuffer()
-        cacheBuffers[archivo] = await audioCtx.decodeAudioData(buf)
-      }
-      buffers.push(cacheBuffers[archivo])
-    } catch {}
-  }
-  if (buffers.length === 0) return
-
-  // 2. TODAS JUNTAS EN EL MISMO INSTANTE - acorde directo
-  const master = audioCtx.createGain()
-  master.gain.value = 0.9
-  master.connect(audioCtx.destination)
-  const t = audioCtx.currentTime + 0.05
-  for (const buf of buffers) {
-    const src = audioCtx.createBufferSource()
-    src.buffer = buf
-    const g = audioCtx.createGain()
-    g.gain.setValueAtTime(0.9, t)
-    g.gain.setValueAtTime(0.9, t + 1.2)
-    g.gain.linearRampToValueAtTime(0.001, t + 1.6)
-    src.connect(g); g.connect(master)
-    src.start(t)
-    src.stop(t + 1.65)
-  }
+function parseNotas(texto: string): number[] {
+  return texto.toLowerCase()
+    .replace(/♯/g, '#').replace(/♭/g, 'b').replace(/sostenido/g, '#')
+    .split(/[\s,\-+;]+/)
+    .filter(Boolean)
+    .map((n) => MAPA_PC[n])
+    .filter((v) => v !== undefined)
+    .sort((a, b) => a - b)
 }
 
 function buildQuestions(level: Level): GameQ[] {
@@ -117,14 +86,14 @@ function buildQuestions(level: Level): GameQ[] {
     if (t === '7') explain = `${ch.symbol} es mayor con 7ma menor: ${correct}.`
     if (t === 'sus4') explain = `Sus4 cambia la 3ra por la 4ta: ${correct}.`
     if (t === 'add9') explain = `Add9 agrega la 9na sin la 7ma: ${correct}.`
-    return { id: ch.symbol, symbol: ch.symbol, title: ch.symbol, question: `¿Cómo se forma ${ch.symbol}?`, options, answer: options.indexOf(correct), explain, type: 'notas', level: lvl, notes: correct }
+    return { id: ch.symbol, symbol: ch.symbol, title: ch.symbol, question: `¿Cómo se conforma ${ch.symbol}?`, options, answer: options.indexOf(correct), explain, type: 'notas', level: lvl, notes: correct }
   }
   const makeMayorMenor = (pc: number, t: 'mayor' | 'menor'): GameQ => {
     const ch = buildChord(pc, t)
     const correct = t === 'mayor' ? 'Mayor - suena alegre' : 'Menor - suena triste'
     const wrong = t === 'mayor' ? 'Menor - suena triste' : 'Mayor - suena alegre'
     const options = shuffle([correct, wrong, 'Aumentado', 'Disminuido'])
-    return { id: `${ch.symbol}-mm`, symbol: ch.symbol, title: ch.symbol, question: `¿${ch.symbol} es Mayor o Menor?`, options, answer: options.indexOf(correct), explain: `${ch.symbol} es ${t} porque sus notas son ${notesEs(ch.notes)}. ${t === 'mayor' ? 'Suena alegre.' : 'Suena triste.'}`, type: 'mayor-menor', level: 'facil', notes: notesEs(ch.notes) }
+    return { id: `${ch.symbol}-mm`, symbol: ch.symbol, title: ch.symbol, question: `¿Cómo se conforma ${ch.symbol}?`, options, answer: options.indexOf(correct), explain: `${ch.symbol} es ${t} porque sus notas son ${notesEs(ch.notes)}. ${t === 'mayor' ? 'Suena alegre.' : 'Suena triste.'}`, type: 'mayor-menor', level: 'facil', notes: notesEs(ch.notes) }
   }
   if (level === 'facil' || level === 'mezcla') {
     shuffle([...CHORDS_FACIL]).slice(0, 5).forEach(([pc, t]) => list.push(makeNotas(pc, t as ChordTypeId, 'facil')))
@@ -139,7 +108,7 @@ function buildQuestions(level: Level): GameQ[] {
       const wrong = shuffle([...SLASH].filter((x) => x.symbol !== s.symbol).map((x) => `Acorde ${x.chord} con ${x.bass} en el bajo`)).slice(0, 3)
       const correct = `Acorde ${s.chord} con ${s.bass} en el bajo`
       const options = shuffle([correct, ...wrong])
-      list.push({ id: s.symbol, symbol: s.symbol, title: s.symbol, question: `¿Cómo se forma ${s.symbol}?`, options, answer: options.indexOf(correct), explain: s.explain, type: 'bajo', level: 'dificil', notes: s.notes })
+      list.push({ id: s.symbol, symbol: s.symbol, title: s.symbol, question: `¿Cómo se conforma ${s.symbol}?`, options, answer: options.indexOf(correct), explain: s.explain, type: 'bajo', level: 'dificil', notes: s.notes })
     })
   }
   return shuffle(list).slice(0, 10)
@@ -152,27 +121,28 @@ const LEVELS: { id: Level; label: string; desc: string; color: string }[] = [
   { id: 'mezcla', label: '🎲 Mezclar todo', desc: 'De todo un poco', color: 'bg-card' },
 ]
 
+// Pista que NO regala las notas, solo te orienta para que pienses
 function getPista(q: GameQ) {
-  const notas = q.notes.split(' - ')
-  const primera = notas[0]
-  const ultima = notas[notas.length - 1]
-  if (q.type === 'bajo') return `💡 Pista: Fíjate en el bajo. El acorde es ${q.symbol}, pero la izquierda NO toca ${primera}. ¿Qué nota va abajo?`
-  if (q.symbol.includes('m7b5')) return `💡 Pista: Empieza en ${primera} y termina en ${ultima}. Es menor con 5ta bajada, suena tenso y oscuro.`
-  if (q.symbol.includes('dim')) return `💡 Pista: Empieza en ${primera}. Son puras terceras menores, todo bajito, suena tenso.`
-  if (q.symbol.includes('aug')) return `💡 Pista: Empieza en ${primera}. La 5ta sube medio tono, por eso suena raro y abierto.`
-  if (q.symbol.includes('sus4')) return `💡 Pista: Empieza en ${primera}. No tiene 3ra, en su lugar va la 4ta. Suena como que quiere resolver.`
-  if (q.symbol.includes('sus2')) return `💡 Pista: Empieza en ${primera}. No tiene 3ra, en su lugar va la 2da. Suena flotando.`
-  if (q.symbol.includes('maj7')) return `💡 Pista: Empieza en ${primera} y termina en ${ultima}. Lleva la 7ma mayor, suena suave y bonito.`
-  if (q.symbol.includes('m7') || q.symbol.includes('7')) return `💡 Pista: Empieza en ${primera} y termina en ${ultima}. Lleva 4 notas, la última es la 7ma.`
-  if (q.symbol.toLowerCase().includes('m') && !q.symbol.toLowerCase().includes('maj')) return `💡 Pista: Empieza en ${primera}. Es menor, la nota del medio bajó medio tono, por eso suena triste.`
-  return `💡 Pista: Empieza en ${primera} y termina en ${ultima}. Es mayor, la nota del medio está alta, por eso suena alegre.`
+  const cant = q.notes.split(' - ').length
+  if (q.type === 'bajo') return `💡 Pista: Tiene ${cant} notas y es un acorde con bajo. Piensa: ¿qué nota va abajo en la izquierda? No es la misma que la del acorde.`
+  if (q.symbol.includes('m7b5')) return `💡 Pista: Tiene ${cant} notas. Es un acorde tenso y oscuro, suena como de película de misterio.`
+  if (q.symbol.includes('dim')) return `💡 Pista: Tiene ${cant} notas. Todas están a la misma distancia, por eso suena tenso.`
+  if (q.symbol.includes('aug')) return `💡 Pista: Tiene ${cant} notas. Suena raro y abierto, como que no termina.`
+  if (q.symbol.includes('sus4')) return `💡 Pista: Tiene ${cant} notas. No tiene 3ra, suena como que quiere resolver a algo.`
+  if (q.symbol.includes('sus2')) return `💡 Pista: Tiene ${cant} notas. No tiene 3ra, suena flotando.`
+  if (q.symbol.includes('maj7')) return `💡 Pista: Tiene ${cant} notas. Suena suave, bonito, como de bossa nova.`
+  if (q.symbol.includes('m7') || q.symbol.includes('7')) return `💡 Pista: Tiene ${cant} notas. Es un acorde de 4 notas, suena con más color que uno normal.`
+  if (q.symbol.toLowerCase().includes('m') && !q.symbol.toLowerCase().includes('maj')) return `💡 Pista: Tiene ${cant} notas. Suena triste. Recuerda: la del medio baja medio tono.`
+  return `💡 Pista: Tiene ${cant} notas. Suena alegre. Recuerda: la fórmula es 1ra - 3ra mayor - 5ta.`
 }
 
 export function ChordGameScreen() {
   const [level, setLevel] = useState<Level | null>(null)
   const [questions, setQuestions] = useState<GameQ[]>([])
   const [idx, setIdx] = useState(0)
-  const [picked, setPicked] = useState<number | null>(null)
+  const [respuesta, setRespuesta] = useState('')
+  const [answered, setAnswered] = useState(false)
+  const [correct, setCorrect] = useState(false)
   const [score, setScore] = useState(0)
   const [streak, setStreak] = useState(0)
   const [bestStreak, setBestStreak] = useState(0)
@@ -189,13 +159,13 @@ export function ChordGameScreen() {
   const start = (l: Level) => {
     setLevel(l)
     setQuestions(buildQuestions(l))
-    setIdx(0); setPicked(null); setScore(0); setStreak(0); setBestStreak(0); setFinished(false); setFailed([]); setShowPiano(false); setShowHint(false)
+    setIdx(0); setRespuesta(''); setAnswered(false); setCorrect(false); setScore(0); setStreak(0); setBestStreak(0); setFinished(false); setFailed([]); setShowPiano(false); setShowHint(false)
   }
   const restart = () => { if (level) start(level) }
   if (!level) {
     return (
       <>
-        <PageHeader title="¿Cómo se forma este acorde?" subtitle="Juego de acordes" back="acordes" />
+        <PageHeader title="¿Cómo se conforma este acorde?" subtitle="Juego de acordes" back="acordes" />
         <div className="rounded-2xl border-2 border-foreground bg-card p-4">
           <p className="text-lg font-bold">Te sabes {totalKnown} de 156</p>
           <div className="mt-2 h-3 overflow-hidden rounded-full border-2 border-foreground bg-white">
@@ -242,12 +212,23 @@ export function ChordGameScreen() {
     )
   }
   const q = questions[idx]
-  const answered = picked !== null
-  const correct = picked === q.answer
-  const pick = (i: number) => {
-    if (answered) return
-    setPicked(i)
-    if (i === q.answer) {
+
+  const verificar = () => {
+    if (answered || !respuesta.trim()) return
+    // Para preguntas de bajo, aceptamos si escribe la nota del bajo o el acorde completo
+    let esCorrecto = false
+    if (q.type === 'bajo') {
+      const texto = respuesta.toLowerCase()
+      const bajo = q.notes.split(' - ')[0]
+      esCorrecto = parseNotas(respuesta).join(',') === parseNotas(q.notes).join(',') || texto.includes('bajo') || texto.includes(q.symbol.toLowerCase())
+      // Si solo escribe las notas del acorde, también vale, pero lo marcamos bien si coinciden las notas
+      if (parseNotas(respuesta).join(',') === parseNotas(q.notes).join(',')) esCorrecto = true
+    } else {
+      esCorrecto = parseNotas(respuesta).join(',') === parseNotas(q.notes).join(',')
+    }
+    setCorrect(esCorrecto)
+    setAnswered(true)
+    if (esCorrecto) {
       setScore((s) => s + 1)
       const ns = streak + 1
       setStreak(ns); setBestStreak((b) => Math.max(b, ns))
@@ -257,17 +238,15 @@ export function ChordGameScreen() {
       setFailed((prev) => prev.some((x) => x.id === q.id) ? prev : [...prev, q])
     }
   }
+
   const next = () => {
-    if (idx + 1 < questions.length) { setIdx(idx + 1); setPicked(null); setShowPiano(false); setShowHint(false); return }
+    if (idx + 1 < questions.length) { setIdx(idx + 1); setRespuesta(''); setAnswered(false); setCorrect(false); setShowPiano(false); setShowHint(false); return }
     setFinished(true)
   }
-  const play = () => {
-    const notas = q.notes.split(' - ').map((n) => n.trim())
-    sonar(notas)
-  }
+
   return (
     <>
-      <PageHeader title={`¿Cómo se forma ${q.symbol}?`} subtitle={`${LEVELS.find((l) => l.id === level)?.label}`} back="acordes" />
+      <PageHeader title={`¿Cómo se conforma ${q.symbol}?`} subtitle={`${LEVELS.find((l) => l.id === level)?.label}`} back="acordes" />
       <div className="flex items-center gap-3">
         <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-foreground bg-card">
           <div className="h-full bg-primary transition-all" style={{ width: `${((idx + (answered ? 1 : 0)) / questions.length) * 100}%` }} />
@@ -279,9 +258,9 @@ export function ChordGameScreen() {
         <span className="font-bold">Puntos: {score * 10}</span>
       </div>
       <h2 className="text-center font-heading text-6xl font-extrabold">{q.symbol}</h2>
-      <p className="text-center text-lg font-bold">{q.question}</p>
+      <p className="text-center text-lg font-bold">¿Cómo se conforma {q.symbol}?</p>
+
       <div className="flex gap-2">
-        <button type="button" onClick={play} className={btn('white', 'sm')}><Volume2 className="size-4" /> Escuchar</button>
         <button type="button" onClick={() => setShowHint(true)} className={btn('white', 'sm')}><Lightbulb className="size-4" /> Pista</button>
         {answered && (
           <button type="button" onClick={() => setShowPiano((v) => !v)} className={btn('white', 'sm')}><Eye className="size-4" /> Ver en piano</button>
@@ -293,28 +272,27 @@ export function ChordGameScreen() {
           <p className="font-bold">Teclas de {q.symbol}:</p>
           <p className="mt-1 font-heading text-2xl font-extrabold">{q.notes}</p>
           <p className="mt-1 text-sm">Toca estas notas juntas. Izquierda = bajo, Derecha = acorde.</p>
-          <button type="button" onClick={play} className={cn(btn('white', 'sm'), 'mx-auto mt-2')}><Volume2 className="size-4" /> Escuchar en piano</button>
         </div>
       )}
-      <ul className="flex flex-col gap-2">
-        {q.options.map((opt, i) => {
-          const isRight = answered && i === q.answer
-          const isWrong = answered && i === picked && !correct
-          return (
-            <li key={opt}>
-              <button type="button" onClick={() => pick(i)} disabled={answered && !isRight && !isWrong} className={cn('flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border-2 border-foreground px-4 py-3 text-left font-semibold', isRight ? 'bg-primary' : isWrong ? 'bg-destructive text-white' : 'bg-card', answered && !isRight && !isWrong && 'opacity-60')}>
-                <span>{opt}</span>
-                {isRight && <Check className="size-5" />}
-                {isWrong && <X className="size-5" />}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+
+      <p className="text-center font-bold">Escribe las notas:</p>
+      <input
+        value={respuesta}
+        onChange={(e) => setRespuesta(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter') verificar() }}
+        disabled={answered}
+        placeholder="Ej: Do - Mi - Sol"
+        className="w-full rounded-xl border-2 border-foreground bg-card px-4 py-4 text-center text-xl font-extrabold outline-none placeholder:text-muted-foreground"
+      />
+      <p className="text-center text-sm font-semibold">Puedes escribir: Do Mi Sol &nbsp;•&nbsp; C E G &nbsp;•&nbsp; Do-Mi-Sol</p>
+
+      {!answered && (
+        <button type="button" onClick={verificar} className="w-full rounded-xl border-2 border-foreground bg-primary px-4 py-4 text-lg font-extrabold">✅ Verificar respuesta</button>
+      )}
       {answered && (
         <div className={cn('flex flex-col gap-3 rounded-2xl border-2 border-foreground p-4', correct ? 'bg-card' : 'bg-secondary')}>
           <p className="text-lg font-extrabold">{correct ? '¡Bien! +10 puntos' : 'Casi.'}</p>
-          <p className="leading-relaxed">{q.explain}</p>
+          <p className="leading-relaxed">{correct ? q.explain : `Era ${q.notes}. ${q.explain}`}</p>
           <button type="button" onClick={next} className={btn('yellow', 'lg')}>{idx + 1 < questions.length ? 'Siguiente' : 'Ver mi resultado'}</button>
         </div>
       )}
