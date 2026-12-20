@@ -47,9 +47,7 @@ function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5)
 }
 
-// CORREGIDO: identifica bien TODO - naturales, sostenidos, bemoles, americano y latino
 const MAPA_PC: Record<string, number> = {
-  // Naturales latino + americano
   'do': 0, 'c': 0,
   're': 2, 'd': 2,
   'mi': 4, 'e': 4,
@@ -57,44 +55,51 @@ const MAPA_PC: Record<string, number> = {
   'sol': 7, 'g': 7,
   'la': 9, 'a': 9,
   'si': 11, 'b': 11,
-  // Sostenidos latino
   'do#': 1, 're#': 3, 'fa#': 6, 'sol#': 8, 'la#': 10,
-  // Sostenidos americano
   'c#': 1, 'd#': 3, 'f#': 6, 'g#': 8, 'a#': 10,
-  // Bemoles latino
   'reb': 1, 'mib': 3, 'solb': 6, 'lab': 8, 'sib': 10,
   'dob': 11, 'fab': 4,
-  // Bemoles americano
   'db': 1, 'eb': 3, 'gb': 6, 'ab': 8, 'bb': 10,
   'cb': 11, 'fb': 4,
-  // Sostenidos raros que también suenan igual
   'mi#': 5, 'si#': 0, 'e#': 5, 'b#': 0,
 }
 
+// CORREGIDO: NO se puede mezclar cifrado. Todo americano o todo latino, si mezclas = MAL
 function parseNotas(texto: string): number[] | null {
   let t = texto.toLowerCase().trim()
   if (!t) return null
-  // 1. Convertimos "sostenido / sharp / #" a # y "bemol / flat" a b, pegados a la nota
   t = t.replace(/♯/g, '#').replace(/♭/g, 'b')
   t = t.replace(/sostenido/g, '#').replace(/sharp/g, '#')
   t = t.replace(/bemol/g, 'b').replace(/flat/g, 'b')
-  // "do #", "do #", "c #" -> "do#", "c#"
   t = t.replace(/([a-z]+)\s+([#b])\b/g, '$1$2')
-  // 2. Quitamos separadores, dejamos solo letras, # y b
-  // 3. Buscamos notas con regex, las más largas primero: do#, reb, etc antes que do, re
   const regex = /(do#|reb|re#|mib|fa#|solb|sol#|lab|la#|sib|dob|fab|do|re|mi|fa|sol|la|si|c#|db|d#|eb|f#|gb|g#|ab|a#|bb|cb|fb|mi#|si#|e#|b#|c|d|e|f|g|a|b)/g
+  const tokens: string[] = []
   const encontradas: number[] = []
   let match: any
-  let resto = t
   while ((match = regex.exec(t)) !== null) {
     const pc = MAPA_PC[match[0]]
     if (pc === undefined) return null
+    tokens.push(match[0])
     encontradas.push(pc)
   }
   if (encontradas.length === 0) return null
-  // 4. Si quedó alguna letra que no es nota, es basura -> MAL. Ej: "Go" deja "go", "asdf" deja "asdf"
-  resto = t.replace(regex, '').replace(/[\s,\-+;:.]+/g, '')
+  const resto = t.replace(regex, '').replace(/[\s,\-+;:.]+/g, '')
   if (resto.length > 0) return null
+
+  // Detectar si es latino o americano
+  const esLatino = (tok: string) => ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'].some((n) => tok.startsWith(n))
+  const esAmericano = (tok: string) => /^[a-g][#b]?$/.test(tok) && !esLatino(tok)
+  // Ojo: "mi", "fa", "la", "si" son latino aunque sean letras, "e", "f", "a", "b" son americano
+  let tieneLatino = false
+  let tieneAmericano = false
+  for (const tok of tokens) {
+    if (['do', 're', 'mi', 'fa', 'sol', 'la', 'si'].some((n) => tok.startsWith(n))) tieneLatino = true
+    else if (/^[cdefgab][#b]?$/.test(tok)) tieneAmericano = true
+    else return null
+  }
+  // Si tiene los dos = MEZCLADO = MAL
+  if (tieneLatino && tieneAmericano) return null
+
   return encontradas.sort((a, b) => a - b)
 }
 
@@ -173,6 +178,7 @@ export function ChordGameScreen() {
   const [respuesta, setRespuesta] = useState('')
   const [answered, setAnswered] = useState(false)
   const [correct, setCorrect] = useState(false)
+  const [mensajeError, setMensajeError] = useState('')
   const [score, setScore] = useState(0)
   const [streak, setStreak] = useState(0)
   const [bestStreak, setBestStreak] = useState(0)
@@ -189,7 +195,7 @@ export function ChordGameScreen() {
   const start = (l: Level) => {
     setLevel(l)
     setQuestions(buildQuestions(l))
-    setIdx(0); setRespuesta(''); setAnswered(false); setCorrect(false); setScore(0); setStreak(0); setBestStreak(0); setFinished(false); setFailed([]); setShowPiano(false); setShowHint(false)
+    setIdx(0); setRespuesta(''); setAnswered(false); setCorrect(false); setMensajeError(''); setScore(0); setStreak(0); setBestStreak(0); setFinished(false); setFailed([]); setShowPiano(false); setShowHint(false)
   }
   const restart = () => { if (level) start(level) }
   if (!level) {
@@ -247,7 +253,15 @@ export function ChordGameScreen() {
     if (answered || !respuesta.trim()) return
     const miRespuesta = parseNotas(respuesta)
     const correcta = parseNotas(q.notes)
-    const esCorrecto = miRespuesta !== null && correcta !== null && miRespuesta.length === correcta.length && miRespuesta.join(',') === correcta.join(',')
+    // Si parseNotas da null = mezclaste cifrado o escribiste basura = MAL
+    let esCorrecto = false
+    let error = ''
+    if (miRespuesta === null) {
+      error = 'Mezclaste cifrado o escribiste algo que no es nota. Usa TODO americano (A C# E) o TODO latino (La Do# Mi), no mezclado.'
+    } else if (correcta !== null && miRespuesta.length === correcta.length && miRespuesta.join(',') === correcta.join(',')) {
+      esCorrecto = true
+    }
+    setMensajeError(error)
     setCorrect(esCorrecto)
     setAnswered(true)
     if (esCorrecto) {
@@ -262,7 +276,7 @@ export function ChordGameScreen() {
   }
 
   const next = () => {
-    if (idx + 1 < questions.length) { setIdx(idx + 1); setRespuesta(''); setAnswered(false); setCorrect(false); setShowPiano(false); setShowHint(false); return }
+    if (idx + 1 < questions.length) { setIdx(idx + 1); setRespuesta(''); setAnswered(false); setCorrect(false); setMensajeError(''); setShowPiano(false); setShowHint(false); return }
     setFinished(true)
   }
 
@@ -304,13 +318,14 @@ export function ChordGameScreen() {
         placeholder="Ej: Do - Mi - Sol"
         className="w-full rounded-xl border-2 border-foreground bg-card px-4 py-4 text-center text-xl font-extrabold outline-none placeholder:text-muted-foreground"
       />
-      <p className="text-center text-sm font-semibold">Puedes escribir: Do Mi Sol • C E G • Do# Fa Lab • Do sostenido</p>
+      <p className="text-center text-sm font-semibold">⚠️ De una sola forma: TODO latino (La Do# Mi) o TODO americano (A C# E). No mezclado.</p>
       {!answered && (
         <button type="button" onClick={verificar} className="w-full rounded-xl border-2 border-foreground bg-primary px-4 py-4 text-lg font-extrabold">✅ Verificar respuesta</button>
       )}
       {answered && (
         <div className={cn('flex flex-col gap-3 rounded-2xl border-2 border-foreground p-4', correct ? 'bg-primary' : 'bg-destructive text-white')}>
           <p className="text-lg font-extrabold">{correct ? '✅ ¡Bien! +10 puntos' : '❌ Mal. No era eso.'}</p>
+          {mensajeError && <p className="font-semibold">{mensajeError}</p>}
           <p className="leading-relaxed">{correct ? q.explain : `Era ${q.notes}. ${q.explain}`}</p>
           <button type="button" onClick={next} className={btn('yellow', 'lg')}>{idx + 1 < questions.length ? 'Siguiente' : 'Ver mi resultado'}</button>
         </div>
