@@ -1,179 +1,119 @@
 'use client'
-import { useState, useMemo } from 'react'
-import { href } from '@/lib/router'
 
-type Modo = 'acordes' | 'notas'
-type Nivel = 'facil' | 'medio' | 'dificil'
+import { useEffect, useState } from 'react'
+import { BookOpen,Dices,Home, LayoutGrid, Music, Piano } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { href, useRoute } from '@/lib/router'
+import { touchStreak } from '@/lib/progress'
+import { HomeScreen } from './screens/home'
+import { LearnScreen } from './screens/learn'
+import { ModuleScreen } from './screens/module'
+import { ExamScreen } from './screens/exam'
+import { ChordLibrary } from './screens/chord-library'
+import { ChordDetail } from './screens/chord-detail'
+import { ChordGameScreen } from './screens/chord-game'
+import { PianoHub } from './screens/piano-hub'
+import { CircleScreen } from './screens/circle'
+import { TricksScreen } from './screens/tricks'
+import { FaqScreen } from './screens/faq'
+import { MoreScreen } from './screens/more'
+import { ModosScreen } from './screens/ModosScreen'
+import { TeoriaProScreen } from './screens/teoria-pro'
+import { JuegoOidoScreen } from './screens/juego-oido'
 
-const NOTAS_TODAS = ['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','Sib','Si']
+const NAV = [
+  { to: 'inicio', label: 'Inicio', icon: Home, match: ['inicio'] },
+  { to: 'aprender', label: 'Aprender', icon: BookOpen, match: ['aprender', 'modulo', 'examen'] },
+  { to: 'acordes', label: 'Acordes', icon: Music, match: ['acordes', 'acorde', 'juego-acordes'] },
+  { to: 'piano', label: 'Piano', icon: Piano, match: ['piano', 'hoja'] },
+  { to: 'modos', label: 'Modos', icon: Dices, match: ['modos'] },
+  { to: 'mas', label: 'Más', icon: LayoutGrid, match: ['mas', 'circulo', 'trucos', 'preguntas'] },
+]
 
-// Piano REAL grabado - Salamander Grand Piano
-const MAPA_NOTAS: any = {
-  'Do': 'C4', 'Do#': 'Cs4', 'Re': 'D4', 'Re#': 'Ds4',
-  'Mi': 'E4', 'Fa': 'F4', 'Fa#': 'Fs4', 'Sol': 'G4',
-  'Sol#': 'Gs4', 'La': 'A4', 'Sib': 'As4', 'Si': 'B4'
-}
-const cacheAudio: any = {}
-let audioCtx: AudioContext | null = null
+export function TeoricApp() {
+  const { segments, params } = useRoute()
+  const [section = 'inicio', arg] = segments
 
-async function sonar(notas: string[]) {
-  if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)()
-  if (audioCtx.state === 'suspended') await audioCtx.resume()
+  useEffect(() => {
+    touchStreak()
+  }, [])
 
-  const master = audioCtx.createGain()
-  master.gain.value = 0.9
-  const comp = audioCtx.createDynamicsCompressor()
-  comp.threshold.value = -18
-  comp.ratio.value = 6
-  master.connect(comp); comp.connect(audioCtx.destination)
-
-  for (const n of notas) {
-    const archivo = MAPA_NOTAS[n]
-    if (!archivo) continue
-    if (!cacheAudio[archivo]) {
-      const res = await fetch(`https://tonejs.github.io/audio/salamander/${archivo}.mp3`)
-      const buf = await res.arrayBuffer()
-      cacheAudio[archivo] = await audioCtx.decodeAudioData(buf)
-    }
-    const src = audioCtx.createBufferSource()
-    src.buffer = cacheAudio[archivo]
-    const g = audioCtx.createGain()
-    g.gain.setValueAtTime(1, audioCtx.currentTime)
-    g.gain.setValueAtTime(1, audioCtx.currentTime + 0.9)
-    g.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 1.3)
-    src.connect(g); g.connect(master)
-    src.start()
-    src.stop(audioCtx.currentTime + 1.35)
-  }
-}
-
-function buildAcordes() {
-  const raices = NOTAS_TODAS
-  const facil: any = {}
-  const medio: any = {}
-  const dificil: any = {}
-  raices.forEach((r, i) => {
-    const n = (x:number) => NOTAS_TODAS[(i+x)%12]
-    const mayor = [r, n(4), n(7)]
-    const menor = [r, n(3), n(7)]
-    // FÁCIL - 72 acordes
-    facil[r] = mayor
-    facil[r+'m'] = menor
-    facil[r+'7'] = [...mayor, n(10)]
-    facil[r+'m7'] = [...menor, n(10)]
-    facil[r+'sus2'] = [r, n(2), n(7)]
-    facil[r+'sus4'] = [r, n(5), n(7)]
-    // MEDIO - 96 acordes
-    medio[r] = mayor
-    medio[r+'m'] = menor
-    medio[r+'7'] = [...mayor, n(10)]
-    medio[r+'maj7'] = [...mayor, n(11)]
-    medio[r+'m7'] = [...menor, n(10)]
-    medio[r+'mMaj7'] = [...menor, n(11)]
-    medio[r+'sus2'] = [r, n(2), n(7)]
-    medio[r+'sus4'] = [r, n(5), n(7)]
-    medio[r+'6'] = [...mayor, n(9)]
-    medio[r+'m6'] = [...menor, n(9)]
-    medio[r+'9'] = [...mayor, n(10), n(2)]
-    medio[r+'dim'] = [r, n(3), n(6)]
-    // DIFÍCIL - 120 acordes
-    dificil[r] = mayor
-    dificil[r+'m'] = menor
-    dificil[r+'7'] = [...mayor, n(10)]
-    dificil[r+'maj7'] = [...mayor, n(11)]
-    dificil[r+'m7'] = [...menor, n(10)]
-    dificil[r+'dim'] = [r, n(3), n(6)]
-    dificil[r+'aug'] = [r, n(4), n(8)]
-    dificil[r+'dim7'] = [r, n(3), n(6), n(9)]
-    dificil[r+'m7b5'] = [r, n(3), n(6), n(10)]
-    dificil[r+'7b5'] = [r, n(4), n(6), n(10)]
-    dificil[r+'7#5'] = [r, n(4), n(8), n(10)]
-    dificil[r+'9'] = [...mayor, n(10), n(2)]
-    dificil[r+'maj9'] = [...mayor, n(11), n(2)]
-    dificil[r+'m9'] = [...menor, n(10), n(2)]
-    dificil[r+'11'] = [...mayor, n(10), n(2), n(5)]
-    dificil[r+'13'] = [...mayor, n(10), n(2), n(5), n(9)]
-  })
-  return { facil, medio, dificil }
-}
-const ACORDES_POR_NIVEL = buildAcordes()
-
-export function JuegoOidoScreen() {
-  const [modo, setModo] = useState<Modo>('acordes')
-  const [nivel, setNivel] = useState<Nivel>('facil')
-  const [indice, setIndice] = useState(() => Math.floor(Math.random() * 1000))
-  const [puntos, setPuntos] = useState(0)
-  const [racha, setRacha] = useState(0)
-  const [mostrar, setMostrar] = useState(false)
-  const [mensaje, setMensaje] = useState('')
-
-  const lista = modo === 'notas' ? NOTAS_TODAS : Object.keys(ACORDES_POR_NIVEL[nivel])
-  const actual = lista[indice % lista.length]
-
-  const opciones = useMemo(() => {
-    let otro = lista[Math.floor(Math.random()*lista.length)]
-    while (otro === actual) otro = lista[Math.floor(Math.random()*lista.length)]
-    return Math.random() > 0.5 ? [actual, otro] : [otro, actual]
-    // eslint-disable-next-line
-  }, [indice, modo, nivel])
-
-  const sonarActual = () => {
-    if (modo === 'notas') sonar([actual])
-    else sonar(ACORDES_POR_NIVEL[nivel][actual])
-  }
-
-  const elegir = (op: string) => {
-    if (mostrar) return
-    if (op === actual) { setPuntos(puntos+10); setRacha(racha+1); setMensaje('✅ ¡Correcto!') }
-    else { setRacha(0); setMensaje(`❌ Era ${actual}`) }
-    setMostrar(true)
-  }
-
-  const siguiente = () => {
-    let nuevo = Math.floor(Math.random()*lista.length)
-    while (lista[nuevo] === actual) nuevo = Math.floor(Math.random()*lista.length)
-    setIndice(nuevo + Math.floor(Math.random()*1000))
-    setMostrar(false); setMensaje('')
-  }
-
-  const cambiar = (m: Modo, n: Nivel) => {
-    setModo(m); setNivel(n)
-    setIndice(Math.floor(Math.random()*1000))
-    setMostrar(false); setMensaje('')
+  let screen: React.ReactNode
+  switch (section) {
+    case 'aprender':
+      screen = <LearnScreen />
+      break
+    case 'modulo':
+      screen = <ModuleScreen id={Number(arg)} />
+      break
+    case 'examen':
+      screen = <ExamScreen key={arg} id={Number(arg)} />
+      break
+    case 'acordes':
+      screen = <ChordLibrary />
+      break
+    case 'acorde':
+      screen = <ChordDetail key={arg} id={decodeURIComponent(arg ?? '')} />
+      break
+    case 'juego-acordes':
+      screen = <ChordGameScreen />
+      break
+    case 'juego-oido':
+      screen = <JuegoOidoScreen />
+      break
+    case 'piano':
+      screen = <PianoHub tab={arg ?? 'detector'} params={params} />
+      break
+    case 'hoja':
+      screen = <PianoHub tab="hoja" params={params} />
+      break
+    case 'circulo':
+      screen = <CircleScreen />
+      break
+    case 'trucos':
+      screen = <TricksScreen />
+      break
+    case 'preguntas':
+      screen = <FaqScreen />
+      break
+    case 'modos':
+      screen = <ModosScreen />
+      break
+    case 'teoria-pro':
+      screen = <TeoriaProScreen />
+      break
+    case 'mas':
+      screen = <MoreScreen />
+      break
+    default:
+      screen = <HomeScreen />
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <a href={href('aprender')} className="text-sm font-bold">← Volver a Aprender</a>
-      <h1 className="text-2xl font-extrabold">👂 Adivina por Oído</h1>
-      <p className="text-sm text-muted-foreground">Fácil: 72 acordes • Medio: 96 acordes • Difícil: 120 acordes • Notas: 12 siempre</p>
-      <div className="flex gap-2">
-        <button onClick={() => cambiar('acordes', nivel)} className={`flex-1 rounded-xl border-2 border-foreground px-3 py-3 font-extrabold ${modo==='acordes' ? 'bg-primary' : 'bg-card'}`}>🎹 Acordes</button>
-        <button onClick={() => cambiar('notas', nivel)} className={`flex-1 rounded-xl border-2 border-foreground px-3 py-3 font-extrabold ${modo==='notas' ? 'bg-primary' : 'bg-card'}`}>🎵 Notas</button>
-      </div>
-      <div className="flex gap-2">
-        {(['facil','medio','dificil'] as Nivel[]).map(n => (
-          <button key={n} onClick={() => cambiar(modo, n)} className={`flex-1 rounded-xl border-2 border-foreground px-2 py-2 text-sm font-extrabold ${nivel===n ? 'bg-primary' : 'bg-card'}`}>
-            {n==='facil'?'🟢 Fácil':n==='medio'?'🟡 Medio':'🔴 Difícil'}
-          </button>
-        ))}
-      </div>
-      <div className="flex justify-between rounded-xl border-2 border-foreground bg-card px-4 py-3 font-bold">
-        <span>🔥 Racha: {racha}</span><span>⭐ Puntos: {puntos}</span>
-      </div>
-      <button onClick={sonarActual} className="rounded-xl border-2 border-foreground bg-primary px-4 py-6 text-xl font-extrabold">🔊 Escuchar {modo==='acordes'?'acorde':'nota'}</button>
-      <button onClick={sonarActual} className="rounded-xl border-2 border-foreground bg-card px-4 py-3 font-bold">🔁 Repetir de nuevo</button>
-      <p className="text-center font-bold">¿Qué {modo==='acordes'?'acorde':'nota'} sonó?</p>
-      {opciones.map((op) => (
-        <button key={op} onClick={() => elegir(op)} className="rounded-xl border-2 border-foreground bg-card px-4 py-4 text-lg font-extrabold">{op}</button>
-      ))}
-      {mostrar && (
-        <div className="rounded-xl border-2 border-foreground bg-card p-4">
-          <p className="font-extrabold text-lg">{mensaje}</p>
-          {modo==='acordes' ? <p className="mt-1 text-sm">Notas de {actual}: <b>{ACORDES_POR_NIVEL[nivel][actual].join(' - ')}</b></p> : <p className="mt-1 text-sm">La nota era: <b>{actual}</b></p>}
-          <button onClick={siguiente} className="mt-3 w-full rounded-xl bg-primary px-4 py-3 font-extrabold">Siguiente →</button>
-        </div>
-      )}
+    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col">
+      <main className="flex flex-1 flex-col gap-6 px-4 pb-28 pt-4">{screen}</main>
+      <nav aria-label="Menú principal" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-foreground bg-card pb-safe">
+        <ul className="mx-auto flex max-w-xl">
+          {NAV.map((item) => {
+            const active = item.match.includes(section)
+            const Icon = item.icon
+            return (
+              <li key={item.to} className="flex-1">
+                <a
+                  href={href(item.to)}
+                  aria-current={active ? 'page' : undefined}
+                  className="flex flex-col items-center gap-1 pt-2 text-xs font-semibold"
+                >
+                  <span className={cn('flex h-8 w-12 items-center justify-center rounded-full transition-colors', active ? 'bg-primary ring-2 ring-foreground' : '')}>
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <span className={active ? 'text-foreground' : 'text-muted-foreground'}>{item.label}</span>
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
     </div>
   )
 }
