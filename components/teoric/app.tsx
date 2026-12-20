@@ -19,7 +19,7 @@ import { FaqScreen } from './screens/faq'
 import { MoreScreen } from './screens/more'
 import { ModosScreen } from './screens/ModosScreen'
 import { TeoriaProScreen } from './screens/teoria-pro'
-
+import { JuegoOidoScreen } from './screens/juego-oido'
 const NAV = [
   { to: 'inicio', label: 'Inicio', icon: Home, match: ['inicio'] },
   { to: 'aprender', label: 'Aprender', icon: BookOpen, match: ['aprender', 'modulo', 'examen'] },
@@ -56,6 +56,9 @@ export function TeoricApp() {
       break
     case 'juego-acordes':
       screen = <ChordGameScreen />
+      break
+          case 'juego-oido':
+      screen = <JuegoOidoScreen />
       break
     case 'piano':
       screen = <PianoHub tab={arg ?? 'detector'} params={params} />
