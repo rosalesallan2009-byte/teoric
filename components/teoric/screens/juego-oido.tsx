@@ -24,26 +24,42 @@ const MAPA_NOTAS: any = {
   'Sol#': 'Gs4', 'La': 'A4', 'Sib': 'As4', 'Si': 'B4'
 }
 
-// Piano REAL - Salamander Grand Piano con <audio> directo para que sí suene en celular
-const cacheAudios: any = {}
-function sonar(notas: string[]) {
-  notas.forEach((n) => {
+// Piano REAL - todas las notas del acorde juntas
+const cacheBuffers: any = {}
+let audioCtx: AudioContext | null = null
+
+async function sonar(notas: string[]) {
+  if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)()
+  if (audioCtx.state === 'suspended') await audioCtx.resume()
+
+  const master = audioCtx.createGain()
+  master.gain.value = 0.9
+  master.connect(audioCtx.destination)
+
+  const t = audioCtx.currentTime
+
+  for (const n of notas) {
     const archivo = MAPA_NOTAS[n]
-    if (!archivo) return
-    const url = `https://tonejs.github.io/audio/salamander/${archivo}.mp3`
-    if (!cacheAudios[archivo]) {
-      const a = new Audio()
-      a.src = url
-      a.preload = 'auto'
-      a.volume = 1
-      cacheAudios[archivo] = a
+    if (!archivo) continue
+    try {
+      if (!cacheBuffers[archivo]) {
+        const res = await fetch(`https://tonejs.github.io/audio/salamander/${archivo}.mp3`)
+        const buf = await res.arrayBuffer()
+        cacheBuffers[archivo] = await audioCtx.decodeAudioData(buf)
+      }
+      const src = audioCtx.createBufferSource()
+      src.buffer = cacheBuffers[archivo]
+      const g = audioCtx.createGain()
+      g.gain.setValueAtTime(1, t)
+      g.gain.setValueAtTime(1, t + 1.0)
+      g.gain.linearRampToValueAtTime(0.001, t + 1.4)
+      src.connect(g); g.connect(master)
+      src.start(t)
+      src.stop(t + 1.45)
+    } catch (e) {
+      console.log('no cargó', archivo)
     }
-    const sonido: HTMLAudioElement = cacheAudios[archivo].cloneNode() as HTMLAudioElement
-    sonido.volume = 1
-    sonido.currentTime = 0
-    setTimeout(() => { try { sonido.pause() } catch {} }, 1500)
-    sonido.play().catch(() => { sonido.play().catch(()=>{}) })
-  })
+  }
 }
 
 function buildAcordes() {
