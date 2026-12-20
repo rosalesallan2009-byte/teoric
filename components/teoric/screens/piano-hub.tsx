@@ -16,11 +16,30 @@ const TABS = [
 export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams }) {
   const active = TABS.some((t) => t.id === tab) ? tab : 'detector'
   const [prog, setProg] = useState<string[] | null>(null)
-  useEffect(() => {
+  const leer = () => {
     try {
       const raw = localStorage.getItem("teoric-progresion")
-      if (raw) setProg(JSON.parse(raw))
+      if (raw) {
+        const p = JSON.parse(raw)
+        if (Array.isArray(p) && p.length > 0) setProg(p)
+      }
     } catch {}
+  }
+  useEffect(() => {
+    leer()
+    const onFocus = () => leer()
+    const onStorage = () => leer()
+    const onCustom = (e: any) => { if (e?.detail) setProg(e.detail) }
+    window.addEventListener("focus", onFocus)
+    window.addEventListener("storage", onStorage)
+    window.addEventListener("teoric-go-piano", onCustom as any)
+    const id = setInterval(leer, 500)
+    return () => {
+      window.removeEventListener("focus", onFocus)
+      window.removeEventListener("storage", onStorage)
+      window.removeEventListener("teoric-go-piano", onCustom as any)
+      clearInterval(id)
+    }
   }, [])
   return (
     <>
