@@ -1,8 +1,9 @@
 'use client'
-import { useSyncExternalStore, useEffect } from 'react'
+import { useSyncExternalStore } from 'react'
 
 let stack: string[] = ['inicio']
 let listeners = new Set<() => void>()
+let started = false
 
 function getRoute() { return stack[stack.length - 1] }
 function subscribe(cb: () => void) {
@@ -11,24 +12,26 @@ function subscribe(cb: () => void) {
 }
 function emit() { listeners.forEach(cb => cb()) }
 
-// Cuando le das al ◀ de abajo, vuelve adentro de la app, no a la negra
-if (typeof window !== 'undefined' && !(window as any).__teoric_back) {
-  (window as any).__teoric_back = true
-  window.addEventListener('popstate', () => {
-    if (stack.length > 1) {
-      stack.pop()
-      emit()
-      // Volvemos a poner la página actual para que el próximo ◀ siga dentro
-      window.history.pushState({ teoric: stack[stack.length - 1] }, '', '#/' + stack[stack.length - 1])
+function start() {
+  if (started || typeof window === 'undefined') return
+  started = true
+  // Primera página, sin duplicar
+  window.history.replaceState({ idx: 0 }, '', '#/inicio')
+  window.addEventListener('popstate', (e) => {
+    const idx = (e.state as any)?.idx
+    // Si no hay idx, es la negra vieja de Chrome, la ignoramos
+    if (typeof idx !== 'number') {
+      window.history.replaceState({ idx: stack.length - 1 }, '', '#/' + getRoute())
+      return
     }
+    // Recortamos la pila hasta donde dice el historial, SIN hacer push de nuevo
+    stack = stack.slice(0, idx + 1)
+    emit()
   })
-  // Dejamos la primera página guardada para que el ◀ tenga a dónde volver
-  window.history.replaceState({ teoric: 'inicio' }, '', '#/inicio')
 }
+start()
 
 export function useRoute() {
-  // Para que el popstate funcione desde el primer día
-  useEffect(() => {}, [])
   const path = useSyncExternalStore(subscribe, getRoute, () => 'inicio')
   const [p, query = ''] = path.split('?')
   const segments = p.split('/').filter(Boolean)
@@ -38,9 +41,9 @@ export function useRoute() {
 
 export function navigate(to: string) {
   const clean = to.replace(/^\/+/, '')
-  if (stack[stack.length - 1] === clean) return
+  if (getRoute() === clean) return
   stack.push(clean)
-  window.history.pushState({ teoric: clean }, '', '#/' + clean)
+  window.history.pushState({ idx: stack.length - 1 }, '', '#/' + clean)
   window.scrollTo({ top: 0 })
   emit()
 }
