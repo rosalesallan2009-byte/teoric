@@ -34,6 +34,9 @@ export function TeoricApp() {
   const [section = 'inicio', arg] = segments
 
   useEffect(() => {
+    if (!window.location.hash) {
+    window.history.replaceState(null, '', '#/inicio')
+    }
     touchStreak()
   }, [])
 
