@@ -47,12 +47,15 @@ function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5)
 }
 
-// PIANO REAL - mismo que el juego de oído, suena nítido y todas las notas juntas
+// PIANO MEJORADO - EL MISMO DEL JUEGO DE OÍDO, que sí sonaba bien
+// Ahora con todos los bemoles para que suene en todos los acordes
 const MAPA_NOTAS: Record<string, string> = {
-  'Do': 'C4', 'Do#': 'Cs4', 'Re': 'D4', 'Re#': 'Ds4',
-  'Mi': 'E4', 'Fa': 'F4', 'Fa#': 'Fs4', 'Sol': 'G4',
-  'Sol#': 'Gs4', 'La': 'A4', 'La#': 'As4', 'Si': 'B4',
-  'Mib': 'Ds4', 'Reb': 'Cs4', 'Solb': 'Fs4', 'Lab': 'As4', 'Sib': 'As4',
+  'Do': 'C4', 'Do#': 'Cs4', 'Reb': 'Cs4',
+  'Re': 'D4', 'Re#': 'Ds4', 'Mib': 'Ds4',
+  'Mi': 'E4', 'Fa': 'F4', 'Fa#': 'Fs4', 'Solb': 'Fs4',
+  'Sol': 'G4', 'Sol#': 'Gs4', 'Lab': 'Gs4',
+  'La': 'A4', 'La#': 'As4', 'Sib': 'As4',
+  'Si': 'B4',
 }
 const cacheBuffers: any = {}
 let audioCtx: AudioContext | null = null
@@ -65,7 +68,8 @@ async function sonar(notas: string[]) {
   master.connect(audioCtx.destination)
   const t = audioCtx.currentTime
   for (const n of notas) {
-    const archivo = MAPA_NOTAS[n.trim()]
+    const nombre = n.trim()
+    const archivo = MAPA_NOTAS[nombre]
     if (!archivo) continue
     try {
       if (!cacheBuffers[archivo]) {
@@ -88,7 +92,6 @@ async function sonar(notas: string[]) {
 
 function buildQuestions(level: Level): GameQ[] {
   const list: GameQ[] = []
-
   const makeNotas = (pc: number, t: ChordTypeId, lvl: Level): GameQ => {
     const ch = buildChord(pc, t)
     const correct = notesEs(ch.notes)
@@ -108,7 +111,6 @@ function buildQuestions(level: Level): GameQ[] {
     if (t === 'add9') explain = `Add9 agrega la 9na sin la 7ma: ${correct}.`
     return { id: ch.symbol, symbol: ch.symbol, title: ch.symbol, question: `¿Cómo se forma ${ch.symbol}?`, options, answer: options.indexOf(correct), explain, type: 'notas', level: lvl, notes: correct }
   }
-
   const makeMayorMenor = (pc: number, t: 'mayor' | 'menor'): GameQ => {
     const ch = buildChord(pc, t)
     const correct = t === 'mayor' ? 'Mayor - suena alegre' : 'Menor - suena triste'
@@ -116,7 +118,6 @@ function buildQuestions(level: Level): GameQ[] {
     const options = shuffle([correct, wrong, 'Aumentado', 'Disminuido'])
     return { id: `${ch.symbol}-mm`, symbol: ch.symbol, title: ch.symbol, question: `¿${ch.symbol} es Mayor o Menor?`, options, answer: options.indexOf(correct), explain: `${ch.symbol} es ${t} porque sus notas son ${notesEs(ch.notes)}. ${t === 'mayor' ? 'Suena alegre.' : 'Suena triste.'}`, type: 'mayor-menor', level: 'facil', notes: notesEs(ch.notes) }
   }
-
   if (level === 'facil' || level === 'mezcla') {
     shuffle([...CHORDS_FACIL]).slice(0, 5).forEach(([pc, t]) => list.push(makeNotas(pc, t as ChordTypeId, 'facil')))
     shuffle([...CHORDS_FACIL]).slice(0, 2).forEach(([pc, t]) => list.push(makeMayorMenor(pc, t as 'mayor' | 'menor')))
@@ -143,7 +144,6 @@ const LEVELS: { id: Level; label: string; desc: string; color: string }[] = [
   { id: 'mezcla', label: '🎲 Mezclar todo', desc: 'De todo un poco', color: 'bg-card' },
 ]
 
-// Pista mejorada: te dice por dónde empezar sin regalarte la respuesta
 function getPista(q: GameQ) {
   const notas = q.notes.split(' - ')
   const primera = notas[0]
@@ -177,17 +177,13 @@ export function ChordGameScreen() {
   const [failed, setFailed] = useState<GameQ[]>([])
 
   useEffect(() => { localStorage.setItem('piano-known-chords', JSON.stringify(known)) }, [known])
-
   const totalKnown = useMemo(() => Object.values(known).filter((v) => v >= 3).length, [known])
-
   const start = (l: Level) => {
     setLevel(l)
     setQuestions(buildQuestions(l))
     setIdx(0); setPicked(null); setScore(0); setStreak(0); setBestStreak(0); setFinished(false); setFailed([]); setShowPiano(false); setShowHint(false)
   }
-
   const restart = () => { if (level) start(level) }
-
   if (!level) {
     return (
       <>
@@ -211,7 +207,6 @@ export function ChordGameScreen() {
       </>
     )
   }
-
   if (finished) {
     const grade = Math.round((score / questions.length) * 10)
     return (
@@ -238,11 +233,9 @@ export function ChordGameScreen() {
       </>
     )
   }
-
   const q = questions[idx]
   const answered = picked !== null
   const correct = picked === q.answer
-
   const pick = (i: number) => {
     if (answered) return
     setPicked(i)
@@ -256,17 +249,14 @@ export function ChordGameScreen() {
       setFailed((prev) => prev.some((x) => x.id === q.id) ? prev : [...prev, q])
     }
   }
-
   const next = () => {
     if (idx + 1 < questions.length) { setIdx(idx + 1); setPicked(null); setShowPiano(false); setShowHint(false); return }
     setFinished(true)
   }
-
   const play = () => {
     const notas = q.notes.split(' - ').map((n) => n.trim())
     sonar(notas)
   }
-
   return (
     <>
       <PageHeader title={`¿Cómo se forma ${q.symbol}?`} subtitle={`${LEVELS.find((l) => l.id === level)?.label}`} back="acordes" />
