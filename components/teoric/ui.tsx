@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Volume2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { navigate } from '@/lib/router'
+import { navigate, goBack } from '@/lib/router'
 import { ALL_CHORDS, SHARP_ES, FLAT_ES } from '@/lib/music'
 import { playChord, playNote } from '@/lib/audio'
 
