@@ -57,7 +57,7 @@ export function TeoricApp() {
     case 'juego-acordes':
       screen = <ChordGameScreen />
       break
-          case 'juego-oido':
+    case 'juego-oido':
       screen = <JuegoOidoScreen />
       break
     case 'piano':
@@ -90,7 +90,9 @@ export function TeoricApp() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col">
-      <main className="flex flex-1 flex-col gap-6 px-4 pb-28 pt-4">{screen}</main>
+      {/* CORREGIDO: key={section} hace que cada pantalla se cree de cero al cambiar.
+          Sin esto, al dar atrás con el botón natural, quedaba la pantalla vieja encimada. */}
+      <main key={section} className="flex flex-1 flex-col gap-6 px-4 pb-28 pt-4">{screen}</main>
       <nav aria-label="Menú principal" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-foreground bg-card pb-safe">
         <ul className="mx-auto flex max-w-xl">
           {NAV.map((item) => {
