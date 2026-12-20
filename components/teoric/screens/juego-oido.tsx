@@ -23,36 +23,27 @@ const MAPA_NOTAS: any = {
   'Mi': 'E4', 'Fa': 'F4', 'Fa#': 'Fs4', 'Sol': 'G4',
   'Sol#': 'Gs4', 'La': 'A4', 'Sib': 'As4', 'Si': 'B4'
 }
-const cacheAudio: any = {}
-let audioCtx: AudioContext | null = null
 
-async function sonar(notas: string[]) {
-  if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)()
-  if (audioCtx.state === 'suspended') await audioCtx.resume()
-  const master = audioCtx.createGain()
-  master.gain.value = 0.9
-  const comp = audioCtx.createDynamicsCompressor()
-  comp.threshold.value = -18
-  comp.ratio.value = 6
-  master.connect(comp); comp.connect(audioCtx.destination)
-  for (const n of notas) {
+// Piano REAL - Salamander Grand Piano con <audio> directo para que sí suene en celular
+const cacheAudios: any = {}
+function sonar(notas: string[]) {
+  notas.forEach((n) => {
     const archivo = MAPA_NOTAS[n]
-    if (!archivo) continue
-    if (!cacheAudio[archivo]) {
-      const res = await fetch(`https://tonejs.github.io/audio/salamander/${archivo}.mp3`)
-      const buf = await res.arrayBuffer()
-      cacheAudio[archivo] = await audioCtx.decodeAudioData(buf)
+    if (!archivo) return
+    const url = `https://tonejs.github.io/audio/salamander/${archivo}.mp3`
+    if (!cacheAudios[archivo]) {
+      const a = new Audio()
+      a.src = url
+      a.preload = 'auto'
+      a.volume = 1
+      cacheAudios[archivo] = a
     }
-    const src = audioCtx.createBufferSource()
-    src.buffer = cacheAudio[archivo]
-    const g = audioCtx.createGain()
-    g.gain.setValueAtTime(1, audioCtx.currentTime)
-    g.gain.setValueAtTime(1, audioCtx.currentTime + 0.9)
-    g.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 1.3)
-    src.connect(g); g.connect(master)
-    src.start()
-    src.stop(audioCtx.currentTime + 1.35)
-  }
+    const sonido: HTMLAudioElement = cacheAudios[archivo].cloneNode() as HTMLAudioElement
+    sonido.volume = 1
+    sonido.currentTime = 0
+    setTimeout(() => { try { sonido.pause() } catch {} }, 1500)
+    sonido.play().catch(() => { sonido.play().catch(()=>{}) })
+  })
 }
 
 function buildAcordes() {
