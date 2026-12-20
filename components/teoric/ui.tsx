@@ -46,7 +46,7 @@ export function PageHeader({ title, subtitle, back }: { title: string; subtitle?
   return (
     <header className="flex flex-col gap-1 pt-2">
       {back && (
-        <button type="button" onClick={() => navigate(back)} className="-ml-1 flex h-10 w-fit items-center gap-1 text-sm font-semibold text-muted-foreground">
+        <button type="button" onClick={() => goBack(back)} className="-ml-1 flex h-10 w-fit items-center gap-1 text-sm font-semibold text-muted-foreground">
           <ArrowLeft className="size-4" aria-hidden />
           Volver
         </button>
