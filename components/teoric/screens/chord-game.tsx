@@ -304,7 +304,6 @@ export function ChordGameScreen() {
         placeholder="Ej: Do - Mi - Sol"
         className="w-full rounded-xl border-2 border-foreground bg-card px-4 py-4 text-center text-xl font-extrabold outline-none placeholder:text-muted-foreground"
       />
-      
       {!answered && (
         <button type="button" onClick={verificar} className="w-full rounded-xl border-2 border-foreground bg-primary px-4 py-4 text-lg font-extrabold">✅ Verificar respuesta</button>
       )}
