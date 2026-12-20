@@ -60,15 +60,44 @@ function buildAcordes() {
   return { facil, medio, dificil }
 }
 const ACORDES_POR_NIVEL = buildAcordes()
-
 function sonar(notas: string[]) {
   const ctx = new (window.AudioContext || (window as any).webkitAudioContext)()
-  notas.forEach((n) => {
-    const o = ctx.createOscillator(); const g = ctx.createGain()
-    o.frequency.value = FREQ[n] || 440; o.type = 'triangle'; g.gain.value = 0.18
-    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 1.4)
+  const master = ctx.createGain()
+  master.gain.value = 0.6
+  master.connect(ctx.destination)
+
+  notas.forEach((n, i) => {
+    const freq = FREQ[n] || 440
+    const t = ctx.currentTime + i * 0.005 // que suenen juntas, no una por una
+
+    // Piano nítido = 3 capas: golpe + cuerpo + brillo
+    const capas = [
+      { mult: 1, vol: 0.35, tipo: 'triangle' as OscillatorType, dur: 0.9 },
+      { mult: 2, vol: 0.12, tipo: 'sine' as OscillatorType, dur: 0.5 },
+      { mult: 3, vol: 0.05, tipo: 'sine' as OscillatorType, dur: 0.3 },
+    ]
+
+    capas.forEach((c) => {
+      const o = ctx.createOscillator()
+      const g = ctx.createGain()
+      const filtro = ctx.createBiquadFilter()
+      filtro.type = 'lowpass'
+      filtro.frequency.value = 3500
+
+      o.frequency.value = freq * c.mult
+      o.type = c.tipo
+
+      // Ataque fuerte y caída rápida = piano, no flauta
+      g.gain.setValueAtTime(0.0001, t)
+      g.gain.exponentialRampToValueAtTime(c.vol, t + 0.008)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + c.dur)
+
+      o.connect(filtro); filtro.connect(g); g.connect(master)
+      o.start(t); o.stop(t + c.dur + 0.05)
+    })
   })
 }
+
 
 export function JuegoOidoScreen() {
   const [modo, setModo] = useState<Modo>('acordes')
