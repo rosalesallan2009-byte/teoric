@@ -22,7 +22,7 @@ export function LearnScreen() {
     <>
       <PageHeader title="Niveles y módulos" subtitle={bloqueo ? "Aprueba el examen de cada módulo con 7 o más para desbloquear el siguiente." : "Modo Libre: puedes entrar a cualquier módulo."} />
 
-      <a href={href(`chord-game`)} className="flex items-center gap-3 rounded-xl border-2 border-foreground bg-primary px-4 py-4 shadow-block-sm" style={{marginBottom: 12}}>
+      <a href={href(`juego-acordes`)} className="flex items-center gap-3 rounded-xl border-2 border-foreground bg-primary px-4 py-4 shadow-block-sm" style={{marginBottom: 12}}>
         <span className="text-2xl">👂</span>
         <span className="flex flex-1 flex-col">
           <span className="font-heading text-lg font-extrabold leading-tight">Adivina por Oído</span>
