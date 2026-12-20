@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Volume2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { href } from '@/lib/router'
+import { navigate } from '@/lib/router'
 import { ALL_CHORDS, SHARP_ES, FLAT_ES } from '@/lib/music'
 import { playChord, playNote } from '@/lib/audio'
 
@@ -46,10 +46,10 @@ export function PageHeader({ title, subtitle, back }: { title: string; subtitle?
   return (
     <header className="flex flex-col gap-1 pt-2">
       {back && (
-                <a href={href(back)} className="-ml-1 flex h-10 w-fit items-center gap-1 text-sm font-semibold text-muted-foreground">
+        <button type="button" onClick={() => navigate(back)} className="-ml-1 flex h-10 w-fit items-center gap-1 text-sm font-semibold text-muted-foreground">
           <ArrowLeft className="size-4" aria-hidden />
           Volver
-        </a>
+        </button>
       )}
       <h1 className="text-balance text-3xl font-extrabold leading-tight">{title}</h1>
       {subtitle && <p className="text-pretty leading-relaxed text-muted-foreground">{subtitle}</p>}
