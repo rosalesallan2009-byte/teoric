@@ -79,6 +79,8 @@ export type ChordTypeId =
   | '9'
   | '11'
   | '13'
+  | '6'
+  | 'm7b5'
 
 export type ChordType = {
   id: ChordTypeId
@@ -102,6 +104,8 @@ export const CHORD_TYPES: ChordType[] = [
   { id: '9', label: '9', suffix: '9', intervals: [[0, 0], [4, 2], [7, 4], [10, 6], [14, 1]], description: 'Séptima más la 9na. Color de funk y gospel.' },
   { id: '11', label: '11', suffix: '11', intervals: [[0, 0], [4, 2], [7, 4], [10, 6], [14, 1], [17, 3]], description: 'Novena más la 11na. En la práctica se quita la 3ra.' },
   { id: '13', label: '13', suffix: '13', intervals: [[0, 0], [4, 2], [7, 4], [10, 6], [14, 1], [21, 5]], description: 'Séptima, 9na y 13na. Sonido de jazz y gospel.' },
+  { id: '6', label: '6', suffix: '6', intervals: [[0, 0], [4, 2], [7, 4], [9, 5]], description: 'Mayor con 6ta. Suena suave y bonito.' },
+  { id: 'm7b5', label: 'm7b5', suffix: 'm7b5', intervals: [[0, 0], [3, 2], [6, 4], [10, 6]], description: 'Menor 7 con 5ta baja. Tenso y oscuro.' },
 ]
 
 export const TYPE_BY_ID = Object.fromEntries(CHORD_TYPES.map((t) => [t.id, t])) as Record<ChordTypeId, ChordType>
@@ -131,6 +135,8 @@ const SHORT_NAMES: Record<ChordTypeId, string> = {
   '9': 'Novena',
   '11': 'Oncena',
   '13': 'Trecena',
+  '6': 'Sexta',
+  m7b5: 'Menor 7 bemol 5',
 }
 
 export function typeName(id: ChordTypeId) {
@@ -158,6 +164,8 @@ export function buildChord(rootPc: number, typeId: ChordTypeId): Chord {
     '9': ['9'],
     '11': ['11'],
     '13': ['13'],
+    '6': ['6'],
+    m7b5: ['m7b5', 'ø'],
   }
   const aliases = new Set<string>()
   for (const r of altRoots) for (const s of suffixAliases[typeId]) aliases.add((r + s).toLowerCase())
