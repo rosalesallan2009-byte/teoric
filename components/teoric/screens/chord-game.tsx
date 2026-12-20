@@ -47,28 +47,43 @@ function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5)
 }
 
-function freq(pc: number, octave = 4) {
-  const midi = 60 + pc
-  return 440 * Math.pow(2, (midi - 69) / 12)
+// PIANO REAL - mismo que el juego de oído, suena nítido y todas las notas juntas
+const MAPA_NOTAS: Record<string, string> = {
+  'Do': 'C4', 'Do#': 'Cs4', 'Re': 'D4', 'Re#': 'Ds4',
+  'Mi': 'E4', 'Fa': 'F4', 'Fa#': 'Fs4', 'Sol': 'G4',
+  'Sol#': 'Gs4', 'La': 'A4', 'La#': 'As4', 'Si': 'B4',
+  'Mib': 'Ds4', 'Reb': 'Cs4', 'Solb': 'Fs4', 'Lab': 'As4', 'Sib': 'As4',
 }
+const cacheBuffers: any = {}
+let audioCtx: AudioContext | null = null
 
-function playNotes(pcs: number[]) {
-  try {
-    const ctx = new AudioContext()
-    pcs.forEach((pc, i) => {
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      osc.type = 'triangle'
-      osc.frequency.value = freq(pc, 4)
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.02)
-      gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + i * 0.02 + 0.05)
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.2)
-      osc.connect(gain)
-      gain.connect(ctx.destination)
-      osc.start(ctx.currentTime + i * 0.02)
-      osc.stop(ctx.currentTime + 1.3)
-    })
-  } catch {}
+async function sonar(notas: string[]) {
+  if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)()
+  if (audioCtx.state === 'suspended') await audioCtx.resume()
+  const master = audioCtx.createGain()
+  master.gain.value = 0.9
+  master.connect(audioCtx.destination)
+  const t = audioCtx.currentTime
+  for (const n of notas) {
+    const archivo = MAPA_NOTAS[n.trim()]
+    if (!archivo) continue
+    try {
+      if (!cacheBuffers[archivo]) {
+        const res = await fetch(`https://tonejs.github.io/audio/salamander/${archivo}.mp3`)
+        const buf = await res.arrayBuffer()
+        cacheBuffers[archivo] = await audioCtx.decodeAudioData(buf)
+      }
+      const src = audioCtx.createBufferSource()
+      src.buffer = cacheBuffers[archivo]
+      const g = audioCtx.createGain()
+      g.gain.setValueAtTime(1, t)
+      g.gain.setValueAtTime(1, t + 1.0)
+      g.gain.linearRampToValueAtTime(0.001, t + 1.4)
+      src.connect(g); g.connect(master)
+      src.start(t)
+      src.stop(t + 1.45)
+    } catch {}
+  }
 }
 
 function buildQuestions(level: Level): GameQ[] {
@@ -127,6 +142,23 @@ const LEVELS: { id: Level; label: string; desc: string; color: string }[] = [
   { id: 'dificil', label: '🔴 Difícil', desc: 'Aumentado / Bajo / Add9', color: 'bg-destructive text-white' },
   { id: 'mezcla', label: '🎲 Mezclar todo', desc: 'De todo un poco', color: 'bg-card' },
 ]
+
+// Pista mejorada: te dice por dónde empezar sin regalarte la respuesta
+function getPista(q: GameQ) {
+  const notas = q.notes.split(' - ')
+  const primera = notas[0]
+  const ultima = notas[notas.length - 1]
+  if (q.type === 'bajo') return `💡 Pista: Fíjate en el bajo. El acorde es ${q.symbol}, pero la izquierda NO toca ${primera}. ¿Qué nota va abajo?`
+  if (q.symbol.includes('m7b5')) return `💡 Pista: Empieza en ${primera} y termina en ${ultima}. Es menor con 5ta bajada, suena tenso y oscuro.`
+  if (q.symbol.includes('dim')) return `💡 Pista: Empieza en ${primera}. Son puras terceras menores, todo bajito, suena tenso.`
+  if (q.symbol.includes('aug')) return `💡 Pista: Empieza en ${primera}. La 5ta sube medio tono, por eso suena raro y abierto.`
+  if (q.symbol.includes('sus4')) return `💡 Pista: Empieza en ${primera}. No tiene 3ra, en su lugar va la 4ta. Suena como que quiere resolver.`
+  if (q.symbol.includes('sus2')) return `💡 Pista: Empieza en ${primera}. No tiene 3ra, en su lugar va la 2da. Suena flotando.`
+  if (q.symbol.includes('maj7')) return `💡 Pista: Empieza en ${primera} y termina en ${ultima}. Lleva la 7ma mayor, suena suave y bonito.`
+  if (q.symbol.includes('m7') || q.symbol.includes('7')) return `💡 Pista: Empieza en ${primera} y termina en ${ultima}. Lleva 4 notas, la última es la 7ma.`
+  if (q.symbol.toLowerCase().includes('m') && !q.symbol.toLowerCase().includes('maj')) return `💡 Pista: Empieza en ${primera}. Es menor, la nota del medio bajó medio tono, por eso suena triste.`
+  return `💡 Pista: Empieza en ${primera} y termina en ${ultima}. Es mayor, la nota del medio está alta, por eso suena alegre.`
+}
 
 export function ChordGameScreen() {
   const [level, setLevel] = useState<Level | null>(null)
@@ -231,12 +263,8 @@ export function ChordGameScreen() {
   }
 
   const play = () => {
-    const ch = (() => { try { return buildChord(0, 'mayor') } catch { return null } })()
-    const pcs = q.notes.split(' - ').map((n) => {
-      const map: Record<string, number> = { Do: 0, 'Do#': 1, Re: 2, 'Re#': 3, Mi: 4, Fa: 5, 'Fa#': 6, Sol: 7, 'Sol#': 8, La: 9, 'La#': 10, Si: 11, Mib: 3, Reb: 1, Solb: 6, Lab: 8, Sib: 10 }
-      return map[n] ?? 0
-    })
-    playNotes(pcs)
+    const notas = q.notes.split(' - ').map((n) => n.trim())
+    sonar(notas)
   }
 
   return (
@@ -256,15 +284,18 @@ export function ChordGameScreen() {
       <p className="text-center text-lg font-bold">{q.question}</p>
       <div className="flex gap-2">
         <button type="button" onClick={play} className={btn('white', 'sm')}><Volume2 className="size-4" /> Escuchar</button>
-        <button type="button" onClick={() => setShowPiano((v) => !v)} className={btn('white', 'sm')}><Eye className="size-4" /> Ver en piano</button>
         <button type="button" onClick={() => setShowHint(true)} className={btn('white', 'sm')}><Lightbulb className="size-4" /> Pista</button>
+        {answered && (
+          <button type="button" onClick={() => setShowPiano((v) => !v)} className={btn('white', 'sm')}><Eye className="size-4" /> Ver en piano</button>
+        )}
       </div>
-      {showHint && <p className="rounded-xl border-2 border-foreground bg-yellow-100 p-3 font-semibold">💡 Pista: Fíjate en la nota del medio. Si baja medio tono, es menor. Si sube, es aumentado.</p>}
-      {showPiano && (
+      {showHint && <p className="rounded-xl border-2 border-foreground bg-yellow-100 p-3 font-semibold">{getPista(q)}</p>}
+      {answered && showPiano && (
         <div className="rounded-2xl border-2 border-foreground bg-card p-4 text-center">
           <p className="font-bold">Teclas de {q.symbol}:</p>
           <p className="mt-1 font-heading text-2xl font-extrabold">{q.notes}</p>
           <p className="mt-1 text-sm">Toca estas notas juntas. Izquierda = bajo, Derecha = acorde.</p>
+          <button type="button" onClick={play} className={cn(btn('white', 'sm'), 'mx-auto mt-2')}><Volume2 className="size-4" /> Escuchar en piano</button>
         </div>
       )}
       <ul className="flex flex-col gap-2">
