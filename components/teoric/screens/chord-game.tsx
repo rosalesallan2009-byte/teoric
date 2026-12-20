@@ -179,32 +179,10 @@ export function ChordGameScreen() {
 
   useEffect(() => { localStorage.setItem('piano-known-chords', JSON.stringify(known)) }, [known])
   const totalKnown = useMemo(() => Object.values(known).filter((v) => v >= 3).length, [known])
-
-  // BOTÓN NATURAL DEL TELÉFONO = MISMO QUE LA FLECHITA
-  // Cuando entras al juego, guardamos un paso en el historial.
-  // Si le das al botón de retroceder del teléfono, en vez de salirse a una página rota,
-  // vuelve a elegir nivel, y si ya estás ahí, vuelve a Acordes.
-  useEffect(() => {
-    const onPop = () => {
-      if (level) {
-        setLevel(null)
-        setFinished(false)
-        setShowPiano(false)
-        setShowHint(false)
-        // Volvemos a guardar un paso para que el siguiente atrás también funcione
-        try { window.history.pushState({ chordGame: true }, '') } catch {}
-      }
-    }
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [level])
-
   const start = (l: Level) => {
     setLevel(l)
     setQuestions(buildQuestions(l))
     setIdx(0); setRespuesta(''); setAnswered(false); setCorrect(false); setMensajeError(''); setScore(0); setStreak(0); setBestStreak(0); setFinished(false); setFailed([]); setShowPiano(false); setShowHint(false)
-    // Guardamos un paso para que el botón natural del teléfono tenga a dónde volver
-    try { window.history.pushState({ chordGame: true }, '') } catch {}
   }
   const restart = () => { if (level) start(level) }
   if (!level) {
