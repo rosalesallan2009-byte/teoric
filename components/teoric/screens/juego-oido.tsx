@@ -68,7 +68,7 @@ export function JuegoOidoScreen() {
   const [mostrar, setMostrar] = useState(false)
   const [mensaje, setMensaje] = useState('')
 
-  const lista = modo === 'notas' ? (nivel === 'facil' ? NOTAS_7 : NOTAS_TODAS) : Object.keys(ACORDES_POR_NIVEL[nivel])
+  const lista = modo === 'notas' ? NOTAS_TODAS : Object.keys(ACORDES_POR_NIVEL[nivel])
   const actual = lista[ronda % lista.length]
 
   const opciones = useMemo(() => {
