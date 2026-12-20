@@ -183,7 +183,6 @@ function MiniPiano({ prog }:{ prog:string[] }){
     </div>
   );
 }
-
 export function ModosScreen() {
   const [tab, setTab] = useState<"gen"|"famosas"|"paso"|"cambiar"|"calc"|"familia"|"ejer"|"busc">("gen");
   const [animo, setAnimo] = useState("Todos");
@@ -199,8 +198,6 @@ export function ModosScreen() {
   const [buscNota, setBuscNota] = useState("F#");
   const [favs, setFavs] = useState<string[]>(()=>{ try{ return JSON.parse(localStorage.getItem("teoric-fav-prog")||"[]") }catch{ return [] } });
   const [copiado, setCopiado] = useState("");
-  const [guardado, setGuardado] = useState("");
-
   const toggleFav = (p:string)=>{
     const nf = favs.includes(p) ? favs.filter(x=>x!==p) : [...favs, p];
     setFavs(nf); localStorage.setItem("teoric-fav-prog", JSON.stringify(nf));
@@ -211,10 +208,8 @@ export function ModosScreen() {
   };
   const usarEnPiano = (prog:string[])=>{
     try{ localStorage.setItem("teoric-progresion", JSON.stringify(prog)); }catch{}
-    setGuardado(prog.join(" - "));
     navigate("piano");
   };
-
   const generar = () => { const p = POOLS[animo]; const n: string[] = []; for(let i=0;i<4;i++) n.push(p[Math.floor(Math.random()*p.length)]); setGenerada(n); };
   const idx = CROM.indexOf(a);
   const ivBase = CROM[(idx+5)%12]; const vBase = CROM[(idx+7)%12];
@@ -239,16 +234,13 @@ export function ModosScreen() {
   const buscMenores = CROM.filter((_,tono)=>{
     const esc=[0,2,3,5,7,8,10].map(s=>(tono+s)%12); return esc.includes(buscIdx);
   });
-
   const TabBtn = ({id,label}:{id:typeof tab;label:string}) => (
     <button onClick={()=>setTab(id)} className={tab===id?"bg-yellow-400 text-black rounded-full py-2 px-2 text-[11px] font-bold":"text-white/70 py-2 px-2 text-[11px] font-bold"}>{label}</button>
   );
-
   return (
-    <div className="flex flex-col items-center bg-black min-h-screen w-full py-8 px-4">
+    <div className="flex flex-col items-center w-full">
       <h2 className="text-white text-xl font-bold mb-2">Modos</h2>
       <p className="text-white/60 text-[13px] mb-4">Genera ideas para tus canciones</p>
-      {guardado!=="" && <div className="w-full max-w-[360px] bg-yellow-400 text-black rounded-xl p-3 text-center text-[13px] font-bold mb-3">✅ Guardada: {guardado} — Te llevé al Piano</div>}
       {copiado!=="" && <div className="w-full max-w-[360px] bg-white text-black rounded-xl p-2 text-center text-[12px] font-bold mb-3">📋 Copiado: {copiado}</div>}
       <div className="w-full max-w-[360px] flex flex-wrap gap-1 bg-[#222] rounded-2xl p-1 mb-4 justify-center">
         <TabBtn id="gen" label="Generador" />
@@ -260,7 +252,6 @@ export function ModosScreen() {
         <TabBtn id="ejer" label="✍️ Ejercicios" />
         <TabBtn id="busc" label="🔍 Buscador" />
       </div>
-
       {tab==="gen" && (
         <div className="w-full max-w-[360px] flex flex-col gap-3">
           <div className="bg-[#111] rounded-2xl p-4 border border-[#333] text-center">
@@ -273,7 +264,7 @@ export function ModosScreen() {
               <button onClick={()=>copiar(generada.join(" - "))} className="bg-[#222] text-white rounded-full px-4 py-2 text-[12px] font-bold">📋 Copiar</button>
               <button onClick={()=>toggleFav(generada.join(" - "))} className="bg-[#222] text-white rounded-full px-3 py-2 text-[12px] font-bold">{favs.includes(generada.join(" - "))?"❤️":"🤍"}</button>
             </div>
-            <p className="text-white/50 text-[11px] mt-2">Usar en Piano la guarda y te lleva al Piano para tocarla</p>
+            <p className="text-white/50 text-[11px] mt-2">Usar en Piano te lleva al Piano para tocarla</p>
           </div>
           {favs.length>0 && (
             <div className="bg-[#111] rounded-2xl p-4 border border-yellow-400">
@@ -325,7 +316,6 @@ export function ModosScreen() {
           </div>
         </div>
       )}
-
       {tab==="calc" && (
         <div className="w-full max-w-[360px] flex flex-col gap-3">
           <div className="bg-[#111] rounded-2xl p-4 border border-[#333]"><p className="text-white font-bold text-[14px]">📖 ¿Qué es? Concepto completo</p><p className="text-white/70 text-[13px] leading-6 mt-2"><b className="text-white">Semitono:</b> Distancia más chiquita. De una tecla a la siguiente, blanca o negra. Do → Do# = 1 semitono. Mi → Fa = 1 semitono.<br/><b className="text-white">Tono:</b> 2 semitonos. Do → Re = 1 tono. Do → Mi = 2 tonos.<br/><b className="text-white">Intervalo:</b> Distancia entre 2 notas. 2da, 3ra, 4ta, 5ta, 6ta, 7ma, 8va. Y calidad: Mayor, menor, justa.<br/><b className="text-white">¿Para qué sirve?</b> Para armar acordes, escalas, saber por qué suena alegre o triste, y combinar notas sin que suene mal.</p></div>
@@ -346,7 +336,6 @@ export function ModosScreen() {
           <div className="bg-[#111] rounded-2xl p-4 border border-[#333]"><p className="text-white font-bold text-[14px]">❓ Preguntas</p><p className="text-white/70 text-[13px] leading-6 mt-2"><b className="text-white">¿Por qué Do-Mi es Mayor y Do-Mib menor?</b> Mi está a 4 semitonos, Mib a 3. Ese 1 semitono cambia todo.<br/><b className="text-white">¿Qué es 8va?</b> Misma nota más aguda. Do grave → Do agudo = 12 semitonos.</p></div>
         </div>
       )}
-
       {tab==="familia" && (
         <div className="w-full max-w-[360px] flex flex-col gap-3">
           <div className="bg-[#111] rounded-2xl p-4 border border-[#333]"><p className="text-white font-bold text-[14px]">📖 ¿Qué es la Familia?</p><p className="text-white/70 text-[13px] leading-6 mt-2">Son los 7 acordes de una tonalidad. Con ellos haces cualquier canción en ese tono sin salirte. Se arma con la escala. Ej en Do: Do-Re-Mi-Fa-Sol-La-Si → C - Dm - Em - F - G - Am - Bdim.<br/><b className="text-white">Regla:</b> I-IV-V Mayores (fuertes). ii-iii-vi menores (suaves). vii° disminuido (tensión).</p></div>
@@ -374,7 +363,6 @@ export function ModosScreen() {
           <div className="bg-[#111] rounded-2xl p-4 border border-[#333]"><p className="text-white font-bold text-[14px]">🎼 Ejemplo completo en Do</p><p className="text-white/70 text-[13px] leading-6 mt-2">Verso: C - Am - F - G (2 veces, suave).<br/>Coro: F - G - Em - Am (más fuerte).<br/>Puente: Dm - G - C. Con solo la familia de Do ya hiciste una canción.</p></div>
         </div>
       )}
-
       {tab==="ejer" && (
         <div className="w-full max-w-[360px] flex flex-col gap-3">
           <div className="bg-[#111] rounded-2xl p-4 border border-[#333]"><p className="text-white font-bold text-[14px]">📖 ¿Qué es practicar?</p><p className="text-white/70 text-[13px] leading-6 mt-2">Un ejercicio es una secuencia corta que repites para que tus dedos aprendan solos. Entrenas: dedos, oído, ritmo y las dos manos.<br/><b className="text-white">Regla de oro:</b> Lento y bien, no rápido y mal. 10 minutos todos los días es mejor que 1 hora un día.</p></div>
@@ -393,7 +381,6 @@ export function ModosScreen() {
           <div className="bg-[#111] rounded-2xl p-4 border border-[#333]"><p className="text-white font-bold text-[14px]">Rutina de 10 minutos</p><p className="text-white/70 text-[13px] leading-6 mt-2">1. Calentamiento: Ejercicio 1, 2 min lento.<br/>2. Práctica: Ejercicios 2 y 3, 5 min.<br/>3. Reto: Ejercicio 4 y 5, 3 min.<br/>Si te sale sin mirar, sube de nivel.</p></div>
         </div>
       )}
-
       {tab==="busc" && (
         <div className="w-full max-w-[360px] flex flex-col gap-3">
           <div className="bg-[#111] rounded-2xl p-4 border border-[#333]"><p className="text-white font-bold text-[14px]">📖 ¿Qué es tonalidad?</p><p className="text-white/70 text-[13px] leading-6 mt-2">Es el tono de la canción, su casa. Ej: Si está en Do Mayor, su casa es Do, sus acordes son de la familia de Do, sus notas Do-Re-Mi-Fa-Sol-La-Si.<br/><b className="text-white">¿Por qué saberlo?</b> Para saber qué acordes tocar y no tocar notas que suenan mal.<br/><b className="text-white">Sostenido #:</b> Sube medio tono. <b className="text-white">Bemol b:</b> Baja medio tono. Do Mayor tiene 0. Sol Mayor tiene 1 (Fa#). Re Mayor tiene 2 (Fa#, Do#).</p></div>
