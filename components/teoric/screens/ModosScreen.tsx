@@ -85,7 +85,7 @@ export function ModosScreen(){
   const [calcTransTexto, setCalcTransTexto] = useState("Mim Do Sol Re");
   const [transSeccion, setTransSeccion] = useState<string | null>(null);
   const [calcTransMenor, setCalcTransMenor] = useState(true);
-  const [ejFiltro, setEjFiltro] = useState("Todas");
+  const [ejFiltro, setEjFiltro] = useState("Derecha");
   const [ejSel, setEjSel] = useState<Ej | null>(null);
   const [ejPuntos, setEjPuntos] = useState(0);
 
@@ -342,52 +342,52 @@ export function ModosScreen(){
               <div className="rounded-2xl bg-yellow-400 px-4 py-2 text-center"><p className="text-xs font-bold text-black">Puntos</p><p className="text-xl font-extrabold text-black">{ejPuntos}</p></div>
               <div className="rounded-2xl bg-neutral-800 px-4 py-2 text-center"><p className="text-xs font-bold text-white/60">Ejercicios</p><p className="text-xl font-extrabold text-white">{EJERCICIOS.length}</p></div>
             </div>
-            <p className="mt-2 text-center text-xs text-white/50">Regla de oro: primero cada mano sola, luego juntas, y siempre lento. Toca un ejercicio para ver cómo se hace paso a paso.</p>
+            <p className="mt-2 text-center text-xs text-white/50">1. Elige una mano • 2. Elige un ejercicio • 3. Mira cómo se hace</p>
             <div className="mt-2 flex flex-wrap justify-center gap-1.5">
-              {["Todas","Derecha","Izquierda","Juntas"].map(f=>(
-                <button key={f} onClick={()=>{ setEjFiltro(f); setEjSel(null); }} className={ejFiltro===f ? "rounded-full bg-yellow-400 px-4 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-4 py-2 text-sm font-bold text-white"}>{f==="Todas" ? "✋🤚 Todas" : f==="Derecha" ? "✋ Derecha" : f==="Izquierda" ? "🤚 Izquierda" : "🙌 Juntas"}</button>
+              {["Derecha","Izquierda","Juntas"].map(f=>(
+                <button key={f} onClick={()=>{ setEjFiltro(f); setEjSel(null); }} className={ejFiltro===f ? "rounded-full bg-yellow-400 px-4 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-4 py-2 text-sm font-bold text-white"}>{f==="Derecha" ? "✋ Derecha" : f==="Izquierda" ? "🤚 Izquierda" : "🙌 Juntas"}</button>
               ))}
             </div>
-            <div className="mt-3 space-y-2">
-              {EJERCICIOS.filter(e=> ejFiltro==="Todas" || e.mano===ejFiltro).map(e=>(
-                <div key={e.id} className="rounded-2xl bg-neutral-800/60 p-3">
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-full bg-yellow-400 px-2 py-0.5 text-[11px] font-extrabold text-black">{e.mano} • {e.nivel}</span>
-                    <span className="text-xs text-white/50">⏱️ {e.tiempo} • Dedos: {e.dedos}</span>
-                  </div>
-                  <p className="mt-2 text-lg font-extrabold text-white">{e.titulo}</p>
-                  <p className="mt-1 text-sm text-yellow-400"><b>¿Para qué sirve?</b> <span className="text-white/80">{e.paraQue}</span></p>
-                  <p className="mt-1 text-center text-sm font-extrabold text-yellow-400">{e.notas.join(" - ")}</p>
-                  <div className="mt-2 flex flex-wrap justify-center gap-2">
-                    <button onClick={()=>{ const midis = e.notas.map(n=>EJ_NOTAS_MIDI[n] ?? 60); playSequence(midis, 0.6); }} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-black">🔊 Escuchar</button>
-                    <button onClick={()=>setEjSel(ejSel?.id===e.id ? null : e)} className="rounded-full bg-neutral-800 px-4 py-2 text-sm font-extrabold text-white">{ejSel?.id===e.id ? "▲ Cerrar explicación" : "📖 Ver cómo se hace"}</button>
-                    <button onClick={()=>setEjPuntos(p=>p+5)} className="rounded-full bg-yellow-400 px-4 py-2 text-sm font-extrabold text-black">✅ Lo practiqué +5</button>
-                  </div>
-                  {ejSel?.id===e.id && (
-                    <div className="mt-3 rounded-xl bg-neutral-800 p-3 text-left text-sm text-white space-y-2">
-                      <div>
-                        <p className="font-extrabold text-yellow-400">Cómo se hace, paso a paso:</p>
-                        {e.pasos.map((p,i)=>(<p key={i} className="mt-1 text-white/80">{p}</p>))}
-                      </div>
-                      <div>
-                        <p className="font-extrabold text-yellow-400">Errores que te hacen mejorar si los corriges:</p>
-                        {e.errores.map((er,i)=>(<p key={i} className="mt-1 text-white/80">❌ {er}</p>))}
-                      </div>
-                      <div className="rounded-xl bg-yellow-400/10 p-2">
-                        <p className="font-extrabold text-yellow-400">✅ Ya lo dominas cuando:</p>
-                        <p className="mt-1 text-white/80">{e.logro}</p>
-                      </div>
-                    </div>
-                  )}
+            <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+              {EJERCICIOS.filter(e=> e.mano===ejFiltro).map(e=>(
+                <button key={e.id} onClick={()=>setEjSel(e)} className={ejSel?.id===e.id ? "rounded-full bg-white px-3 py-2 text-sm font-extrabold text-black ring-2 ring-yellow-400" : "rounded-full bg-neutral-800 px-3 py-2 text-sm font-bold text-white"}>{e.titulo}</button>
+              ))}
+            </div>
+            {!ejSel && (<p className="mt-4 text-center text-sm text-white/60">👆 Toca un ejercicio de arriba para ver cómo se hace paso a paso</p>)}
+            {ejSel && (
+              <div key={ejSel.id} className="mt-3 rounded-2xl bg-neutral-800/60 p-3">
+                <div className="flex items-center justify-between">
+                  <span className="rounded-full bg-yellow-400 px-2 py-0.5 text-[11px] font-extrabold text-black">{ejSel.mano} • {ejSel.nivel}</span>
+                  <span className="text-xs text-white/50">⏱️ {ejSel.tiempo} • Dedos: {ejSel.dedos}</span>
                 </div>
-              ))}
-            </div>
+                <p className="mt-2 text-xl font-extrabold text-white">{ejSel.titulo}</p>
+                <p className="mt-1 text-sm text-yellow-400"><b>¿Para qué sirve?</b> <span className="text-white/80">{ejSel.paraQue}</span></p>
+                <p className="mt-2 text-center text-lg font-extrabold text-yellow-400">{ejSel.notas.join(" - ")}</p>
+                <div className="mt-2 flex flex-wrap justify-center gap-2">
+                  <button onClick={()=>{ const midis = ejSel.notas.map(n=>EJ_NOTAS_MIDI[n] ?? 60); playSequence(midis, 0.6); }} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-black">🔊 Escuchar</button>
+                  <button onClick={()=>setEjPuntos(p=>p+5)} className="rounded-full bg-yellow-400 px-4 py-2 text-sm font-extrabold text-black">✅ Lo practiqué +5</button>
+                </div>
+                <div className="mt-3 rounded-xl bg-neutral-800 p-3 text-left text-sm text-white space-y-2">
+                  <div>
+                    <p className="font-extrabold text-yellow-400">Cómo se hace, paso a paso:</p>
+                    {ejSel.pasos.map((p,i)=>(<p key={i} className="mt-1 text-white/80">{p}</p>))}
+                  </div>
+                  <div>
+                    <p className="font-extrabold text-yellow-400">Errores que te hacen mejorar si los corriges:</p>
+                    {ejSel.errores.map((er,i)=>(<p key={i} className="mt-1 text-white/80">❌ {er}</p>))}
+                  </div>
+                  <div className="rounded-xl bg-yellow-400/10 p-2">
+                    <p className="font-extrabold text-yellow-400">✅ Ya lo dominas cuando:</p>
+                    <p className="mt-1 text-white/80">{ejSel.logro}</p>
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white">
               <p className="font-extrabold text-yellow-400">¿Cómo practicar? Método 3 velocidades</p>
               <p className="mt-1 text-white/80"><b>1. Lento (40%):</b> cada mano sola, sin errores.</p>
               <p className="mt-1 text-white/80"><b>2. Medio (70%):</b> juntas, con metrónomo, contando en voz alta.</p>
               <p className="mt-1 text-white/80"><b>3. Normal:</b> solo cuando sale limpio 3 veces seguidas.</p>
-              <p className="mt-1 text-xs text-white/50">5 minutos de Hanon al día es suficiente. No practiques con dolor ni con la muñeca tensa.</p>
             </div>
           </div>
         )}
