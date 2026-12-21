@@ -75,7 +75,8 @@ function midiDeAcorde(ch:string){
   else if(r==="9") pat=[0,4,7,10,14];
   else if(r==="6") pat=[0,4,7,9];
   else if(r==="m7b5") pat=[0,3,6,10];
-  const base = 60 + ri;
+  // OCTAVA 48 = la del piano grande 48 a 71, para que las 3 teclas SÍ se vean
+  const base = 48 + ri;
   return pat.map(s=> base + s);
 }
 
