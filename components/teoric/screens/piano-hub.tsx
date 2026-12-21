@@ -6,6 +6,7 @@ import { href } from '@/lib/router'
 import { ChordDetector } from './chord-detector'
 import { ScalePiano } from './scale-piano'
 import { DotSheet } from './dot-sheet'
+import { playChord } from '@/lib/audio'
 
 const TABS = [
   { id: 'detector', label: 'Detector de acordes', to: 'piano' },
@@ -13,9 +14,68 @@ const TABS = [
   { id: 'hoja', label: 'Hoja con puntos', to: 'piano/hoja' },
 ]
 
+const NOMBRE: Record<string,string> = { C:"Do", "C#":"Do#", D:"Re", Eb:"Mi♭", E:"Mi", F:"Fa", "F#":"Fa#", G:"Sol", Ab:"La♭", A:"La", Bb:"Si♭", B:"Si" };
+const CROM = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+
+function notasDeAcorde(ch:string){
+  let root = ch.slice(0,1);
+  let resto = ch.slice(1);
+  if(resto.startsWith("#")||resto.startsWith("b")){ root+=resto[0]; resto=resto.slice(1); }
+  const alias:Record<string,string>={ "Db":"C#","Eb":"Eb","Gb":"F#","Ab":"Ab","Bb":"Bb" };
+  const rootNorm = alias[root]||root;
+  const ri = CROM.indexOf(rootNorm);
+  if(ri===-1) return [];
+  let pat=[0,4,7];
+  const r=resto.toLowerCase();
+  if(r==="m"||r==="min"||r==="-") pat=[0,3,7];
+  else if(r==="maj7") pat=[0,4,7,11];
+  else if(r==="m7"||r==="min7") pat=[0,3,7,10];
+  else if(r==="7"||r==="dom7") pat=[0,4,7,10];
+  else if(r==="dim"||r==="°"||r==="o") pat=[0,3,6];
+  else if(r==="aug"||r==="+") pat=[0,4,8];
+  else if(r==="sus2") pat=[0,2,7];
+  else if(r==="sus4"||r==="sus") pat=[0,5,7];
+  else if(r==="add9"||r==="add2") pat=[0,4,7,14];
+  else if(r==="9") pat=[0,4,7,10,14];
+  else if(r==="6") pat=[0,4,7,9];
+  else if(r==="m7b5") pat=[0,3,6,10];
+  return pat.map(s=>NOMBRE[CROM[(ri+s)%12]]);
+}
+
+function midiDeAcorde(ch:string){
+  let root = ch.slice(0,1);
+  let resto = ch.slice(1);
+  if(resto.startsWith("#")||resto.startsWith("b")){ root+=resto[0]; resto=resto.slice(1); }
+  const alias:Record<string,string>={ "Db":"C#","Eb":"Eb","Gb":"F#","Ab":"Ab","Bb":"Bb" };
+  const rootNorm = alias[root]||root;
+  const ri = CROM.indexOf(rootNorm);
+  if(ri===-1) return [];
+  let pat=[0,4,7];
+  const r=resto.toLowerCase();
+  if(r==="m"||r==="min"||r==="-") pat=[0,3,7];
+  else if(r==="maj7") pat=[0,4,7,11];
+  else if(r==="m7"||r==="min7") pat=[0,3,7,10];
+  else if(r==="7"||r==="dom7") pat=[0,4,7,10];
+  else if(r==="dim"||r==="°"||r==="o") pat=[0,3,6];
+  else if(r==="aug"||r==="+") pat=[0,4,8];
+  else if(r==="sus2") pat=[0,2,7];
+  else if(r==="sus4"||r==="sus") pat=[0,5,7];
+  else if(r==="add9"||r==="add2") pat=[0,4,7,14];
+  else if(r==="9") pat=[0,4,7,10,14];
+  else if(r==="6") pat=[0,4,7,9];
+  else if(r==="m7b5") pat=[0,3,6,10];
+  // 60 = Do central (C4)
+  const base = 60 + ri;
+  return pat.map(s=> base + s);
+}
+
 export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams }) {
   const active = TABS.some((t) => t.id === tab) ? tab : 'detector'
   const [prog, setProg] = useState<string[] | null>(null)
+  const [practicando, setPracticando] = useState(false)
+  const [paso, setPaso] = useState(0)
+  const [terminado, setTerminado] = useState(false)
+
   const leer = () => {
     try {
       const raw = localStorage.getItem("teoric-progresion")
@@ -29,27 +89,59 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
     leer()
     const onFocus = () => leer()
     const onStorage = () => leer()
-    const onCustom = (e: any) => { if (e?.detail) setProg(e.detail) }
     window.addEventListener("focus", onFocus)
     window.addEventListener("storage", onStorage)
-    window.addEventListener("teoric-go-piano", onCustom as any)
     const id = setInterval(leer, 500)
     return () => {
       window.removeEventListener("focus", onFocus)
       window.removeEventListener("storage", onStorage)
-      window.removeEventListener("teoric-go-piano", onCustom as any)
       clearInterval(id)
     }
   }, [])
+
+  const empezarPractica = () => { setPracticando(true); setPaso(0); setTerminado(false); }
+  const siguiente = () => {
+    if (!prog) return;
+    if (paso + 1 >= prog.length) { setTerminado(true); setPracticando(false); }
+    else setPaso(paso + 1);
+  }
+  const actual = prog ? prog[paso] : null;
+
   return (
     <>
-      {prog && prog.length > 0 && (
+      {prog && prog.length > 0 && !practicando && !terminado && (
         <div className="mb-3 rounded-xl border-2 border-yellow-400 bg-yellow-100 p-3 text-center">
           <p className="text-sm font-bold text-black">🎹 Desde Modos, toca: {prog.join(" - ")}</p>
           <p className="text-xs text-black/70">Toca esos acordes en el piano de abajo, uno por uno</p>
-          <button onClick={() => { localStorage.removeItem("teoric-progresion"); setProg(null) }} className="mt-2 rounded-full bg-black px-4 py-1 text-xs font-bold text-white">✖️ Quitar</button>
+          <div className="mt-2 flex justify-center gap-2">
+            <button onClick={empezarPractica} className="rounded-full bg-black px-4 py-2 text-xs font-bold text-white">▶ Practicar progresión</button>
+            <button onClick={() => { localStorage.removeItem("teoric-progresion"); setProg(null) }} className="rounded-full bg-white px-4 py-2 text-xs font-bold text-black border-2 border-black">✖️ Quitar</button>
+          </div>
         </div>
       )}
+
+      {practicando && actual && (
+        <div className="mb-3 rounded-xl border-2 border-black bg-yellow-400 p-4 text-center">
+          <p className="text-xs font-bold text-black/70">{paso + 1} de {prog!.length} • Practicando</p>
+          <p className="text-2xl font-extrabold text-black mt-1">Toca {actual}</p>
+          <p className="text-sm font-bold text-black mt-1">Teclas: {notasDeAcorde(actual).join(" - ")}</p>
+          <p className="text-xs text-black/70 mt-1">Toca esas teclas abajo. Cuando te diga “Es {actual}”, dale Siguiente.</p>
+          <div className="mt-3 flex justify-center gap-2">
+            <button onClick={() => playChord(midiDeAcorde(actual))} className="rounded-full bg-white px-4 py-2 text-xs font-bold text-black border-2 border-black">🔊 Escuchar</button>
+            <button onClick={siguiente} className="rounded-full bg-black px-4 py-2 text-xs font-bold text-white">{paso + 1 >= prog!.length ? "Terminar 🎉" : "Siguiente →"}</button>
+          </div>
+          <button onClick={() => setPracticando(false)} className="mt-2 text-xs font-bold text-black underline">Salir de práctica</button>
+        </div>
+      )}
+
+      {terminado && (
+        <div className="mb-3 rounded-xl border-2 border-black bg-green-300 p-4 text-center">
+          <p className="text-lg font-extrabold text-black">¡Lo lograste! 🎉</p>
+          <p className="text-sm font-bold text-black">Tocaste: {prog!.join(" - ")}</p>
+          <button onClick={empezarPractica} className="mt-2 rounded-full bg-black px-4 py-2 text-xs font-bold text-white">🔁 Practicar otra vez</button>
+        </div>
+      )}
+
       <nav aria-label="Herramientas de piano" className="grid grid-cols-3 gap-1 rounded-xl border-2 border-foreground bg-card p-1">
         {TABS.map((t) => (
           <a
