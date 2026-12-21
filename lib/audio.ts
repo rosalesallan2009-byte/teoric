@@ -7,7 +7,7 @@ function getCtx() {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
     ctx = new AC()
     master = ctx.createGain()
-    master.gain.value = 0.5
+    master.gain.value = 0.9
     const comp = ctx.createDynamicsCompressor()
     master.connect(comp)
     comp.connect(ctx.destination)
@@ -18,7 +18,7 @@ function getCtx() {
 
 export const midiToFreq = (m: number) => 440 * Math.pow(2, (m - 69) / 12)
 
-export function playNote(midi: number, duration = 1.4, delay = 0, velocity = 0.6) {
+export function playNote(midi: number, duration = 1.4, delay = 0, velocity = 0.9) {
   const ac = getCtx()
   if (!ac || !master) return
   const t = ac.currentTime + delay
@@ -29,8 +29,8 @@ export function playNote(midi: number, duration = 1.4, delay = 0, velocity = 0.6
   filter.frequency.setValueAtTime(Math.min(8000, f * 8), t)
   filter.frequency.exponentialRampToValueAtTime(Math.max(400, f * 2), t + duration)
   out.gain.setValueAtTime(0.0001, t)
-  out.gain.exponentialRampToValueAtTime(velocity * 0.35, t + 0.008)
-  out.gain.exponentialRampToValueAtTime(velocity * 0.12, t + 0.35)
+  out.gain.exponentialRampToValueAtTime(velocity * 0.5, t + 0.008)
+  out.gain.exponentialRampToValueAtTime(velocity * 0.18, t + 0.35)
   out.gain.exponentialRampToValueAtTime(0.0001, t + duration)
   filter.connect(out)
   out.connect(master)
@@ -54,7 +54,7 @@ export function playNote(midi: number, duration = 1.4, delay = 0, velocity = 0.6
 }
 
 export function playChord(midis: number[], arpeggio = 0.035) {
-  const vel = Math.max(0.25, 0.6 - midis.length * 0.05)
+  const vel = Math.max(0.4, 0.9 - midis.length * 0.05)
   midis
     .slice()
     .sort((a, b) => a - b)
