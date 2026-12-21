@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { href } from '@/lib/router'
 import { ChordDetector } from './chord-detector'
@@ -85,6 +85,8 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
   const [practicando, setPracticando] = useState(false)
   const [paso, setPaso] = useState(0)
   const [terminado, setTerminado] = useState(false)
+  const [bien, setBien] = useState(false)
+  const yaAvance = useRef(false)
 
   const leer = () => {
     try {
@@ -109,12 +111,20 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
     }
   }, [])
 
-  const empezarPractica = () => { setPracticando(true); setPaso(0); setTerminado(false); }
-  const siguiente = () => {
-    if (!prog) return;
-    if (paso + 1 >= prog.length) { setTerminado(true); setPracticando(false); }
-    else setPaso(paso + 1);
+  const empezarPractica = () => { setPracticando(true); setPaso(0); setTerminado(false); setBien(false); yaAvance.current = false; }
+
+  const cuandoCorrecto = () => {
+    if (!practicando || yaAvance.current) return;
+    yaAvance.current = true;
+    setBien(true);
+    setTimeout(() => {
+      setBien(false);
+      yaAvance.current = false;
+      if (paso + 1 >= (prog?.length || 0)) { setTerminado(true); setPracticando(false); }
+      else setPaso(paso + 1);
+    }, 1200);
   }
+
   const actual = prog ? prog[paso] : null;
 
   return (
@@ -133,12 +143,17 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
       {practicando && actual && (
         <div className="mb-3 rounded-xl border-2 border-black bg-yellow-400 p-4 text-center">
           <p className="text-xs font-bold text-black/70">{paso + 1} de {prog!.length} • Practicando</p>
-          <p className="text-2xl font-extrabold text-black mt-1">Toca {actual}</p>
-          <p className="text-sm font-bold text-black mt-1">Teclas: {notasDeAcorde(actual).join(" - ")}</p>
-          <p className="text-xs text-black/70 mt-1">Toca esas teclas abajo. Cuando te diga “Es {actual}”, dale Siguiente.</p>
+          {bien ? (
+            <p className="text-2xl font-extrabold text-green-800 mt-1">¡Bien! ✅ ¡Ese es {actual}!</p>
+          ) : (
+            <>
+              <p className="text-2xl font-extrabold text-black mt-1">Toca {actual}</p>
+              <p className="text-sm font-bold text-black mt-1">Teclas: {notasDeAcorde(actual).join(" - ")}</p>
+              <p className="text-xs text-black/70 mt-1">Tócalo abajo y solito pasa al siguiente.</p>
+            </>
+          )}
           <div className="mt-3 flex justify-center gap-2">
             <button onClick={() => playChord(midiDeAcorde(actual))} className="rounded-full bg-white px-4 py-2 text-xs font-bold text-black border-2 border-black">🔊 Escuchar</button>
-            <button onClick={siguiente} className="rounded-full bg-black px-4 py-2 text-xs font-bold text-white">{paso + 1 >= prog!.length ? "Terminar 🎉" : "Siguiente →"}</button>
           </div>
           <button onClick={() => setPracticando(false)} className="mt-2 text-xs font-bold text-black underline">Salir de práctica</button>
         </div>
@@ -146,7 +161,7 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
 
       {terminado && (
         <div className="mb-3 rounded-xl border-2 border-black bg-green-300 p-4 text-center">
-          <p className="text-lg font-extrabold text-black">¡Lo lograste! 🎉</p>
+          <p className="text-lg font-extrabold text-black">¡Lo lograste! 🎉 ¡Muy bien!</p>
           <p className="text-sm font-bold text-black">Tocaste: {prog!.join(" - ")}</p>
           <button onClick={empezarPractica} className="mt-2 rounded-full bg-black px-4 py-2 text-xs font-bold text-white">🔁 Practicar otra vez</button>
         </div>
@@ -154,20 +169,12 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
 
       <nav aria-label="Herramientas de piano" className="grid grid-cols-3 gap-1 rounded-xl border-2 border-foreground bg-card p-1">
         {TABS.map((t) => (
-          <a
-            key={t.id}
-            href={href(t.to)}
-            aria-current={active === t.id ? 'page' : undefined}
-            className={cn(
-              'flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-bold leading-tight sm:text-sm',
-              active === t.id ? 'bg-secondary text-secondary-foreground' : '',
-            )}
-          >
+          <a key={t.id} href={href(t.to)} aria-current={active === t.id ? 'page' : undefined} className={cn('flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-bold leading-tight sm:text-sm', active === t.id ? 'bg-secondary text-secondary-foreground' : '')}>
             {t.label}
           </a>
         ))}
       </nav>
-      {active === 'detector' && <ChordDetector />}
+      {active === 'detector' && <ChordDetector expected={practicando ? actual : null} onCorrect={cuandoCorrecto} />}
       {active === 'escala' && <ScalePiano key={params.get('tono') ?? ''} initialTone={Number(params.get('tono') ?? 0)} />}
       {active === 'hoja' && <DotSheet />}
     </>
