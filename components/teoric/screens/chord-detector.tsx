@@ -21,16 +21,21 @@ function aIngles(ch:string){
   return c;
 }
 
-// "C Mayor" -> "C", "D Menor" -> "Dm", "D Menor 7" -> "Dm7", "C Mayor 7" -> "Cmaj7"
 function normDetectado(s:string){
   let t = s.trim();
-  t = t.replace(" Mayor 7","maj7").replace(" Menor 7","m7");
-  t = t.replace(" Mayor","").replace(" Menor","m");
-  t = t.replace(" Disminuido","dim").replace(" Aumentado","aug");
-  t = t.replace(" Sus4","sus4").replace(" Sus2","sus2");
-  t = t.replace(/\s+/g,"");
+  const esMenor = t.includes("Menor");
+  const esMayor = t.includes("Mayor");
+  const tiene7 = t.includes("7");
+  t = t.replace(" Mayor 7","").replace(" Menor 7","").replace(" Mayor","").replace(" Menor","").replace(" Disminuido","dim").replace(" Aumentado","aug").replace(" Sus4","sus4").replace(" Sus2","sus2").replace(/\s+/g,"");
+  if (esMenor && !t.toLowerCase().endsWith("m") && !t.toLowerCase().endsWith("m7")) t += "m";
+  if (tiene7) {
+    if (esMayor) t += "maj7";
+    else if (esMenor) { if (!t.endsWith("7")) t += "7"; }
+    else { if (!t.endsWith("7")) t += "7"; }
+  }
   return t.toLowerCase();
 }
+
 function normExpected(s:string){
   return aIngles(s).replace(/\s+/g,"").toLowerCase();
 }
