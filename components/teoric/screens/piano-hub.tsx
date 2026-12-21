@@ -50,11 +50,14 @@ function notasDeCodigo(codigo:string): string[] {
 }
 function detectarAcorde(notas:string[]){
   if (notas.length === 0) return "Ninguna"
-  if (notas.length === 1) return NOMBRE[aSostenido(notas[0])] || notas[0]
-  const set = new Set(notas.map(aSostenido))
-  const exacto = ACORDES_BASE.find(a=> a.notas.length===set.size && a.notas.every(n=>set.has(aSostenido(n))))
+  // Quita repetidos: La grave y La agudo es el mismo La
+  const unicas = [...new Set(notas.map(aSostenido))]
+  if (unicas.length === 1) return NOMBRE[unicas[0]] || unicas[0]
+  if (unicas.length === 2) return "Casi, te falta 1"
+  const exacto = ACORDES_BASE.find(a=> a.notas.length===unicas.length && a.notas.every(n=>unicas.includes(aSostenido(n))))
   if (exacto) return exacto.nombre
-  return notas.map(n=>NOMBRE[aSostenido(n)]||n).join(" - ")
+  // Si tocas muchas al azar y no forman ningún acorde
+  return "No es un acorde"
 }
 function sugerencia(notas:string[]){
   if (notas.length===0 || notas.length>=3) return null
@@ -103,10 +106,6 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
     })
   }
 
-  // ASÍ ES EL TUYO:
-  // - Vienes de "Usar en Piano" -> autoplay = "1" -> toca SOLO UNA VEZ y borra el permiso
-  // - Entras al Piano normal, sin Usar en Piano -> NO hay permiso -> NO suena solo
-  //   Ahí tú le picas a Escuchar de nuevo o Practicar si quieres que suene
   useEffect(()=>{
     try{
       const p = JSON.parse(localStorage.getItem("teoric-progresion") || "[]")
