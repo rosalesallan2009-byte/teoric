@@ -61,7 +61,6 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
   const onCorrectRef = useRef(onCorrect)
   onCorrectRef.current = onCorrect
 
-  // CUANDO SUENA SOLO, PRENDE LAS TECLAS DEL PIANO GRANDE
   useEffect(() => {
     if (autoLit && autoLit.length > 0) setKeys(autoLit)
   }, [autoLit])
@@ -110,11 +109,7 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
           {practice?.activo && practice.actual ? (
             <>
               <p className="text-[11px] font-bold text-black/70">{practice.paso + 1} de {practice.total} • Toca</p>
-              {practice.bien ? (
-                <p className="text-lg font-extrabold leading-tight">¡Bien! ✅</p>
-              ) : (
-                <p className="text-xl font-extrabold leading-tight">{practice.actual}</p>
-              )}
+              {practice.bien ? (<p className="text-lg font-extrabold leading-tight">¡Bien! ✅</p>) : (<p className="text-xl font-extrabold leading-tight">{practice.actual}</p>)}
               <p className="text-xs font-bold">{practice.notas.join(" - ")}</p>
               <button onClick={practice.onEscuchar} className="mt-2 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-black border-2 border-black">🔊 Escuchar</button>
               <button onClick={practice.onSalir} className="mt-1 block text-[11px] font-bold underline">Salir</button>
@@ -129,52 +124,18 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
         </div>
         <div className={cn("p-3", result.kind === 'chord' ? 'bg-primary text-black' : 'bg-card')}>
           <p className="text-[11px] font-bold opacity-70">Estás tocando</p>
-          {result.kind === 'empty' && (
-            <>
-              <p className="text-xl font-extrabold leading-tight">Ninguna</p>
-              <p className="text-xs font-bold">Teclas: ninguna</p>
-            </>
-          )}
-          {result.kind === 'chord' && (
-            <>
-              <p className="text-xl font-extrabold leading-tight">Es {chordDisplay(result.chord)}</p>
-              <p className="text-xs font-bold">{notesEs(result.chord.notes)}</p>
-              {result.inversionNote && <p className="text-[11px] font-semibold">{result.inversionNote}</p>}
-              <a href={href(`acorde/${encodeURIComponent(result.chord.id)}`)} className="text-[11px] font-bold underline underline-offset-4">Ver en la biblioteca</a>
-            </>
-          )}
-          {result.kind === 'incomplete' && (
-            <>
-              <p className="text-sm font-extrabold leading-tight">{result.message}</p>
-              {result.suggestion && (
-                <>
-                  <p className="text-xs">Pon <strong>{result.suggestion.missing.map((n) => n.es).join(' y ')}</strong> y tendrás <strong>{chordDisplay(result.suggestion.chord)}</strong></p>
-                  <button type="button" onClick={addMissing} className="mt-1 rounded-full bg-yellow-400 px-2 py-1 text-[11px] font-bold text-black border-2 border-black"><Plus className="inline size-3" aria-hidden /> Poner la nota</button>
-                </>
-              )}
-            </>
-          )}
+          {result.kind === 'empty' && (<><p className="text-xl font-extrabold leading-tight">Ninguna</p><p className="text-xs font-bold">Teclas: ninguna</p></>)}
+          {result.kind === 'chord' && (<><p className="text-xl font-extrabold leading-tight">Es {chordDisplay(result.chord)}</p><p className="text-xs font-bold">{notesEs(result.chord.notes)}</p>{result.inversionNote && <p className="text-[11px] font-semibold">{result.inversionNote}</p>}<a href={href(`acorde/${encodeURIComponent(result.chord.id)}`)} className="text-[11px] font-bold underline underline-offset-4">Ver en la biblioteca</a></>)}
+          {result.kind === 'incomplete' && (<><p className="text-sm font-extrabold leading-tight">{result.message}</p>{result.suggestion && (<><p className="text-xs">Pon <strong>{result.suggestion.missing.map((n) => n.es).join(' y ')}</strong> y tendrás <strong>{chordDisplay(result.suggestion.chord)}</strong></p><button type="button" onClick={addMissing} className="mt-1 rounded-full bg-yellow-400 px-2 py-1 text-[11px] font-bold text-black border-2 border-black"><Plus className="inline size-3" aria-hidden /> Poner la nota</button></>)}</>)}
         </div>
       </section>
-      <p className="text-sm font-semibold text-muted-foreground">
-        Teclas: {keys.length ? keys.map((k) => SHARP_ES[k % 12]).join(' - ') : 'ninguna'}
-      </p>
+      <p className="text-sm font-semibold text-muted-foreground">Teclas: {keys.length ? keys.map((k) => SHARP_ES[k % 12]).join(' - ') : 'ninguna'}</p>
       <PianoKeyboard start={START} end={END} lit={litKeys} onKey={toggle} size="lg" />
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => playChord(keys)} disabled={!keys.length} className={btn('yellow', 'lg')}>
-          <Volume2 className="size-5" aria-hidden /> Escuchar
-        </button>
-        <button type="button" onClick={() => setKeys([])} disabled={!keys.length} className={btn('black', 'lg')}>
-          <Eraser className="size-5" aria-hidden /> Limpiar
-        </button>
+        <button type="button" onClick={() => playChord(keys)} disabled={!keys.length} className={btn('yellow', 'lg')}><Volume2 className="size-5" aria-hidden /> Escuchar</button>
+        <button type="button" onClick={() => setKeys([])} disabled={!keys.length} className={btn('black', 'lg')}><Eraser className="size-5" aria-hidden /> Limpiar</button>
       </div>
-      {practice?.terminado && (
-        <div className="mt-3 rounded-xl border-2 border-black bg-green-300 p-4 text-center">
-          <p className="text-lg font-extrabold text-black">¡Lo lograste! 🎉 ¡Muy bien!</p>
-          <p className="text-sm font-bold text-black">Tocaste: {practice.prog.join(" - ")}</p>
-          <button onClick={practice.onEmpezar} className="mt-2 rounded-full bg-black px-4 py-2 text-xs font-bold text-white">🔁 Practicar otra vez</button>
-        </div>
-      )}
+      {practice?.terminado && (<div className="mt-3 rounded-xl border-2 border-black bg-green-300 p-4 text-center"><p className="text-lg font-extrabold text-black">¡Lo lograste! 🎉 ¡Muy bien!</p><p className="text-sm font-bold text-black">Tocaste: {practice.prog.join(" - ")}</p><button onClick={practice.onEmpezar} className="mt-2 rounded-full bg-black px-4 py-2 text-xs font-bold text-white">🔁 Practicar otra vez</button></div>)}
     </>
   )
 }
