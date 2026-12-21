@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { BookOpen,Dices,Home, LayoutGrid, Music, Piano, Search } from 'lucide-react'
+import { BookOpen,Dices,Home, LayoutGrid, Music, Piano } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { href, useRoute, navigate } from '@/lib/router'
 import { touchStreak } from '@/lib/progress'
@@ -21,13 +21,13 @@ import { ModosScreen } from './screens/ModosScreen'
 import { TeoriaProScreen } from './screens/teoria-pro'
 import { JuegoOidoScreen } from './screens/juego-oido'
 import { BuscadorScreen } from './screens/BuscadorScreen'
+
 const NAV = [
   { to: 'inicio', label: 'Inicio', icon: Home, match: ['inicio'] },
   { to: 'aprender', label: 'Aprender', icon: BookOpen, match: ['aprender', 'modulo', 'examen'] },
   { to: 'acordes', label: 'Acordes', icon: Music, match: ['acordes', 'acorde', 'juego-acordes'] },
   { to: 'piano', label: 'Piano', icon: Piano, match: ['piano', 'hoja'] },
   { to: 'modos', label: 'Modos', icon: Dices, match: ['modos'] },
-  { to: 'buscador', label: 'Buscador', icon: Search, match: ['buscador'] },
   { to: 'mas', label: 'Más', icon: LayoutGrid, match: ['mas', 'circulo', 'trucos', 'preguntas'] },
 ]
 
@@ -37,9 +37,6 @@ export function TeoricApp() {
 
   useEffect(() => {
     touchStreak()
-
-    // ARREGLO: agarra TODOS los clicks en links #/ y usa navigate()
-    // Así Chrome NO guarda historial y ya no sale lo encimado ni "This page couldn't load"
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest('a[href^="#/"]')
       if (!a) return
@@ -92,11 +89,12 @@ export function TeoricApp() {
     case 'modos':
       screen = <ModosScreen />
       break
-    case 'buscador':
-      screen = <BuscadorScreen />
-      break
     case 'teoria-pro':
       screen = <TeoriaProScreen />
+      break
+    case 'buscador':
+      // 👀 RUTA SECRETA SOLO PARA CREADOR: no está en el menú de abajo, pero sí existe
+      screen = <BuscadorScreen />
       break
     case 'mas':
       screen = <MoreScreen />
