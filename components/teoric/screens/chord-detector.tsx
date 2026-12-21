@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Eraser, Plus, Volume2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { href } from '@/lib/router'
@@ -12,9 +12,31 @@ import { PianoKeyboard } from '../piano-keyboard'
 const START = 48
 const END = 71
 
-export function ChordDetector() {
+export function ChordDetector({ expected, onCorrect }: { expected?: string | null; onCorrect?: () => void }) {
   const [keys, setKeys] = useState<number[]>([])
   const result = detectChord(keys)
+  const yaAviso = useRef<string | null>(null)
+  const onCorrectRef = useRef(onCorrect)
+  onCorrectRef.current = onCorrect
+
+  // Si estamos practicando y tocaste el acorde que te piden, avisa y limpia solo
+  useEffect(() => {
+    if (!expected) { yaAviso.current = null; return; }
+    if (result.kind !== 'chord') return;
+    const detectado = chordDisplay(result.chord);
+    if (detectado !== expected) return;
+    if (yaAviso.current === expected) return;
+    yaAviso.current = expected;
+    onCorrectRef.current?.();
+    // Limpia las teclas para que puedas tocar el siguiente acorde
+    const t = setTimeout(() => setKeys([]), 900);
+    return () => clearTimeout(t);
+  }, [result, expected]);
+
+  // Cuando cambia el acorde que te piden, resetea el aviso
+  useEffect(() => {
+    if (yaAviso.current && yaAviso.current !== expected) yaAviso.current = null;
+  }, [expected]);
 
   const toggle = (m: number) => setKeys((k) => (k.includes(m) ? k.filter((x) => x !== m) : [...k, m].sort((a, b) => a - b)))
 
