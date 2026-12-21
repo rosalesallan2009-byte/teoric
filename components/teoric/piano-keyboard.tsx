@@ -28,7 +28,6 @@ export function PianoKeyboard({ start, end, lit, dots, labels, showAllNames, onK
   const w = 100 / whites.length
   const interactive = !!onKey
 
-  // SOLO PARA GLISSANDO, NO CAMBIA EL DISEÑO
   const deslizandoRef = useRef(false)
   const ultimaSonadaRef = useRef<number | null>(null)
 
@@ -37,8 +36,6 @@ export function PianoKeyboard({ start, end, lit, dots, labels, showAllNames, onK
     onKey?.(midi)
   }
 
-  // Cuando deslizas, solo SUENA, no agrega/quita del detector
-  // Así puedes hacer glissando sin que se llene el detector de notas
   const sonarAlDeslizar = (x:number, y:number) => {
     if (!deslizandoRef.current) return
     const el = document.elementFromPoint(x, y)?.closest('[data-midi]') as HTMLElement | null
@@ -61,9 +58,6 @@ export function PianoKeyboard({ start, end, lit, dots, labels, showAllNames, onK
             ultimaSonadaRef.current = midi
             press(midi)
           },
-          onClick: (e: React.MouseEvent) => {
-            if (e.detail === 0) press(midi)
-          },
           'aria-label': name,
           'aria-pressed': litSet.has(midi),
         }
@@ -72,8 +66,7 @@ export function PianoKeyboard({ start, end, lit, dots, labels, showAllNames, onK
 
   const label = (midi: number) => {
     if (labels?.[midi]) return labels[midi]
-    if (showAllNames || litSet.has(midi)) return SHARP_ES[midi % 12]
-    return null
+    return SHARP_ES[midi % 12]
   }
 
   return (
