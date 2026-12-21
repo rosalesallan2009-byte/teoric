@@ -6,7 +6,7 @@ import { href } from '@/lib/router'
 import { ChordDetector } from './chord-detector'
 import { ScalePiano } from './scale-piano'
 import { DotSheet } from './dot-sheet'
-import { playChord } from '@/lib/audio'
+import { playChord, playNote } from '@/lib/audio'
 
 const TABS = [
   { id: 'detector', label: 'Detector de acordes', to: 'piano' },
@@ -79,9 +79,22 @@ function midiDeAcorde(ch:string){
   return pat.map(s=> base + s);
 }
 
+function midiDeNota(ch:string){
+  ch = aIngles(ch);
+  let root = ch.slice(0,1);
+  let resto = ch.slice(1);
+  if(resto.startsWith("#")||resto.startsWith("b")){ root+=resto[0]; resto=resto.slice(1); }
+  const alias:Record<string,string>={ "Db":"C#","Eb":"Eb","Gb":"F#","Ab":"Ab","Bb":"Bb" };
+  const rootNorm = alias[root]||root;
+  const ri = CROM.indexOf(rootNorm);
+  if(ri===-1) return 48;
+  return 48 + ri;
+}
+
 export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams }) {
   const active = TABS.some((t) => t.id === tab) ? tab : 'detector'
   const [prog, setProg] = useState<string[] | null>(null)
+  const [notasSolas, setNotasSolas] = useState<string[] | null>(null)
   const [practicando, setPracticando] = useState(false)
   const [paso, setPaso] = useState(0)
   const [terminado, setTerminado] = useState(false)
@@ -98,6 +111,11 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
       if (raw) {
         const p = JSON.parse(raw)
         if (Array.isArray(p) && p.length > 0) setProg(p)
+      }
+      const rawNotas = localStorage.getItem("teoric-notas-solas")
+      if (rawNotas) {
+        const n = JSON.parse(rawNotas)
+        if (Array.isArray(n) && n.length > 0) setNotasSolas(n)
       }
     } catch {}
   }
@@ -119,32 +137,62 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
   const tocarSecuencia = (lista: string[]) => {
     timers.current.forEach(t => clearTimeout(t))
     timers.current = []
+    const esPaso = localStorage.getItem("teoric-ritmo-paso") === "1"
+    const pasoMs = esPaso ? 800 : 1600
     lista.forEach((ch, i) => {
       const midis = midiDeAcorde(ch)
       const t1 = window.setTimeout(() => {
         setSonando(i)
         setSonandoMidis(midis)
         playChord(midis)
-      }, 700 + i * 1600)
+      }, 700 + i * pasoMs)
       const t2 = window.setTimeout(() => {
         if (i === lista.length - 1) {
           setSonando(-1)
           setSonandoMidis([])
         }
-      }, 700 + i * 1600 + 1400)
+      }, 700 + i * pasoMs + 1400)
+      timers.current.push(t1, t2)
+    })
+  }
+
+  const tocarNotasSolas = (lista: string[]) => {
+    timers.current.forEach(t => clearTimeout(t))
+    timers.current = []
+    lista.forEach((ch, i) => {
+      const midi = midiDeNota(ch)
+      const t1 = window.setTimeout(() => {
+        setSonando(i)
+        setSonandoMidis([midi])
+        playNote(midi, 1.2)
+      }, 700 + i * 1000)
+      const t2 = window.setTimeout(() => {
+        if (i === lista.length - 1) {
+          setSonando(-1)
+          setSonandoMidis([])
+        }
+      }, 700 + i * 1000 + 900)
       timers.current.push(t1, t2)
     })
   }
 
   useEffect(() => {
-    if (!prog || prog.length === 0 || yaAuto.current) return
+    if (yaAuto.current) return
+    if (notasSolas && notasSolas.length > 0 && localStorage.getItem("teoric-autoplay") === "1") {
+      yaAuto.current = true
+      localStorage.removeItem("teoric-autoplay")
+      tocarNotasSolas(notasSolas)
+      return
+    }
+    if (!prog || prog.length === 0) return
     if (localStorage.getItem("teoric-autoplay") !== "1") return
     yaAuto.current = true
     localStorage.removeItem("teoric-autoplay")
     tocarSecuencia(prog)
-  }, [prog])
+  }, [prog, notasSolas])
 
   const tocarDeNuevo = () => {
+    if (notasSolas) { tocarNotasSolas(notasSolas); return }
     if (!prog) return
     tocarSecuencia(prog)
   }
@@ -165,6 +213,14 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
 
   const actual = prog ? prog[paso] : null;
 
+  const quitarTodo = () => {
+    localStorage.removeItem("teoric-progresion");
+    localStorage.removeItem("teoric-notas-solas");
+    localStorage.removeItem("teoric-autoplay");
+    localStorage.removeItem("teoric-ritmo-paso");
+    setProg(null); setNotasSolas(null); yaAuto.current = false; setSonando(-1); setSonandoMidis([]);
+  }
+
   return (
     <>
       <nav aria-label="Herramientas de piano" className="grid grid-cols-3 gap-1 rounded-xl border-2 border-foreground bg-card p-1">
@@ -175,7 +231,25 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
         ))}
       </nav>
 
-      {prog && prog.length > 0 && !practicando && !terminado && active === 'detector' && (
+      {notasSolas && notasSolas.length > 0 && active === 'detector' && (
+        <div className="mt-3 rounded-xl border-2 border-yellow-400 bg-yellow-100 p-3 text-center">
+          <p className="text-sm font-bold text-black">🎹 Desde Calculadora, escucha: {notasSolas.map(n => NOMBRE[aIngles(n)] || n).join(" - ")}</p>
+          <p className="text-xs text-black/70">{sonando >= 0 ? `🔊 Sonando: ${NOMBRE[aIngles(notasSolas[sonando])] || notasSolas[sonando]}` : "Notas solas, una por una"}</p>
+          <div className="mt-2 flex justify-center gap-1.5">
+            {notasSolas.map((ch, i) => (
+              <span key={i} className={cn("rounded-full px-3 py-1 text-xs font-extrabold", i === sonando ? "bg-yellow-400 text-black ring-2 ring-black" : "bg-white text-black border border-black/20")}>
+                {NOMBRE[aIngles(ch)] || ch}
+              </span>
+            ))}
+          </div>
+          <div className="mt-2 flex justify-center gap-2">
+            <button onClick={tocarDeNuevo} className="rounded-full bg-black px-4 py-2 text-xs font-bold text-white">🔊 Escuchar de nuevo</button>
+            <button onClick={quitarTodo} className="rounded-full bg-white px-4 py-2 text-xs font-bold text-black border-2 border-black">✖️ Quitar</button>
+          </div>
+        </div>
+      )}
+
+      {prog && prog.length > 0 && !notasSolas && !practicando && !terminado && active === 'detector' && (
         <div className="mt-3 rounded-xl border-2 border-yellow-400 bg-yellow-100 p-3 text-center">
           <p className="text-sm font-bold text-black">🎹 Desde Modos, toca: {prog.join(" - ")}</p>
           <p className="text-xs text-black/70">{sonando >= 0 ? `🔊 Sonando: ${NOMBRE[aIngles(prog[sonando])] || prog[sonando]} — ${notasDeAcorde(prog[sonando]).join(" - ")}` : "Toca esos acordes en el piano de abajo, uno por uno"}</p>
@@ -189,7 +263,7 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
           <div className="mt-2 flex justify-center gap-2">
             <button onClick={tocarDeNuevo} className="rounded-full bg-black px-4 py-2 text-xs font-bold text-white">🔊 Escuchar de nuevo</button>
             <button onClick={empezarPractica} className="rounded-full bg-black px-4 py-2 text-xs font-bold text-white">▶ Practicar progresión</button>
-            <button onClick={() => { localStorage.removeItem("teoric-progresion"); localStorage.removeItem("teoric-autoplay"); setProg(null); yaAuto.current = false; setSonando(-1); setSonandoMidis([]); }} className="rounded-full bg-white px-4 py-2 text-xs font-bold text-black border-2 border-black">✖️ Quitar</button>
+            <button onClick={quitarTodo} className="rounded-full bg-white px-4 py-2 text-xs font-bold text-black border-2 border-black">✖️ Quitar</button>
           </div>
         </div>
       )}
