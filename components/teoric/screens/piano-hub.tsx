@@ -246,39 +246,6 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
     })
   }
 
-  // EL MISMO PIANO PARA TODO: el piano normal, tal cual
-  // Solo cambia qué puntos rojos muestra: ninguno en Detector, escala en Escalas/Hoja
-  const PianoNormal = ({ puntosRojos }: { puntosRojos:string[] }) => {
-    return (
-      <div className="relative mt-4 flex select-none overflow-hidden rounded-[24px] border-[3px] border-black bg-black p-1">
-        {teclasBlancas.map((t, i) => {
-          const activa = seleccionadas.includes(claveDe(t.nota, t.oct))
-          const conPunto = puntosRojos.includes(t.nota)
-          return (
-            <button key={i} onClick={()=>tocarTecla(t.nota, t.oct)} className={`relative h-[240px] flex-1 rounded-b-[16px] border border-black ${activa ? "bg-yellow-300" : "bg-white"} flex flex-col justify-end items-center pb-2`}>
-              {conPunto && <div className="w-[28px] h-[28px] rounded-full bg-red-500 border-2 border-white shadow flex items-center justify-center z-10"><span className="text-[8px] font-bold text-white">{NOMBRE[t.nota]}</span></div>}
-              {conPunto && <span className="mt-1 text-[10px] font-bold text-black">{NOMBRE[t.nota]}</span>}
-            </button>
-          )
-        })}
-        <div className="pointer-events-none absolute inset-0 flex px-1">
-          {teclasBlancas.map((t, i) => {
-            const negra = NEGRAS[t.nota]
-            return (
-              <div key={i} className="relative flex-1">
-                {negra && i < teclasBlancas.length - 1 && (
-                  <button onClick={()=>tocarTecla(negra, t.oct)} className={`pointer-events-auto absolute top-0 z-10 h-[140px] rounded-b-[12px] ${seleccionadas.includes(claveDe(negra, t.oct)) ? "bg-yellow-400" : "bg-neutral-900"} flex flex-col justify-end items-center pb-2`} style={{ left: '70%', width: '60%' }}>
-                    {puntosRojos.includes(negra) && <div className="w-[26px] h-[26px] rounded-full bg-red-500 border-2 border-white shadow flex items-center justify-center"><span className="text-[7px] font-bold text-white">{NOMBRE[negra]}</span></div>}
-                  </button>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      </div>
-    )
-  }
-
   const todosTonos = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]
   const tonosHoja = ["C","D","E","F","G","A","B"]
 
@@ -339,7 +306,24 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
               </div>
             </div>
             <p className="mt-4 text-[16px] text-black/60">Teclas: {seleccionadas.length === 0 ? "ninguna" : [...new Set(notasSolo)].map(n=>NOMBRE[n]).join(", ")}</p>
-            <PianoNormal puntosRojos={[]} />
+            <div className="relative mt-4 flex select-none overflow-hidden rounded-[24px] border-[3px] border-black bg-black p-1">
+              {teclasBlancas.map((t, i) => {
+                const activa = seleccionadas.includes(claveDe(t.nota, t.oct))
+                return <button key={i} onClick={()=>tocarTecla(t.nota, t.oct)} className={`relative h-[240px] flex-1 rounded-b-[16px] border border-black ${activa ? "bg-yellow-300" : "bg-white"}`} />
+              })}
+              <div className="pointer-events-none absolute inset-0 flex px-1">
+                {teclasBlancas.map((t, i) => {
+                  const negra = NEGRAS[t.nota]
+                  return (
+                    <div key={i} className="relative flex-1">
+                      {negra && i < teclasBlancas.length - 1 && (
+                        <button onClick={()=>tocarTecla(negra, t.oct)} className={`pointer-events-auto absolute top-0 z-10 h-[140px] rounded-b-[12px] ${seleccionadas.includes(claveDe(negra, t.oct)) ? "bg-yellow-400" : "bg-neutral-900"}`} style={{ left: '70%', width: '60%' }} />
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
             <p className="mt-2 text-center text-xs text-black/50">Toca para agregar al detector</p>
             <div className="mt-4 flex gap-3">
               <button onClick={escucharSeleccion} className="flex-1 rounded-[24px] border-[3px] border-black/20 bg-yellow-200 py-4 text-[20px] font-bold text-black/50 flex items-center justify-center gap-2">🔊 Escuchar</button>
@@ -373,8 +357,8 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
               <p className="text-[13px] font-bold text-black/60">Escala {esc.nombreTipo} de {NOMBRE[tonoEscala]}</p>
               <p className="mt-1 text-[24px] leading-tight font-extrabold text-black">{esc.notas.map(n=>NOMBRE[n]).join(" - ")}</p>
             </div>
-            <PianoNormal puntosRojos={esc.pcs} />
             <button onClick={()=>tocarEscala(esc.notas)} className="mt-4 w-full rounded-[24px] bg-yellow-400 border-[2px] border-black py-4 text-[18px] font-extrabold text-black flex items-center justify-center gap-2">▶ Tocar mi escala</button>
+            <button onClick={()=>setTabActiva('detector')} className="mt-3 w-full rounded-[24px] bg-black py-4 text-[18px] font-extrabold text-white flex items-center justify-center gap-2">🎹 Llévame al piano</button>
           </div>
         )}
 
@@ -389,12 +373,12 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
             </div>
             <p className="mt-4 text-[13px] font-bold tracking-wide text-black/60">ESCALA DE {NOMBRE[tonoHoja].toUpperCase()} MAYOR</p>
             <p className="mt-1 text-[26px] leading-tight font-extrabold text-black">{escHoja.notas.map(n=>NOMBRE[n]).join(" - ")}</p>
-            <PianoNormal puntosRojos={escHoja.pcs} />
             <div className="mt-4 flex gap-3">
               <button onClick={()=>window.print()} className="flex-1 rounded-[24px] bg-yellow-400 border-[2px] border-black py-4 text-[18px] font-extrabold text-black flex items-center justify-center gap-2">🖨️ Imprimir</button>
               <button onClick={()=>{ setTonoEscala(tonoHoja); setTipoEscala("Mayor"); setTabActiva('escalas') }} className="flex-1 rounded-[24px] bg-white border-[2px] border-black py-4 text-[18px] font-extrabold text-black flex items-center justify-center gap-2">🎹 Ver en<br/>piano</button>
             </div>
             <p className="mt-4 text-[16px] leading-snug text-black/80">Pon la hoja encima de tu piano, pon un punto en cada tecla marcada y ya tienes la escala. Solo toca los puntos y te va a sonar bien.</p>
+            <button onClick={()=>setTabActiva('detector')} className="mt-4 w-full rounded-[24px] bg-black py-4 text-[18px] font-extrabold text-white flex items-center justify-center gap-2">🎹 Llévame al piano</button>
           </div>
         )}
       </div>
