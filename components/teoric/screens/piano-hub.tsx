@@ -7,7 +7,6 @@ import { ChordDetector } from './chord-detector'
 import { ScalePiano } from './scale-piano'
 import { DotSheet } from './dot-sheet'
 import { playChord } from '@/lib/audio'
-import { PianoKeyboard, rangeFor } from './piano-keyboard'
 
 const TABS = [
   { id: 'detector', label: 'Detector de acordes', to: 'piano' },
@@ -166,13 +165,6 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
 
   const actual = prog ? prog[paso] : null;
 
-  // TECLAS QUE SE PRENDEN - SIEMPRE SE VE, NO SOLO 1 SEGUNDO
-  // Si está sonando, muestra ese acorde. Si no, muestra el primero para que veas el color.
-  const indiceMostrar = sonando >= 0 ? sonando : 0
-  const midisMostrar = prog && prog.length > 0 ? (sonandoMidis.length > 0 ? sonandoMidis : midiDeAcorde(prog[indiceMostrar])) : []
-  const rangoMostrar = midisMostrar.length > 0 ? rangeFor(midisMostrar, 1) : null
-  const nombreMostrar = prog && prog.length > 0 ? (NOMBRE[aIngles(prog[indiceMostrar])] || prog[indiceMostrar]) : ""
-
   return (
     <>
       <nav aria-label="Herramientas de piano" className="grid grid-cols-3 gap-1 rounded-xl border-2 border-foreground bg-card p-1">
@@ -186,7 +178,7 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
       {prog && prog.length > 0 && !practicando && !terminado && active === 'detector' && (
         <div className="mt-3 rounded-xl border-2 border-yellow-400 bg-yellow-100 p-3 text-center">
           <p className="text-sm font-bold text-black">🎹 Desde Modos, toca: {prog.join(" - ")}</p>
-          <p className="text-xs text-black/70">{sonando >= 0 ? `🔊 Sonando: ${nombreMostrar} — ${notasDeAcorde(prog[sonando]).join(" - ")}` : "Toca esos acordes en el piano de abajo, uno por uno"}</p>
+          <p className="text-xs text-black/70">{sonando >= 0 ? `🔊 Sonando: ${NOMBRE[aIngles(prog[sonando])] || prog[sonando]} — ${notasDeAcorde(prog[sonando]).join(" - ")}` : "Toca esos acordes en el piano de abajo, uno por uno"}</p>
           <div className="mt-2 flex justify-center gap-1.5">
             {prog.map((ch, i) => (
               <span key={i} className={cn("rounded-full px-3 py-1 text-xs font-extrabold", i === sonando ? "bg-yellow-400 text-black ring-2 ring-black" : "bg-white text-black border border-black/20")}>
@@ -202,18 +194,11 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
         </div>
       )}
 
-      {/* TECLAS DE COLOR - GRANDE Y SIEMPRE VISIBLE */}
-      {prog && prog.length > 0 && rangoMostrar && active === 'detector' && !practicando && (
-        <div className="mt-3 rounded-xl border-2 border-yellow-400 bg-yellow-50 p-2">
-          <p className="mb-1 text-center text-xs font-extrabold text-black">👀 Mira: {nombreMostrar} — {prog && notasDeAcorde(prog[indiceMostrar]).join(" - ")}</p>
-          <PianoKeyboard start={rangoMostrar.start} end={rangoMostrar.end} lit={midisMostrar} showAllNames size="md" />
-        </div>
-      )}
-
       {active === 'detector' && (
         <ChordDetector
           expected={practicando ? actual : null}
           onCorrect={cuandoCorrecto}
+          autoLit={sonandoMidis}
           practice={prog ? {
             activo: practicando,
             paso,
