@@ -99,77 +99,65 @@ export function ChordDetector({ expected, onCorrect, practice }: { expected?: st
         <p className="leading-relaxed text-muted-foreground">Presiona teclas y te digo qué acorde formaste.</p>
       </header>
 
-      <section
-        aria-live="polite"
-        className={cn(
-          'flex min-h-40 flex-col justify-center gap-2 rounded-2xl border-2 border-foreground p-5 shadow-block',
-          result.kind === 'chord' ? 'bg-primary' : result.kind === 'empty' ? 'bg-card' : 'bg-secondary text-secondary-foreground',
-        )}
-      >
-        {result.kind === 'empty' && (
-          <>
-            <span className="font-heading text-3xl font-extrabold leading-tight">Toca 3 teclas</span>
-            <span className="leading-relaxed text-muted-foreground">Prueba Do - Mi - Sol</span>
-          </>
-        )}
-        {result.kind === 'chord' && (
-          <>
-            <span className="font-heading text-5xl font-extrabold leading-none">Es {chordDisplay(result.chord)}</span>
-            <span className="text-xl font-bold">{notesEs(result.chord.notes)}</span>
-            {result.inversionNote && <span className="font-semibold">{result.inversionNote}</span>}
-            <a href={href(`acorde/${encodeURIComponent(result.chord.id)}`)} className="w-fit text-sm font-bold underline underline-offset-4">
-              Ver en la biblioteca
-            </a>
-          </>
-        )}
-        {result.kind === 'incomplete' && (
-          <>
-            <span className="font-heading text-2xl font-extrabold leading-tight">{result.message}</span>
-            {result.suggestion && (
-              <>
-                <span className="text-lg leading-relaxed">
-                  Pon <strong className="text-primary">{result.suggestion.missing.map((n) => n.es).join(' y ')}</strong> y tendrás{' '}
-                  <strong className="text-primary">{chordDisplay(result.suggestion.chord)}</strong> ({notesEs(result.suggestion.chord.notes)})
-                </span>
-                <button type="button" onClick={addMissing} className={cn(btn('yellow', 'sm'), 'w-fit')}>
-                  <Plus className="size-4" aria-hidden /> Poner la nota
-                </button>
-              </>
-            )}
-          </>
-        )}
+      {/* CAJITA DOBLE: Toca + Estás tocando, pegada encima del piano */}
+      <section aria-live="polite" className="sticky top-2 z-10 grid grid-cols-2 overflow-hidden rounded-2xl border-2 border-foreground shadow-block">
+        {/* Izquierda: Lo que tienes que tocar */}
+        <div className="bg-yellow-400 p-3 text-black">
+          {practice?.activo && practice.actual ? (
+            <>
+              <p className="text-[11px] font-bold text-black/70">{practice.paso + 1} de {practice.total} • Toca</p>
+              {practice.bien ? (
+                <p className="text-lg font-extrabold leading-tight">¡Bien! ✅</p>
+              ) : (
+                <p className="text-xl font-extrabold leading-tight">{practice.actual}</p>
+              )}
+              <p className="text-xs font-bold">{practice.notas.join(" - ")}</p>
+              <button onClick={practice.onEscuchar} className="mt-2 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-black border-2 border-black">🔊 Escuchar</button>
+              <button onClick={practice.onSalir} className="mt-1 block text-[11px] font-bold underline">Salir</button>
+            </>
+          ) : (
+            <>
+              <p className="text-[11px] font-bold text-black/70">Toca</p>
+              <p className="text-xl font-extrabold leading-tight">Toca 3 teclas</p>
+              <p className="text-xs font-bold">Prueba Do - Mi - Sol</p>
+            </>
+          )}
+        </div>
+
+        {/* Derecha: Lo que estás tocando */}
+        <div className={cn("p-3", result.kind === 'chord' ? 'bg-primary text-black' : 'bg-card')}>
+          <p className="text-[11px] font-bold opacity-70">Estás tocando</p>
+          {result.kind === 'empty' && (
+            <>
+              <p className="text-xl font-extrabold leading-tight">Ninguna</p>
+              <p className="text-xs font-bold">Teclas: ninguna</p>
+            </>
+          )}
+          {result.kind === 'chord' && (
+            <>
+              <p className="text-xl font-extrabold leading-tight">Es {chordDisplay(result.chord)}</p>
+              <p className="text-xs font-bold">{notesEs(result.chord.notes)}</p>
+              {result.inversionNote && <p className="text-[11px] font-semibold">{result.inversionNote}</p>}
+              <a href={href(`acorde/${encodeURIComponent(result.chord.id)}`)} className="text-[11px] font-bold underline underline-offset-4">Ver en la biblioteca</a>
+            </>
+          )}
+          {result.kind === 'incomplete' && (
+            <>
+              <p className="text-sm font-extrabold leading-tight">{result.message}</p>
+              {result.suggestion && (
+                <>
+                  <p className="text-xs">Pon <strong>{result.suggestion.missing.map((n) => n.es).join(' y ')}</strong> y tendrás <strong>{chordDisplay(result.suggestion.chord)}</strong></p>
+                  <button type="button" onClick={addMissing} className="mt-1 rounded-full bg-yellow-400 px-2 py-1 text-[11px] font-bold text-black border-2 border-black"><Plus className="inline size-3" aria-hidden /> Poner la nota</button>
+                </>
+              )}
+            </>
+          )}
+        </div>
       </section>
 
       <p className="text-sm font-semibold text-muted-foreground">
         Teclas: {keys.length ? keys.map((k) => SHARP_ES[k % 12]).join(' - ') : 'ninguna'}
       </p>
-
-      {practice?.activo && practice.actual && (
-        <div className="sticky top-2 z-10 rounded-xl border-2 border-black bg-yellow-400 p-4 text-center shadow-block">
-          <p className="text-xs font-bold text-black/70">{practice.paso + 1} de {practice.total} • Practicando</p>
-          {practice.bien ? (
-            <p className="text-2xl font-extrabold text-green-800 mt-1">¡Bien! ✅ ¡Ese es {practice.actual}!</p>
-          ) : (
-            <>
-              <p className="text-2xl font-extrabold text-black mt-1">Toca {practice.actual}</p>
-              <p className="text-sm font-bold text-black mt-1">Teclas: {practice.notas.join(" - ")}</p>
-              <p className="text-xs text-black/70 mt-1">Tócalo abajo y solito pasa al siguiente.</p>
-            </>
-          )}
-          <div className="mt-3 flex justify-center gap-2">
-            <button onClick={practice.onEscuchar} className="rounded-full bg-white px-4 py-2 text-xs font-bold text-black border-2 border-black">🔊 Escuchar</button>
-          </div>
-          <button onClick={practice.onSalir} className="mt-2 text-xs font-bold text-black underline">Salir de práctica</button>
-        </div>
-      )}
-
-      {practice?.terminado && (
-        <div className="sticky top-2 z-10 rounded-xl border-2 border-black bg-green-300 p-4 text-center shadow-block">
-          <p className="text-lg font-extrabold text-black">¡Lo lograste! 🎉 ¡Muy bien!</p>
-          <p className="text-sm font-bold text-black">Tocaste: {practice.prog.join(" - ")}</p>
-          <button onClick={practice.onEmpezar} className="mt-2 rounded-full bg-black px-4 py-2 text-xs font-bold text-white">🔁 Practicar otra vez</button>
-        </div>
-      )}
 
       <PianoKeyboard start={START} end={END} lit={keys} onKey={toggle} size="lg" />
 
@@ -181,6 +169,14 @@ export function ChordDetector({ expected, onCorrect, practice }: { expected?: st
           <Eraser className="size-5" aria-hidden /> Limpiar
         </button>
       </div>
+
+      {practice?.terminado && (
+        <div className="mt-3 rounded-xl border-2 border-black bg-green-300 p-4 text-center">
+          <p className="text-lg font-extrabold text-black">¡Lo lograste! 🎉 ¡Muy bien!</p>
+          <p className="text-sm font-bold text-black">Tocaste: {practice.prog.join(" - ")}</p>
+          <button onClick={practice.onEmpezar} className="mt-2 rounded-full bg-black px-4 py-2 text-xs font-bold text-white">🔁 Practicar otra vez</button>
+        </div>
+      )}
     </>
   )
 }
