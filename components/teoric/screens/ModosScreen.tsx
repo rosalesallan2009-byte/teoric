@@ -5,12 +5,42 @@ import { useState } from 'react'
 const NOTAS = ["Do","Do#","Re","Mib","Mi","Fa","Fa#","Sol","Lab","La","Sib","Si"];
 
 const PROGRESIONES: Record<string, string[][]> = {
-  "Todos": [["C","G","Am","F"], ["Am","F","C","G"], ["G","Em","C","D"]],
-  "Feliz": [["C","G","Am","F"], ["C","F","G","C"]],
-  "Triste": [["Am","F","C","E"], ["Am","Dm","E","Am"]],
-  "Épica": [["C","G","Am","F"], ["F","G","Em","Am"]],
-  "Oscura": [["Am","F","E","Am"], ["Dm","Bb","F","C"]],
-  "Famosas": [["C","G","Am","F"], ["G","D","Em","C"], ["A","E","F#m","D"]],
+  "Todos": [
+    ["C","G","Am","F"], ["Am","F","C","G"], ["G","Em","C","D"],
+    ["C","Am","F","G"], ["F","C","G","Am"], ["D","A","Bm","G"],
+    ["Em","C","G","D"], ["G","C","Em","D"], ["C","F","Am","G"],
+    ["A","F#m","D","E"], ["Bm","G","D","A"], ["E","C#m","A","B"],
+  ],
+  "Feliz": [
+    ["C","G","Am","F"], ["C","F","G","C"], ["G","D","Em","C"],
+    ["C","Am","F","G"], ["F","G","C","Am"], ["D","G","Bm","A"],
+    ["G","C","D","G"], ["C","G","F","C"], ["A","D","E","A"],
+    ["E","A","B","E"],
+  ],
+  "Triste": [
+    ["Am","F","C","E"], ["Am","Dm","E","Am"], ["Am","F","C","G"],
+    ["Em","C","G","D"], ["Cm","Ab","Eb","Bb"], ["Dm","Bb","F","A"],
+    ["F#m","D","A","E"], ["Bm","G","D","A"], ["Am","Em","F","E"],
+    ["Gm","Eb","Bb","F"],
+  ],
+  "Épica": [
+    ["C","G","Am","F"], ["F","G","Em","Am"], ["C","Am","F","G"],
+    ["G","Em","C","D"], ["D","Bm","G","A"], ["A","E","F#m","D"],
+    ["E","C#m","A","B"], ["F","C","Dm","Bb"], ["Bb","F","Gm","Eb"],
+    ["C","G","F","G"],
+  ],
+  "Oscura": [
+    ["Am","F","E","Am"], ["Dm","Bb","F","C"], ["Em","C","B","Em"],
+    ["Am","Dm","E","Am"], ["F#m","D","A","C#"], ["Bm","G","F#","Bm"],
+    ["Cm","Ab","G","Cm"], ["Dm","C","Bb","A"], ["Gm","Eb","D","Gm"],
+    ["Am","G","F","E"],
+  ],
+  "Famosas": [
+    ["C","G","Am","F"], ["G","D","Em","C"], ["A","E","F#m","D"],
+    ["D","A","Bm","G"], ["E","B","C#m","A"], ["F","C","Dm","Bb"],
+    ["Bb","F","Gm","Eb"], ["G","Em","C","D"], ["C","Am","F","G"],
+    ["Am","F","C","G"],
+  ],
 };
 
 function notasDe(id:string){
@@ -18,6 +48,10 @@ function notasDe(id:string){
     C:"Do - Mi - Sol", G:"Sol - Si - Re", Am:"La - Do - Mi", F:"Fa - La - Do",
     D:"Re - Fa# - La", Em:"Mi - Sol - Si", E:"Mi - Sol# - Si", A:"La - Do# - Mi",
     "F#m":"Fa# - La - Do#", Dm:"Re - Fa - La", Bb:"Sib - Re - Fa",
+    Bm:"Si - Re - Fa#", "C#m":"Do# - Mi - Sol#", B:"Si - Re# - Fa#",
+    Cm:"Do - Mib - Sol", Ab:"Lab - Do - Mib", Eb:"Mib - Sol - Sib",
+    Gm:"Sol - Sib - Re", "F#":"Fa# - La# - Do#", "C#":"Do# - Fa - Sol#",
+    "A#":"Sib - Re - Fa",
   };
   return mapa[id] || "";
 }
@@ -53,9 +87,14 @@ export function ModosScreen(){
     alert("Copiado: " + ivNombre + " - " + vNombre + " - " + destinoNombre);
   };
 
-  const generarCon = (f:string) => {
+  // NUNCA REPITE LA MISMA SEGUIDA
+  const generarCon = (f:string, actual:string[] = prog) => {
     const lista = PROGRESIONES[f] || PROGRESIONES["Todos"];
-    setProg(lista[Math.floor(Math.random() * lista.length)]);
+    const actualStr = actual.join("-");
+    let opciones = lista.filter(p => p.join("-") !== actualStr);
+    if (opciones.length === 0) opciones = lista;
+    const nueva = opciones[Math.floor(Math.random() * opciones.length)];
+    setProg([...nueva]);
   };
   const generar = () => generarCon(filtro);
   const usarEnPiano = () => {
@@ -97,15 +136,19 @@ export function ModosScreen(){
                 <button key={f} onClick={()=>{ setFiltro(f); generarCon(f); }} className={filtro===f ? "rounded-full bg-yellow-400 px-4 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-4 py-2 text-sm font-bold text-white"}>{f}</button>
               ))}
             </div>
-            <p key={prog.join("-")} className="mt-4 text-center text-2xl font-extrabold text-yellow-400">{prog.join(" - ")}</p>
-            <div key={prog.join("-")+"-rows"} className="mt-3 rounded-2xl bg-neutral-800/60 p-3 space-y-2">
-              {prog.map(c=>(
-                <div key={c} className="flex items-center gap-3">
-                  <span className="w-16 rounded-full bg-yellow-400 py-1.5 text-center text-sm font-extrabold text-black">{c}</span>
-                  <span className="text-sm text-white/80">{notasDe(c)}</span>
-                </div>
-              ))}
+
+            <div key={prog.join("-")} style={{ animation: "none", transition: "none" }}>
+              <p className="mt-4 text-center text-2xl font-extrabold text-yellow-400">{prog.join(" - ")}</p>
+              <div className="mt-3 rounded-2xl bg-neutral-800/60 p-3 space-y-2">
+                {prog.map((c,i)=>(
+                  <div key={i + "-" + c} className="flex items-center gap-3">
+                    <span className="w-16 rounded-full bg-yellow-400 py-1.5 text-center text-sm font-extrabold text-black">{c}</span>
+                    <span className="text-sm text-white/80">{notasDe(c)}</span>
+                  </div>
+                ))}
+              </div>
             </div>
+
             <button onClick={generar} className="mx-auto mt-4 flex rounded-full bg-yellow-400 px-6 py-3 font-extrabold text-black">🎲 Generar • {filtro}</button>
             <div className="mt-3 flex justify-center gap-2">
               <button onClick={usarEnPiano} className="rounded-full bg-white px-4 py-2.5 text-sm font-extrabold text-black">🎹 Usar en Piano</button>
