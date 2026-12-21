@@ -47,13 +47,31 @@ function raizDeAcorde(ch:string){
   return { idx: 0, resto: limpio };
 }
 
+// ===== FAMILIA - NUEVO, CON MEJORES TÉRMINOS: AFINES / COMPATIBLES / SUSTITUTOS =====
+type TipoFam = { sufijo:string; nombre:string; intervalos:number[]; sensacion:string; dificultad:string };
+const TIPOS_FAM: TipoFam[] = [
+  { sufijo:"", nombre:"Mayor", intervalos:[0,4,7], sensacion:"Alegre, casa, descanso", dificultad:"Fácil" },
+  { sufijo:"m", nombre:"Menor", intervalos:[0,3,7], sensacion:"Triste, suave", dificultad:"Fácil" },
+  { sufijo:"maj7", nombre:"Mayor 7", intervalos:[0,4,7,11], sensacion:"Romántico, bonito, balada", dificultad:"Fácil" },
+  { sufijo:"m7", nombre:"Menor 7", intervalos:[0,3,7,10], sensacion:"Suave, jazzero, chill", dificultad:"Fácil" },
+  { sufijo:"7", nombre:"7", intervalos:[0,4,7,10], sensacion:"Con groove, blues, quiere ir a otro acorde", dificultad:"Medio" },
+  { sufijo:"6", nombre:"6", intervalos:[0,4,7,9], sensacion:"Dulce, vintage", dificultad:"Fácil" },
+  { sufijo:"m6", nombre:"Menor 6", intervalos:[0,3,7,9], sensacion:"Nostálgico, con color", dificultad:"Medio" },
+  { sufijo:"add9", nombre:"Add9", intervalos:[0,4,7,14], sensacion:"Brillante, moderno, pop", dificultad:"Medio" },
+  { sufijo:"sus2", nombre:"Sus2", intervalos:[0,2,7], sensacion:"Abierto, sin definir si es alegre o triste", dificultad:"Fácil" },
+  { sufijo:"sus4", nombre:"Sus4", intervalos:[0,5,7], sensacion:"Quiere resolver, suena a que falta algo", dificultad:"Fácil" },
+  { sufijo:"dim", nombre:"Disminuido", intervalos:[0,3,6], sensacion:"Tenso, quiere moverse", dificultad:"Medio" },
+  { sufijo:"aug", nombre:"Aumentado", intervalos:[0,4,8], sensacion:"Raro, flotando, de película", dificultad:"Medio" },
+  { sufijo:"m7b5", nombre:"Menor 7 b5", intervalos:[0,3,6,10], sensacion:"Tenso, jazzero, oscuro", dificultad:"Difícil" },
+  { sufijo:"dim7", nombre:"Disminuido 7", intervalos:[0,3,6,9], sensacion:"Muy tenso, de película", dificultad:"Difícil" },
+];
+function notasFam(raizIdx:number, intervalos:number[]){ return intervalos.map(s=> NOTAS[(raizIdx + s) % 12]); }
+function midiFam(raizIdx:number, intervalos:number[]){ return intervalos.map(s=> 60 + ((raizIdx + s) % 12) + (s>=12 ? 12 : 0)); }
+
 type Ej = { id:string; mano:"Derecha"|"Izquierda"|"Juntas"; nivel:"Fácil"|"Medio"|"Reto"; titulo:string; paraQue:string; notas:string[]; dedos:string; pasos:string[]; errores:string[]; logro:string; tiempo:string };
 const TONOS_EJ = ["Do","Re","Mi","Fa","Sol"];
 const IDX_NOTA: Record<string,number> = { Do:0, "Do#":1, Re:2, Mib:3, Mi:4, Fa:5, "Fa#":6, Sol:7, Lab:8, La:9, Sib:10, Si:11 };
-function subir(nota:string, semi:number){
-  const i = IDX_NOTA[nota] ?? 0;
-  return NOTAS[(i + semi) % 12];
-}
+function subir(nota:string, semi:number){ const i = IDX_NOTA[nota] ?? 0; return NOTAS[(i + semi) % 12]; }
 function hacerEj(id:string, mano:"Derecha"|"Izquierda"|"Juntas", nivel:"Fácil"|"Medio"|"Reto", base:string, tituloBase:string, paraQue:string, patron:number[], dedos:string, pasosBase:string[], errores:string[], logro:string, tiempo:string): Ej {
   const notas = patron.map(s=> subir(base, s));
   return { id: `${id}-${base}`, mano, nivel, titulo: `${tituloBase} en ${base}`, paraQue, notas, dedos, pasos: pasosBase.map(p=> p.replaceAll("{T}", base)), errores, logro, tiempo };
@@ -118,6 +136,12 @@ export function ModosScreen(){
   const [ejFiltro, setEjFiltro] = useState("Derecha");
   const [ejSel, setEjSel] = useState<Ej | null>(EJERCICIOS[0]);
   const [ejPuntos, setEjPuntos] = useState(0);
+  // Familia - con mejores términos
+  const [famRaiz, setFamRaiz] = useState(0);
+  const [famTipo, setFamTipo] = useState<TipoFam>(TIPOS_FAM[0]);
+  const [famSub, setFamSub] = useState("Afines");
+  const [famCompSel, setFamCompSel] = useState<string | null>(null);
+  const [famFav, setFamFav] = useState<string[]>([]);
 
   const ivIdx = (hacia + 5) % 12;
   const vIdx = (hacia + 7) % 12;
@@ -207,6 +231,41 @@ export function ModosScreen(){
   const ejListaFiltrada = EJERCICIOS.filter(e=> e.mano===ejFiltro);
   const ejMostrar = ejSel && ejSel.mano===ejFiltro ? ejSel : ejListaFiltrada[0];
 
+  // ===== FAMILIA - CÁLCULOS =====
+  const famRaizNombre = NOTAS[famRaiz];
+  const famRaizCodigo = NOTAS_CODIGO[famRaiz];
+  const famNotas = notasFam(famRaiz, famTipo.intervalos);
+  const famMidis = midiFam(famRaiz, famTipo.intervalos);
+  const famNombre = famRaizNombre + famTipo.sufijo;
+  const famCodigo = famRaizCodigo + famTipo.sufijo;
+  // Todos los acordes posibles para calcular afinidad
+  const todosFam = NOTAS_CODIGO.flatMap((cod, idx) => TIPOS_FAM.map(t => ({ codigo: cod + t.sufijo, nombre: NOTAS[idx] + t.sufijo, raizIdx: idx, tipo: t, notas: notasFam(idx, t.intervalos) })));
+  const afines = todosFam.filter(c => c.codigo !== famCodigo).map(c => {
+    const compartidas = c.notas.filter(n => famNotas.includes(n));
+    return { ...c, compartidas, nivel: compartidas.length >= 2 ? "Muy afín" : compartidas.length === 1 ? "Poco afín" : "Sin afinidad" };
+  }).filter(c => c.compartidas.length > 0).sort((a,b) => b.compartidas.length - a.compartidas.length || a.nombre.localeCompare(b.nombre));
+  const muyAfines = afines.filter(a => a.nivel === "Muy afín");
+  const pocoAfines = afines.filter(a => a.nivel === "Poco afín");
+  // Compatibles: los que suenan bien DESPUÉS de tu acorde - los muy afines que no son la misma raíz
+  const compatibles = muyAfines.filter(a => a.raizIdx !== famRaiz).slice(0, 8);
+  // Sustitutos: misma raíz, diferente tipo, comparten 2+ notas - para reemplazar o hacer más fácil / más bonito
+  const sustitutosBase = TIPOS_FAM.filter(t => t.sufijo !== famTipo.sufijo).map(t => {
+    const notasT = notasFam(famRaiz, t.intervalos);
+    const compartidas = notasT.filter(n => famNotas.includes(n));
+    return { tipo: t, notas: notasT, compartidas, nombre: famRaizNombre + t.sufijo, codigo: famRaizCodigo + t.sufijo };
+  }).filter(s => s.compartidas.length >= 2).sort((a,b) => b.compartidas.length - a.compartidas.length);
+  const sustitutosFaciles: Record<string, { nombre:string; codigo:string; porQue:string }[]> = {
+    "Fa": [{ nombre:"Famaj7", codigo:"Fmaj7", porQue:"Sin cejilla, suena más bonito y más fácil" }],
+    "Si": [{ nombre:"Sim7", codigo:"Bm7", porQue:"Sin cejilla completa, más fácil que Si" }],
+    "Fa#": [{ nombre:"Fa#m7", codigo:"F#m7", porQue:"Más fácil que Fa# con cejilla" }],
+    "Sib": [{ nombre:"Sibmaj7", codigo:"Bbmaj7", porQue:"Sin cejilla, suena suave" }],
+    "Mib": [{ nombre:"Mibmaj7", codigo:"Ebmaj7", porQue:"Más fácil y suena bonito" }],
+  };
+  const sustitutosExtra = sustitutosFaciles[famRaizNombre] || [];
+  // Progresión con afines: tu acorde + 3 compatibles
+  const progFam = [famCodigo, ...(compatibles.slice(0,3).map(c => c.codigo))];
+  const toggleFav = (cod:string) => setFamFav(prev => prev.includes(cod) ? prev.filter(c=>c!==cod) : [...prev, cod]);
+
   return (
     <div>
       <h1 className="text-2xl font-extrabold px-1">Modos</h1>
@@ -230,6 +289,159 @@ export function ModosScreen(){
             <button onClick={generar} className="mx-auto mt-4 flex rounded-full bg-yellow-400 px-6 py-3 font-extrabold text-black">🎲 Generar • {filtro}</button>
             <div className="mt-3 flex justify-center gap-2"><button onClick={usarEnPiano} className="rounded-full bg-white px-4 py-2.5 text-sm font-extrabold text-black">🎹 Usar en Piano</button><button onClick={copiarProg} className="rounded-full bg-neutral-800 px-4 py-2.5 text-sm font-extrabold text-white">📋 Copiar</button><button className="rounded-full bg-neutral-800 px-3 py-2.5 text-white">🤍</button></div>
             <p className="mt-2 text-center text-xs text-white/50">Usar en Piano te lleva al Piano para tocarla</p>
+          </div>
+        )}
+
+        {tab==="Familia" && (
+          <div className="mt-3">
+            <p className="text-center text-sm font-bold text-white">Elige UN acorde, te muestro toda su familia</p>
+            <p className="mt-1 text-center text-xs text-white/50">No es la lista de Biblioteca, ni la familia de un tono de Rueda de Acordes. Es: ¿con qué combina?, ¿por qué lo reemplazo?, ¿qué tan afín es?</p>
+
+            <p className="mt-3 font-extrabold text-white">1. Elige la nota:</p>
+            <div className="mt-2 grid grid-cols-6 gap-1.5">{NOTAS.map((n,i)=>(<button key={n} onClick={()=>setFamRaiz(i)} className={famRaiz===i ? "rounded-xl bg-yellow-400 py-2 text-sm font-extrabold text-black" : "rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>))}</div>
+            <p className="mt-3 font-extrabold text-white">2. Elige el tipo:</p>
+            <div className="mt-2 flex flex-wrap justify-center gap-1.5">{TIPOS_FAM.map(t=>(<button key={t.sufijo} onClick={()=>setFamTipo(t)} className={famTipo.sufijo===t.sufijo ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-3 py-2 text-sm font-bold text-white"}>{famRaizNombre + t.sufijo} • {t.nombre}</button>))}</div>
+
+            <div className="mt-4 rounded-2xl bg-yellow-400 p-3 text-center">
+              <p className="text-xs font-bold text-black/60">Tu acorde</p>
+              <p className="text-2xl font-extrabold text-black">{famNombre} — {famRaizNombre} {famTipo.nombre}</p>
+              <p className="mt-1 text-sm font-bold text-black/70">Notas: {famNotas.join(" - ")} • {famTipo.sensacion} • {famTipo.dificultad}</p>
+              <div className="mt-2 flex flex-wrap justify-center gap-2">
+                <button onClick={()=>playChord(famMidis)} className="rounded-full bg-black px-4 py-2 text-sm font-extrabold text-white">🔊 Escuchar {famNombre}</button>
+                <button onClick={()=>toggleFav(famCodigo)} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-black">{famFav.includes(famCodigo) ? "❤️ Guardado" : "🤍 Guardar"}</button>
+                <button onClick={()=>{ localStorage.setItem("teoric-progresion", JSON.stringify([famCodigo])); localStorage.setItem("teoric-autoplay","1"); navigate('piano'); }} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-black">🎹 Usar en Piano</button>
+              </div>
+              {famFav.length>0 && <p className="mt-2 text-xs font-bold text-black/60">Guardados: {famFav.join(", ")}</p>}
+            </div>
+
+            <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+              {["Afines","Compatibles","Sustitutos","Comparar","Progresión"].map(s=>(
+                <button key={s} onClick={()=>setFamSub(s)} className={famSub===s ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-3 py-2 text-sm font-bold text-white"}>{s==="Afines" ? "🧬 Afines" : s==="Compatibles" ? "🤝 Compatibles" : s==="Sustitutos" ? "🔁 Sustitutos" : s==="Comparar" ? "⚖️ Comparar" : "🎵 Progresión con su familia"}</button>
+              ))}
+            </div>
+
+            {famSub==="Afines" && (
+              <div className="mt-3 space-y-3">
+                <div className="rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white">
+                  <p className="font-extrabold text-yellow-400">¿Qué es Afín?</p>
+                  <p className="mt-1 text-white/80"><b>Muy afín</b> = comparte 2 o más notas contigo, suena casi igual, lo puedes cambiar sin que se note mucho.</p>
+                  <p className="mt-1 text-white/80"><b>Poco afín</b> = comparte 1 nota, suena parecido pero el cambio sí se nota.</p>
+                  <p className="mt-1 text-white/80">Esto no está en Biblioteca, porque Biblioteca solo te lista acordes, no te dice cuáles se parecen entre sí.</p>
+                </div>
+                <p className="font-extrabold text-white">🧬 Muy afín — comparten 2+ notas ({muyAfines.length})</p>
+                {muyAfines.slice(0,12).map((a,i)=>(
+                  <div key={i} className="rounded-2xl bg-neutral-800 p-3 text-left">
+                    <div className="flex items-center justify-between"><p className="font-extrabold text-white">{a.nombre} — {a.tipo.nombre}</p><span className="rounded-full bg-yellow-400 px-2 py-0.5 text-xs font-extrabold text-black">Muy afín • {a.compartidas.length} notas</span></div>
+                    <p className="mt-1 text-sm text-white/80">{a.notas.join(" - ")}</p>
+                    <p className="mt-1 text-xs text-white/50">Comparte: {a.compartidas.join(", ")} • {a.tipo.sensacion}</p>
+                    <div className="mt-2 flex gap-2"><button onClick={()=>playChord(midiFam(a.raizIdx, a.tipo.intervalos))} className="rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-black">🔊 Escuchar</button><button onClick={()=>setFamCompSel(a.codigo)} className="rounded-full bg-neutral-700 px-3 py-1.5 text-xs font-bold text-white">⚖️ Comparar con {famNombre}</button></div>
+                  </div>
+                ))}
+                <p className="font-extrabold text-white">Poco afín — comparten 1 nota ({pocoAfines.length})</p>
+                {pocoAfines.slice(0,8).map((a,i)=>(
+                  <div key={i} className="rounded-2xl bg-neutral-800/60 p-3 text-left">
+                    <div className="flex items-center justify-between"><p className="font-extrabold text-white">{a.nombre}</p><span className="rounded-full bg-neutral-700 px-2 py-0.5 text-xs font-bold text-white">Poco afín • 1 nota</span></div>
+                    <p className="mt-1 text-sm text-white/80">{a.notas.join(" - ")} • Comparte: {a.compartidas.join(", ")}</p>
+                    <button onClick={()=>playChord(midiFam(a.raizIdx, a.tipo.intervalos))} className="mt-2 rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-black">🔊 Escuchar</button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {famSub==="Compatibles" && (
+              <div className="mt-3 space-y-3">
+                <div className="rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white">
+                  <p className="font-extrabold text-yellow-400">🤝 Compatibles — ¿Qué suena bien DESPUÉS de {famNombre}?</p>
+                  <p className="mt-1 text-white/80">No es Generador al azar, ni es Acordes de paso. Son los acordes que comparten 2 notas contigo, por eso el oído los acepta fácil después de ti.</p>
+                  <p className="mt-1 text-white/80">Ejemplo: Si estás en C, Am y Em son compatibles porque comparten notas con C.</p>
+                </div>
+                {compatibles.map((c,i)=>(
+                  <div key={i} className="rounded-2xl bg-neutral-800 p-3 text-left">
+                    <p className="font-extrabold text-white">{i+1}. {famNombre} → <span className="text-yellow-400">{c.nombre}</span></p>
+                    <p className="mt-1 text-sm text-white/80">{c.notas.join(" - ")} • Comparte: {c.compartidas.join(", ")} • {c.tipo.sensacion}</p>
+                    <div className="mt-2 flex gap-2">
+                      <button onClick={()=>playChord([...famMidis, ...midiFam(c.raizIdx, c.tipo.intervalos)])} className="rounded-full bg-yellow-400 px-3 py-1.5 text-xs font-extrabold text-black">🔊 Escuchar {famNombre} → {c.nombre}</button>
+                      <button onClick={()=>{ localStorage.setItem("teoric-progresion", JSON.stringify([famCodigo, c.codigo])); localStorage.setItem("teoric-autoplay","1"); navigate('piano'); }} className="rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-black">🎹 Probar en Piano</button>
+                    </div>
+                  </div>
+                ))}
+                <div className="rounded-2xl bg-yellow-400/15 p-3 text-left ring-1 ring-yellow-400"><p className="font-extrabold text-yellow-400">Prueba esto:</p><p className="mt-1 text-sm text-white/80">Toca {famNombre}, aguanta 4 tiempos, luego toca el compatible 1. ¿Ves cómo no suena a salto brusco? Eso es porque son afines.</p></div>
+              </div>
+            )}
+
+            {famSub==="Sustitutos" && (
+              <div className="mt-3 space-y-3">
+                <div className="rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white">
+                  <p className="font-extrabold text-yellow-400">🔁 Sustitutos — ¿Por qué lo reemplazo?</p>
+                  <p className="mt-1 text-white/80"><b>1. Versión más bonita:</b> mismo acorde, con un color más. Ej: C → Cmaj7.</p>
+                  <p className="mt-1 text-white/80"><b>2. Versión más fácil:</b> si el acorde te cuesta, tocas uno que comparte casi todo pero sin cejilla.</p>
+                  <p className="mt-1 text-white/80">Esto no está en Biblioteca ni en Trucos. Biblioteca te dice cómo es, pero no te dice por cuál lo puedes cambiar.</p>
+                </div>
+                <p className="font-extrabold text-white">Sustitutos con la misma raíz — comparten 2+ notas</p>
+                {sustitutosBase.length===0 && <p className="text-sm text-white/60">Este acorde no tiene sustituto directo con la misma raíz, prueba con Compatibles.</p>}
+                {sustitutosBase.map((s,i)=>(
+                  <div key={i} className="rounded-2xl bg-neutral-800 p-3 text-left">
+                    <div className="flex items-center justify-between"><p className="font-extrabold text-white">{famNombre} → <span className="text-yellow-400">{s.nombre}</span></p><span className="rounded-full bg-yellow-400 px-2 py-0.5 text-xs font-extrabold text-black">{s.tipo.dificultad}</span></div>
+                    <p className="mt-1 text-sm text-white/80">{s.notas.join(" - ")} • Comparte: {s.compartidas.join(", ")} • {s.tipo.sensacion}</p>
+                    <div className="mt-2 flex gap-2"><button onClick={()=>playChord(midiFam(famRaiz, s.tipo.intervalos))} className="rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-black">🔊 Escuchar {s.nombre}</button><button onClick={()=>setFamTipo(s.tipo)} className="rounded-full bg-yellow-400 px-3 py-1.5 text-xs font-extrabold text-black">Ver su familia →</button></div>
+                  </div>
+                ))}
+                {sustitutosExtra.length>0 && (
+                  <div className="rounded-2xl bg-yellow-400 p-3 text-left">
+                    <p className="font-extrabold text-black">⭐ Sustituto fácil especial para {famRaizNombre}</p>
+                    {sustitutosExtra.map((e,j)=>(<div key={j} className="mt-2"><p className="font-extrabold text-black">{famRaizNombre} → {e.nombre}</p><p className="text-sm font-bold text-black/70">{e.porQue}</p><button onClick={()=>{ localStorage.setItem("teoric-progresion", JSON.stringify([e.codigo])); localStorage.setItem("teoric-autoplay","1"); navigate('piano'); }} className="mt-1 rounded-full bg-black px-3 py-1.5 text-xs font-extrabold text-white">🎹 Probar {e.nombre} en Piano</button></div>))}
+                  </div>
+                )}
+                <div className="rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white">
+                  <p className="font-extrabold text-yellow-400">Ejemplos que siempre funcionan:</p>
+                  <p className="mt-1 text-white/80">C → <b className="text-yellow-400">Cmaj7</b> suena más bonito, misma raíz</p>
+                  <p className="mt-1 text-white/80">F → <b className="text-yellow-400">Fmaj7</b> más fácil, sin cejilla</p>
+                  <p className="mt-1 text-white/80">Am → <b className="text-yellow-400">Am7</b> más suave, más chill</p>
+                  <p className="mt-1 text-white/80">G → <b className="text-yellow-400">G6</b> más dulce, más vintage</p>
+                </div>
+              </div>
+            )}
+
+            {famSub==="Comparar" && (
+              <div className="mt-3 space-y-3">
+                <p className="text-center text-sm text-white/70">Elige un afín para compararlo con {famNombre}</p>
+                <div className="flex flex-wrap justify-center gap-1.5">
+                  {muyAfines.slice(0,10).map((a,i)=>(<button key={i} onClick={()=>setFamCompSel(a.codigo)} className={famCompSel===a.codigo ? "rounded-full bg-yellow-400 px-3 py-2 text-xs font-extrabold text-black" : "rounded-full bg-neutral-800 px-3 py-2 text-xs font-bold text-white"}>{a.nombre}</button>))}
+                </div>
+                {(() => {
+                  const comp = todosFam.find(c=>c.codigo===famCompSel) || muyAfines[0];
+                  if (!comp) return <p className="text-center text-sm text-white/60">Elige un afín arriba</p>;
+                  const compCompartidas = comp.notas.filter(n=> famNotas.includes(n));
+                  const soloOrig = famNotas.filter(n=> !comp.notas.includes(n));
+                  const soloComp = comp.notas.filter(n=> !famNotas.includes(n));
+                  return (
+                    <div className="rounded-2xl bg-neutral-800 p-3 text-left">
+                      <p className="text-center text-lg font-extrabold text-white">{famNombre} <span className="text-yellow-400">vs</span> {comp.nombre}</p>
+                      <div className="mt-2 space-y-2 text-sm">
+                        <div className="rounded-xl bg-yellow-400/15 p-2"><p className="font-extrabold text-yellow-400">🤝 Comparten ({compCompartidas.length}):</p><p className="text-white/80">{compCompartidas.join(" - ") || "Ninguna"}</p></div>
+                        <div className="rounded-xl bg-neutral-900 p-2"><p className="font-extrabold text-white">Solo en {famNombre}:</p><p className="text-white/80">{soloOrig.join(" - ") || "Ninguna"}</p></div>
+                        <div className="rounded-xl bg-neutral-900 p-2"><p className="font-extrabold text-white">Solo en {comp.nombre}:</p><p className="text-white/80">{soloComp.join(" - ") || "Ninguna"}</p></div>
+                        <p className="text-white/70">{compCompartidas.length>=2 ? "Son muy afines, puedes cambiar uno por otro y casi no se nota." : "Son poco afines, el cambio sí se nota, úsalo para crear contraste."}</p>
+                      </div>
+                      <div className="mt-2 flex justify-center gap-2"><button onClick={()=>playChord(famMidis)} className="rounded-full bg-white px-3 py-2 text-xs font-extrabold text-black">🔊 {famNombre}</button><button onClick={()=>playChord(midiFam(comp.raizIdx, comp.tipo.intervalos))} className="rounded-full bg-yellow-400 px-3 py-2 text-xs font-extrabold text-black">🔊 {comp.nombre}</button></div>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
+            {famSub==="Progresión" && (
+              <div className="mt-3 space-y-3">
+                <div className="rounded-2xl bg-neutral-800 p-3 text-left">
+                  <p className="font-extrabold text-yellow-400">🎵 Progresión con su familia — solo con afines de {famNombre}</p>
+                  <p className="mt-1 text-sm text-white/80">No es Generador al azar. Esta progresión está hecha SOLO con acordes que son muy afines a {famNombre}, por eso suena bien junta.</p>
+                  <p className="mt-2 text-center text-xl font-extrabold text-yellow-400">{progFam.join(" - ")}</p>
+                  <div className="mt-2 space-y-1.5">{progFam.map((c,i)=>(<div key={i} className="flex items-center gap-3"><span className="w-16 rounded-full bg-yellow-400 py-1.5 text-center text-sm font-extrabold text-black">{c}</span><span className="text-sm text-white/80">{notasDeCodigo(c)}</span></div>))}</div>
+                  <div className="mt-3 flex justify-center gap-2"><button onClick={()=>{ localStorage.setItem("teoric-progresion", JSON.stringify(progFam)); localStorage.setItem("teoric-autoplay","1"); navigate('piano'); }} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-black">🎹 Usar en Piano</button><button onClick={()=>{ navigator.clipboard.writeText(progFam.join(" - ")); alert("Copiado: " + progFam.join(" - ")); }} className="rounded-full bg-neutral-800 px-4 py-2 text-sm font-extrabold text-white">📋 Copiar</button></div>
+                </div>
+                <p className="text-center text-xs text-white/50">Si cambias la nota o el tipo arriba, la progresión cambia también, porque es la familia de ESE acorde.</p>
+              </div>
+            )}
           </div>
         )}
 
@@ -468,7 +680,7 @@ export function ModosScreen(){
             <div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white"><p className="font-extrabold text-yellow-400">¿Qué hace Cambiar? Técnica: Modulación</p><p className="mt-1 text-white/80">Te ayuda a cambiar de tono sin que suene feo. No saltas de golpe, Cambiar te calcula un puente de 2 acordes para llegar bonito.</p><p className="mt-1 text-white/80">Usa la Modulación por Cadencia Auténtica: <b className="text-yellow-400">4 → 5 → 1</b></p><p className="mt-1 text-white/80"><b>1</b> es tu casa, donde suena a descanso. <b>4</b> te aleja un poquito. <b>5</b> crea tensión y quiere volver al <b>1</b>.</p><p className="mt-1 text-white/80">Ejemplo: De La a Do, tocas <b>Fa (4) → Sol (5) → Do (1)</b> y suena bien, no brusco.</p></div>
           </div>
         )}
-        {(tab==="Familia" || tab==="Buscador") && (<div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-sm text-white"><p className="font-extrabold text-yellow-400">{tab}</p><p className="mt-1 text-white/80">Ya viene, lo dejamos funcional en el siguiente paso.</p></div>)}
+        {(tab==="Buscador") && (<div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-sm text-white"><p className="font-extrabold text-yellow-400">{tab}</p><p className="mt-1 text-white/80">Ya viene, lo dejamos funcional en el siguiente paso.</p></div>)}
       </div>
     </div>
   );
