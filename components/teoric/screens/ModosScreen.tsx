@@ -53,10 +53,11 @@ export function ModosScreen(){
     alert("Copiado: " + ivNombre + " - " + vNombre + " - " + destinoNombre);
   };
 
-  const generar = () => {
-    const lista = PROGRESIONES[filtro] || PROGRESIONES["Todos"];
+  const generarCon = (f:string) => {
+    const lista = PROGRESIONES[f] || PROGRESIONES["Todos"];
     setProg(lista[Math.floor(Math.random() * lista.length)]);
   };
+  const generar = () => generarCon(filtro);
   const usarEnPiano = () => {
     localStorage.setItem("teoric-progresion", JSON.stringify(prog));
     window.location.href = "/piano";
@@ -72,7 +73,7 @@ export function ModosScreen(){
       <p className="px-1 text-sm text-muted-foreground">Genera ideas para tus canciones</p>
 
       <div className="mt-3 rounded-[28px] bg-neutral-900 p-3">
-        {/* ARRIBA - SOLO UNA AMARILLA, usa solo `tab` */}
+        {/* ARRIBA - SIN FAMOSAS, SOLO ESTOS */}
         <div className="flex flex-wrap justify-center gap-1">
           {["Generador","De Paso • 50","Cambiar"].map(t=>{
             const real = t.startsWith("Generador") ? "Generador" : t.startsWith("De Paso") ? "De Paso" : "Cambiar";
@@ -90,14 +91,14 @@ export function ModosScreen(){
 
         {tab==="Generador" && (
           <div className="mt-3">
-            {/* ABAJO - Famosas solo aquí, no arriba */}
+            {/* ABAJO - FAMOSAS SOLO AQUI */}
             <div className="flex flex-wrap justify-center gap-2">
               {["Todos","Feliz","Triste","Épica","Oscura","Famosas"].map(f=>(
-                <button key={f} onClick={()=>setFiltro(f)} className={filtro===f ? "rounded-full bg-yellow-400 px-4 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-4 py-2 text-sm font-bold text-white"}>{f}</button>
+                <button key={f} onClick={()=>{ setFiltro(f); generarCon(f); }} className={filtro===f ? "rounded-full bg-yellow-400 px-4 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-4 py-2 text-sm font-bold text-white"}>{f}</button>
               ))}
             </div>
-            <p className="mt-4 text-center text-2xl font-extrabold text-yellow-400">{prog.join(" - ")}</p>
-            <div className="mt-3 rounded-2xl bg-neutral-800/60 p-3 space-y-2">
+            <p key={prog.join("-")} className="mt-4 text-center text-2xl font-extrabold text-yellow-400">{prog.join(" - ")}</p>
+            <div key={prog.join("-")+"-rows"} className="mt-3 rounded-2xl bg-neutral-800/60 p-3 space-y-2">
               {prog.map(c=>(
                 <div key={c} className="flex items-center gap-3">
                   <span className="w-16 rounded-full bg-yellow-400 py-1.5 text-center text-sm font-extrabold text-black">{c}</span>
