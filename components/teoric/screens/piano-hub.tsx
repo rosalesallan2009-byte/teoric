@@ -101,7 +101,6 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
     localStorage.removeItem("teoric-progresion")
   }
 
-  // ORIGINAL: 14 blancas, 2 octavas, sin nombres
   const teclasBlancas: { nota:string, oct:number }[] = []
   for (let o = 0; o < 2; o++){ for (const n of BLANCAS) teclasBlancas.push({ nota: n, oct: octava + o }) }
   const acorde = detectarAcorde(notasSolo)
@@ -176,7 +175,7 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
                 return (
                   <div key={i} className="relative flex-1">
                     {negra && i < teclasBlancas.length - 1 && (
-                      <button data-nota={negra} data-octava={t.oct} className={`pointer-events-auto absolute -right-[18px] top-0 z-10 h-[140px] w-[36px] rounded-b-[12px] ${seleccionadas.includes(claveDe(negra, t.oct)) ? "bg-yellow-400" : "bg-neutral-900"}`} style={{ touchAction: 'none' }} />
+                      <button data-nota={negra} data-octava={t.oct} className={`pointer-events-auto absolute top-0 z-10 h-[140px] rounded-b-[12px] ${seleccionadas.includes(claveDe(negra, t.oct)) ? "bg-yellow-400" : "bg-neutral-900"}`} style={{ touchAction: 'none', left: '70%', width: '60%' }} />
                     )}
                   </div>
                 )
