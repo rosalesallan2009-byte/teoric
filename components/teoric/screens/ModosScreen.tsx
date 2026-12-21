@@ -207,10 +207,10 @@ export function ModosScreen() {
     setCopiado(p); setTimeout(()=>setCopiado(""),1500);
   };
   const usarEnPiano = (prog:string[])=>{
-  try{ localStorage.setItem("teoric-progresion", JSON.stringify(prog)); }catch{}
-  navigate("piano");
-};
- constt generar = () => { const p = POOLS[animo]; const n: string[] = []; for(let i=0;i<4;i++) n.push(p[Math.floor(Math.random()*p.length)]); setGenerada(n); };
+    try{ localStorage.setItem("teoric-progresion", JSON.stringify(prog)); }catch{}
+    navigate("piano");
+  };
+  const generar = () => { const p = POOLS[animo]; const n: string[] = []; for(let i=0;i<4;i++) n.push(p[Math.floor(Math.random()*p.length)]); setGenerada(n); };
   const idx = CROM.indexOf(a);
   const ivBase = CROM[(idx+5)%12]; const vBase = CROM[(idx+7)%12];
   const ivShow = modo==="mayor" ? NOMBRE[ivBase] : NOMBRE[ivBase]+"m";
@@ -222,7 +222,7 @@ export function ModosScreen() {
   const famEscala = escalaNotas(famIdx, "Mayor").join(" - ");
   const famRel = notaEn(famIdx+9);
   const ejerIdx = CROM.indexOf(ejerEscala); const ejerNotas = escalaNotas(ejerIdx, "Mayor");
-  const ejerLista = ejerNivel==="Principiante"
+    const ejerLista = ejerNivel==="Principiante"
     ? [["1. Sube y baja", ejerNotas.slice(0,5).join(" - ")+" - "+ejerNotas.slice(0,4).reverse().join(" - "), "Toca lento, 5 veces. Dedos 1-2-3-4-5."],["2. Saltos de 3ra", `${ejerNotas[0]} - ${ejerNotas[2]} - ${ejerNotas[4]} - ${ejerNotas[2]} - ${ejerNotas[0]}`, "Salta una nota cada vez. Suena a acorde."],["3. Solo 3 notas", `${ejerNotas[0]} - ${ejerNotas[1]} - ${ejerNotas[2]} - ${ejerNotas[1]} - ${ejerNotas[0]}`, "Para calentar. Muy lento."],["4. Escala completa", ejerNotas.join(" - ")+" - "+ejerNotas.slice(0,7).reverse().join(" - "), "Sube y baja sin parar."],["5. Mano izquierda", `${ejerNotas[0]} - ${ejerNotas[4]} - ${ejerNotas[0]} - ${ejerNotas[4]}`, "Izquierda sola. Bajo + 5ta."]]
     : ejerNivel==="Intermedio"
     ? [["1. Escala con ritmo", ejerNotas.join(" - ")+" (negra, corchea, corchea, negra)", "Cambia el ritmo. No toques todo igual."],["2. Arpegio", `${ejerNotas[0]} - ${ejerNotas[2]} - ${ejerNotas[4]} - ${ejerNotas[6]} - ${ejerNotas[4]} - ${ejerNotas[2]} - ${ejerNotas[0]}`, "Notas del acorde una por una."],["3. Terceras", `${ejerNotas[0]}-${ejerNotas[2]} | ${ejerNotas[1]}-${ejerNotas[3]} | ${ejerNotas[2]}-${ejerNotas[4]}`, "De dos en dos. Suena a ejercicio clásico."],["4. Al revés", [...ejerNotas].reverse().join(" - "), "Baja primero, luego sube."],["5. Dos manos", `${ejerNotas[0]} (izquierda) + ${ejerNotas.slice(0,3).join(" - ")} (derecha)`, "Izquierda bajo, derecha acorde. Juntas."]]
@@ -252,7 +252,7 @@ export function ModosScreen() {
         <TabBtn id="ejer" label="✍️ Ejercicios" />
         <TabBtn id="busc" label="🔍 Buscador" />
       </div>
-            {tab==="gen" && (
+      {tab==="gen" && (
         <div className="w-full max-w-[360px] flex flex-col gap-3">
           <div className="bg-[#111] rounded-2xl p-4 border border-[#333] text-center">
             <div className="flex flex-wrap justify-center gap-2 my-3">{Object.keys(POOLS).map(x=>(<button key={x} onClick={()=>setAnimo(x)} className={animo===x?"bg-yellow-400 text-black rounded-full px-3 py-1 text-[12px] font-bold":"bg-[#222] text-white rounded-full px-3 py-1 text-[12px] font-bold"}>{x}</button>))}</div>
