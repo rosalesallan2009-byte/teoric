@@ -74,13 +74,13 @@ export function PianoKeyboard({ start, end, lit, dots, labels, showAllNames, onK
               {...keyProps(midi)}
               className={cn(
                 'relative flex flex-1 flex-col items-center justify-end rounded-b-md pb-2 transition-colors',
-                on ? 'bg-primary' : 'bg-card active:bg-muted',
+                on ? 'bg-yellow-400' : 'bg-card active:bg-muted',
                 interactive ? 'cursor-pointer' : 'cursor-default',
               )}
             >
               {dotSet.has(midi) && <Dot className="mb-2" size={size} />}
               {txt && (
-                <span className={cn('font-semibold leading-none', size === 'sm' ? 'text-[10px]' : 'text-xs', on ? 'text-foreground' : 'text-muted-foreground')}>
+                <span className={cn('font-semibold leading-none', size === 'sm' ? 'text-[10px]' : 'text-xs', on ? 'text-black' : 'text-muted-foreground')}>
                   {txt}
                 </span>
               )}
@@ -101,13 +101,13 @@ export function PianoKeyboard({ start, end, lit, dots, labels, showAllNames, onK
               style={{ left: `calc(${left}% - ${w * 0.32}%)`, width: `${w * 0.64}%` }}
               className={cn(
                 'absolute top-0 z-10 flex h-[60%] flex-col items-center justify-end rounded-b-md pb-1.5 transition-colors',
-                on ? 'bg-primary ring-2 ring-foreground' : 'bg-foreground active:bg-muted-foreground',
+                on ? 'bg-yellow-400 ring-2 ring-black' : 'bg-foreground active:bg-muted-foreground',
                 interactive ? 'cursor-pointer' : 'cursor-default',
               )}
             >
               {dotSet.has(midi) && <Dot className="mb-1" size={size} />}
               {txt && (
-                <span className={cn('font-semibold leading-none', size === 'sm' ? 'text-[8px]' : 'text-[10px]', on ? 'text-foreground' : 'text-secondary-foreground')}>
+                <span className={cn('font-semibold leading-none', size === 'sm' ? 'text-[8px]' : 'text-[10px]', on ? 'text-black' : 'text-secondary-foreground')}>
                   {txt}
                 </span>
               )}
