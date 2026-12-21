@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { navigate } from '@/lib/router'
 
 const NOTAS = ["Do","Do#","Re","Mib","Mi","Fa","Fa#","Sol","Lab","La","Sib","Si"];
 
@@ -67,7 +68,6 @@ function notasCambiar(nombre:string){
   return mapa[nombre] || "";
 }
 
-// Para pasar a Piano: Fa -> F, Sol -> G, Do -> C, etc.
 function aCodigoPiano(nombre:string){
   const mapa: Record<string,string> = {
     Do:"C", "Do#":"C#", Re:"D", Mib:"Eb", Mi:"E", Fa:"F", "Fa#":"F#", Sol:"G", Lab:"Ab", La:"A", Sib:"Bb", Si:"B",
@@ -80,7 +80,6 @@ export function ModosScreen(){
   const [tab, setTab] = useState("Generador");
   const [filtro, setFiltro] = useState("Todos");
   const [prog, setProg] = useState<string[]>(["C","G","Am","F"]);
-
   const [desde, setDesde] = useState(7);
   const [hacia, setHacia] = useState(0);
   const [menor, setMenor] = useState(false);
@@ -94,15 +93,12 @@ export function ModosScreen(){
     navigator.clipboard.writeText(`${ivNombre} - ${vNombre} - ${destinoNombre}`);
     alert("Copiado: " + ivNombre + " - " + vNombre + " - " + destinoNombre);
   };
-
-  // ESTE ES EL NUEVO BOTON DE CAMBIAR
   const usarEnPianoCambiar = () => {
     const acordesPiano = [aCodigoPiano(ivNombre), aCodigoPiano(vNombre), aCodigoPiano(destinoNombre)];
     localStorage.setItem("teoric-progresion", JSON.stringify(acordesPiano));
     localStorage.setItem("teoric-autoplay", "1");
-    window.location.href = "/piano";
+    navigate('piano');
   };
-
   const generarCon = (f:string, actual:string[] = prog) => {
     const lista = PROGRESIONES[f] || PROGRESIONES["Todos"];
     const actualStr = actual.join("-");
@@ -115,18 +111,16 @@ export function ModosScreen(){
   const usarEnPiano = () => {
     localStorage.setItem("teoric-progresion", JSON.stringify(prog));
     localStorage.setItem("teoric-autoplay", "1");
-    window.location.href = "/piano";
+    navigate('piano');
   };
   const copiarProg = () => {
     navigator.clipboard.writeText(prog.join(" - "));
     alert("Copiado: " + prog.join(" - "));
   };
-
   return (
     <div>
       <h1 className="text-2xl font-extrabold px-1">Modos</h1>
       <p className="px-1 text-sm text-muted-foreground">Genera ideas para tus canciones</p>
-
       <div className="mt-3 rounded-[28px] bg-neutral-900 p-3">
         <div className="flex flex-wrap justify-center gap-1">
           {["Generador","De Paso • 50","Cambiar"].map(t=>{
@@ -142,7 +136,6 @@ export function ModosScreen(){
         <div className="mt-1 flex justify-center">
           <button onClick={()=>setTab("Buscador")} className={tab==="Buscador" ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full px-3 py-2 text-sm font-bold text-white"}>🔍 Buscador</button>
         </div>
-
         {tab==="Generador" && (
           <div className="mt-3">
             <div className="flex flex-wrap justify-center gap-2">
@@ -170,7 +163,6 @@ export function ModosScreen(){
             <p className="mt-2 text-center text-xs text-white/50">Usar en Piano te lleva al Piano para tocarla</p>
           </div>
         )}
-
         {tab==="Cambiar" && (
           <div className="mt-3">
             <p className="font-extrabold text-white">Estoy en:</p>
@@ -207,14 +199,11 @@ export function ModosScreen(){
               </div>
             </div>
             <p className="mt-2 text-center text-xs text-white/60">O sea: {origenNombre} → {ivNombre} - {vNombre} - {destinoNombre} 🎸</p>
-
-            {/* BOTONES IGUAL QUE GENERADOR, MISMO DISEÑO */}
             <div className="mt-3 flex justify-center gap-2">
               <button onClick={usarEnPianoCambiar} className="rounded-full bg-white px-4 py-2.5 text-sm font-extrabold text-black">🎹 Usar en Piano</button>
               <button onClick={copiarCambiar} className="rounded-full bg-neutral-800 px-4 py-2.5 text-sm font-extrabold text-white">📋 Copiar</button>
             </div>
             <p className="mt-2 text-center text-xs text-white/50">Usar en Piano te lleva al Piano y toca los 3 acordes</p>
-
             <div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white">
               <p className="font-extrabold text-yellow-400">¿Qué hace Cambiar? Técnica: Modulación</p>
               <p className="mt-1 text-white/80">Te ayuda a cambiar de tono sin que suene feo. No saltas de golpe, Cambiar te calcula un puente de 2 acordes para llegar bonito.</p>
@@ -224,7 +213,6 @@ export function ModosScreen(){
             </div>
           </div>
         )}
-
         {(tab==="De Paso" || tab==="Calculadora" || tab==="Familia" || tab==="Ejercicios" || tab==="Buscador") && (
           <div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-sm text-white">
             <p className="font-extrabold text-yellow-400">{tab}</p>
