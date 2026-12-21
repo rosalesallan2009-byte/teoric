@@ -61,6 +61,14 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
   const onCorrectRef = useRef(onCorrect)
   onCorrectRef.current = onCorrect
 
+  // CUANDO SUENA SOLO, PRENDE LAS TECLAS COMO SI TÚ LAS TOCARAS
+  useEffect(() => {
+    if (autoLit && autoLit.length > 0) setKeys(autoLit)
+    else if (autoLit && autoLit.length === 0 && keys.length > 0 && !expected) {
+      // No borramos si estás practicando, solo si era autoplay
+    }
+  }, [autoLit])
+
   useEffect(() => {
     if (!expected) { yaAviso.current = null; return; }
     if (result.kind !== 'chord') return;
@@ -92,7 +100,6 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
     playChord(next)
   }
 
-  // ESTA ES LA LINEA QUE PRENDE LAS TECLAS - SI NO PEGAS ESTE ARCHIVO, NO SE PRENDE NADA
   const litKeys = [...new Set([...keys, ...(autoLit ?? [])])]
 
   return (
