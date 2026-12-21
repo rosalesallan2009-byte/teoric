@@ -12,6 +12,29 @@ import { PianoKeyboard } from '../piano-keyboard'
 const START = 48
 const END = 71
 
+function aIngles(ch:string){
+  const c = ch.trim();
+  const mapa:Record<string,string> = { Sol:"G", Do:"C", Re:"D", Mi:"E", Fa:"F", La:"A", Si:"B" };
+  for(const esp of ["Sol","Do","Re","Mi","Fa","La","Si"]){
+    if(c.startsWith(esp)) return mapa[esp] + c.slice(esp.length);
+  }
+  return c;
+}
+
+// "C Mayor" -> "C", "D Menor" -> "Dm", "D Menor 7" -> "Dm7", "C Mayor 7" -> "Cmaj7"
+function normDetectado(s:string){
+  let t = s.trim();
+  t = t.replace(" Mayor 7","maj7").replace(" Menor 7","m7");
+  t = t.replace(" Mayor","").replace(" Menor","m");
+  t = t.replace(" Disminuido","dim").replace(" Aumentado","aug");
+  t = t.replace(" Sus4","sus4").replace(" Sus2","sus2");
+  t = t.replace(/\s+/g,"");
+  return t.toLowerCase();
+}
+function normExpected(s:string){
+  return aIngles(s).replace(/\s+/g,"").toLowerCase();
+}
+
 export function ChordDetector({ expected, onCorrect }: { expected?: string | null; onCorrect?: () => void }) {
   const [keys, setKeys] = useState<number[]>([])
   const result = detectChord(keys)
@@ -19,21 +42,18 @@ export function ChordDetector({ expected, onCorrect }: { expected?: string | nul
   const onCorrectRef = useRef(onCorrect)
   onCorrectRef.current = onCorrect
 
-  // Si estamos practicando y tocaste el acorde que te piden, avisa y limpia solo
   useEffect(() => {
     if (!expected) { yaAviso.current = null; return; }
     if (result.kind !== 'chord') return;
     const detectado = chordDisplay(result.chord);
-    if (detectado !== expected) return;
+    if (normDetectado(detectado) !== normExpected(expected)) return;
     if (yaAviso.current === expected) return;
     yaAviso.current = expected;
     onCorrectRef.current?.();
-    // Limpia las teclas para que puedas tocar el siguiente acorde
     const t = setTimeout(() => setKeys([]), 900);
     return () => clearTimeout(t);
   }, [result, expected]);
 
-  // Cuando cambia el acorde que te piden, resetea el aviso
   useEffect(() => {
     if (yaAviso.current && yaAviso.current !== expected) yaAviso.current = null;
   }, [expected]);
