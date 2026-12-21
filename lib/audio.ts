@@ -24,20 +24,22 @@ export function playNote(midi: number, duration = 1.4, delay = 0, velocity = 0.9
   const t = ac.currentTime + delay
   const f = midiToFreq(midi)
 
-  // COMPENSACIÓN DE GRAVES: las teclas bajas suenan más fuerte
-  // Do grave (48) = 1.6x, Do medio (60) = 1.2x, agudos (72+) = 1.0x
-  let bassBoost = 1
-  if (midi <= 48) bassBoost = 1.6
-  else if (midi <= 53) bassBoost = 1.45
-  else if (midi <= 59) bassBoost = 1.3
-  else if (midi <= 65) bassBoost = 1.15
-  else bassBoost = 1
-  const vel = Math.min(1, velocity * bassBoost)
+  // IZQUIERDA (graves) MÁS FUERTE, DERECHA (agudos) UN POCO MÁS BAJA
+  // Tu línea verde está en el 60, así que:
+  // 48-60 = izquierda = 2.0x a 1.5x
+  // 61-71 = derecha = 1.0x a 0.85x
+  let ajuste = 1
+  if (midi <= 48) ajuste = 2.0
+  else if (midi <= 53) ajuste = 1.8
+  else if (midi <= 59) ajuste = 1.55
+  else if (midi <= 60) ajuste = 1.4
+  else if (midi <= 65) ajuste = 1.0
+  else ajuste = 0.85
+  const vel = Math.min(1, velocity * ajuste)
 
   const out = ac.createGain()
   const filter = ac.createBiquadFilter()
   filter.type = 'lowpass'
-  // ANTES: bajaba a f*2 y apagaba los graves. AHORA: nunca baja de 1500, suena clarito
   filter.frequency.setValueAtTime(Math.min(9000, Math.max(1500, f * 8)), t)
   filter.frequency.exponentialRampToValueAtTime(Math.max(1200, f * 3), t + duration)
   out.gain.setValueAtTime(0.0001, t)
