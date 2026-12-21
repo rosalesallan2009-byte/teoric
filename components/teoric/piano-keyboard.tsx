@@ -1,5 +1,6 @@
 'use client'
 
+import { useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { isBlack, SHARP_ES } from '@/lib/music'
 import { playNote } from '@/lib/audio'
@@ -27,9 +28,25 @@ export function PianoKeyboard({ start, end, lit, dots, labels, showAllNames, onK
   const w = 100 / whites.length
   const interactive = !!onKey
 
+  // SOLO PARA GLISSANDO, NO CAMBIA EL DISEÑO
+  const deslizandoRef = useRef(false)
+  const ultimaSonadaRef = useRef<number | null>(null)
+
   const press = (midi: number) => {
     if (!silent) playNote(midi)
     onKey?.(midi)
+  }
+
+  // Cuando deslizas, solo SUENA, no agrega/quita del detector
+  // Así puedes hacer glissando sin que se llene el detector de notas
+  const sonarAlDeslizar = (x:number, y:number) => {
+    if (!deslizandoRef.current) return
+    const el = document.elementFromPoint(x, y)?.closest('[data-midi]') as HTMLElement | null
+    if (!el) return
+    const midi = Number(el.getAttribute('data-midi'))
+    if (!midi || midi === ultimaSonadaRef.current) return
+    ultimaSonadaRef.current = midi
+    if (!silent) playNote(midi)
   }
 
   const height = size === 'lg' ? 'h-56 sm:h-64' : size === 'sm' ? 'h-28' : 'h-40'
@@ -40,6 +57,8 @@ export function PianoKeyboard({ start, end, lit, dots, labels, showAllNames, onK
       ? {
           onPointerDown: (e: React.PointerEvent) => {
             e.preventDefault()
+            deslizandoRef.current = true
+            ultimaSonadaRef.current = midi
             press(midi)
           },
           onClick: (e: React.MouseEvent) => {
@@ -62,6 +81,11 @@ export function PianoKeyboard({ start, end, lit, dots, labels, showAllNames, onK
       className={cn('relative w-full select-none touch-none rounded-xl border-2 border-foreground bg-foreground p-1 shadow-block', height, className)}
       role={interactive ? 'group' : 'img'}
       aria-label={interactive ? 'Teclado de piano' : `Teclado con ${[...litSet, ...dotSet].map((m) => SHARP_ES[m % 12]).join(', ') || 'teclas'}`}
+      onPointerMove={(e)=>{ sonarAlDeslizar(e.clientX, e.clientY) }}
+      onPointerUp={()=>{ deslizandoRef.current = false; ultimaSonadaRef.current = null }}
+      onPointerCancel={()=>{ deslizandoRef.current = false; ultimaSonadaRef.current = null }}
+      onPointerLeave={()=>{ deslizandoRef.current = false; ultimaSonadaRef.current = null }}
+      onContextMenu={(e)=>e.preventDefault()}
     >
       <div className="relative flex h-full w-full gap-px">
         {whites.map((midi) => {
@@ -71,6 +95,7 @@ export function PianoKeyboard({ start, end, lit, dots, labels, showAllNames, onK
             <button
               key={midi}
               type="button"
+              data-midi={midi}
               {...keyProps(midi)}
               className={cn(
                 'relative flex flex-1 flex-col items-center justify-end rounded-b-md pb-2 transition-colors',
@@ -97,6 +122,7 @@ export function PianoKeyboard({ start, end, lit, dots, labels, showAllNames, onK
             <button
               key={midi}
               type="button"
+              data-midi={midi}
               {...keyProps(midi)}
               style={{ left: `calc(${left}% - ${w * 0.32}%)`, width: `${w * 0.64}%` }}
               className={cn(
