@@ -12,14 +12,25 @@ function subscribe(cb: () => void) {
 }
 function emit() { listeners.forEach(cb => cb()) }
 
+function routeFromHash() {
+  const h = window.location.hash.replace(/^#\/?/, '')
+  return h ? h.split('?')[0] : 'inicio'
+}
+
 function start() {
   if (started || typeof window === 'undefined') return
   started = true
-  window.history.replaceState({ idx: 0 }, '', '#/inicio')
+  // 1. Respeta la página donde entraste, no te manda a Inicio a fuerza
+  const initial = routeFromHash()
+  stack = initial === 'inicio' ? ['inicio'] : ['inicio', initial]
+  window.history.replaceState({ idx: stack.length - 1 }, '', '#/' + initial)
   window.addEventListener('popstate', (e) => {
     const idx = (e.state as any)?.idx
     if (typeof idx !== 'number') {
-      window.history.replaceState({ idx: stack.length - 1 }, '', '#/' + getRoute())
+      // Si no hay idx, lee lo que dice la URL de verdad
+      const r = routeFromHash()
+      stack = r === 'inicio' ? ['inicio'] : ['inicio', r]
+      emit()
       return
     }
     stack = stack.slice(0, idx + 1)
@@ -46,6 +57,7 @@ export function navigate(to: string) {
 }
 
 export function goBack(fallback = 'inicio') {
+  // 2. Si ya estás en Inicio, NO te salgas de la app
   if (stack.length > 1) {
     window.history.back()
   } else {
