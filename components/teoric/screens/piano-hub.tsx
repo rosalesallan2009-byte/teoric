@@ -6,6 +6,7 @@ import { playChord } from '@/lib/audio'
 const BLANCAS = ["C","D","E","F","G","A","B"]
 const NEGRAS: Record<string,string> = { "C":"C#", "D":"D#", "F":"F#", "G":"G#", "A":"A#" }
 const NOMBRE: Record<string,string> = { "C":"Do","C#":"Do#","D":"Re","D#":"Re#","E":"Mi","F":"Fa","F#":"Fa#","G":"Sol","G#":"Sol#","A":"La","A#":"La#","B":"Si" }
+const ORDEN = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]
 
 const ACORDES_BASE: { nombre:string, notas:string[] }[] = [
   { nombre:"Do mayor (C)", notas:["C","E","G"] },
@@ -23,12 +24,10 @@ const ACORDES_BASE: { nombre:string, notas:string[] }[] = [
   { nombre:"La menor (Am)", notas:["A","C","E"] },
   { nombre:"Si menor (Bm)", notas:["B","D","F#"] },
 ]
-// Para comparar Eb= D#, Ab=G#, Bb=A#
 const aSostenido = (n:string) => ({ Eb:"D#", Ab:"G#", Bb:"A#" } as Record<string,string>)[n] || n
 
 function midiDeNota(nota:string, octava:number){
-  const orden = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]
-  return 12 * (octava + 1) + orden.indexOf(aSostenido(nota))
+  return 12 * (octava + 1) + ORDEN.indexOf(aSostenido(nota))
 }
 function midiDeAcorde(codigo:string){
   const c = codigo.trim()
@@ -46,10 +45,8 @@ function notasDeCodigo(codigo:string): string[] {
     return id === c || a.nombre.startsWith(c + " ") || a.nombre === c
   })
   if (encontrado) return encontrado.notas.map(aSostenido)
-  // Si no está en la lista, usar midiDeAcorde y convertir a notas
   const midis = midiDeAcorde(c)
-  const orden = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]
-  return midis.map(m=>orden[m % 12])
+  return midis.map(m=>ORDEN[m % 12])
 }
 function detectarAcorde(notas:string[]){
   if (notas.length === 0) return "Ninguna"
@@ -62,7 +59,6 @@ function detectarAcorde(notas:string[]){
 function sugerencia(notas:string[]){
   if (notas.length===0 || notas.length>=3) return null
   const set = new Set(notas.map(aSostenido))
-  // Busca un acorde que contenga las que ya tienes
   const candidato = ACORDES_BASE.find(a=> [...set].every(n=>a.notas.map(aSostenido).includes(n)))
   if (!candidato) return null
   const faltan = candidato.notas.filter(n=>!set.has(aSostenido(n)))
@@ -79,12 +75,18 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
   const ultimaRef = useRef("")
   const sonandoRef = useRef(false)
   const timersRef = useRef<number[]>([])
-  // PRÁCTICA
   const [practicando, setPracticando] = useState(false)
   const [paso, setPaso] = useState(0)
   const [bien, setBien] = useState(false)
   const [terminado, setTerminado] = useState(false)
   const yaAvanceRef = useRef(false)
+  const yaTocoSoloRef = useRef(false)
+
+  const claveDeMidi = (midi:number) => {
+    const nota = ORDEN[midi % 12]
+    const oct = Math.floor(midi / 12) - 1
+    return nota + "-" + oct
+  }
 
   const tocarProgresionCompleta = (lista:string[]) => {
     timersRef.current.forEach(t=>clearTimeout(t))
@@ -92,24 +94,29 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
     lista.forEach((c, i)=>{
       const t = window.setTimeout(()=>{
         setSonando(c)
-        try{ playChord(midiDeAcorde(c)) }catch{}
+        const midis = midiDeAcorde(c)
+        setSeleccionadas(midis.map(claveDeMidi))
+        try{ playChord(midis) }catch{}
         if (i === lista.length - 1){
-          const t2 = window.setTimeout(()=>setSonando(""), 1300)
+          const t2 = window.setTimeout(()=>{ setSonando(""); setSeleccionadas([]) }, 1500)
           timersRef.current.push(t2)
         }
-      }, i * 1300)
+      }, i * 1500)
       timersRef.current.push(t)
     })
   }
 
+  // CUANDO LLEGAS DESDE MODOS CON "USAR EN PIANO", EL SOLITO TOCA LA PROGRESIÓN
   useEffect(()=>{
     try{
       const p = JSON.parse(localStorage.getItem("teoric-progresion") || "[]")
       if (Array.isArray(p) && p.length > 0){
         setProgresion(p)
-        if (localStorage.getItem("teoric-autoplay") === "1"){
+        // No esperamos autoplay, siempre toca al llegar
+        if (!yaTocoSoloRef.current){
+          yaTocoSoloRef.current = true
           localStorage.removeItem("teoric-autoplay")
-          setTimeout(()=>tocarProgresionCompleta(p), 600)
+          setTimeout(()=>tocarProgresionCompleta(p), 800)
         }
       }
     }catch{}
@@ -119,7 +126,6 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
   const claveDe = (nota:string, oct:number) => nota + "-" + oct
   const notasSolo = seleccionadas.map(s=>s.split("-")[0]).map(aSostenido)
 
-  // Cuando practicas, si tocas el acorde correcto, avanzas
   useEffect(()=>{
     if (!practicando || yaAvanceRef.current) return
     if (progresion.length===0) return
@@ -170,7 +176,7 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
   const empezarPractica = () => { setPracticando(true); setPaso(0); setTerminado(false); setBien(false); setSeleccionadas([]); yaAvanceRef.current=false }
   const quitarProgresion = () => {
     timersRef.current.forEach(t=>clearTimeout(t))
-    setProgresion([]); setSonando(""); setPracticando(false); setTerminado(false)
+    setProgresion([]); setSonando(""); setPracticando(false); setTerminado(false); setSeleccionadas([])
     localStorage.removeItem("teoric-progresion")
   }
   const ponerFaltantes = () => {
