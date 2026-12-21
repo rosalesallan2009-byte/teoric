@@ -9,7 +9,7 @@ import { playChord } from '@/lib/audio'
 import { btn } from '../ui'
 import { PianoKeyboard } from '../piano-keyboard'
 
-const START = 48
+const START = 60
 const END = 71
 
 function aIngles(ch:string){
