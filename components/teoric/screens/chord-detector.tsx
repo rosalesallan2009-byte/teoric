@@ -92,7 +92,7 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
     playChord(next)
   }
 
-  // TECLAS PRENDIDAS = las que tocas tú + las que suenan solas desde Modos / Cambiar
+  // ESTA ES LA LINEA QUE PRENDE LAS TECLAS - SI NO PEGAS ESTE ARCHIVO, NO SE PRENDE NADA
   const litKeys = [...new Set([...keys, ...(autoLit ?? [])])]
 
   return (
@@ -101,7 +101,6 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
         <h1 className="text-2xl font-extrabold">Piano detector de acordes</h1>
         <p className="leading-relaxed text-muted-foreground">Presiona teclas y te digo qué acorde formaste.</p>
       </header>
-
       <section aria-live="polite" className="sticky top-2 z-10 grid grid-cols-2 overflow-hidden rounded-2xl border-2 border-foreground shadow-block">
         <div className="bg-yellow-400 p-3 text-black">
           {practice?.activo && practice.actual ? (
@@ -124,7 +123,6 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
             </>
           )}
         </div>
-
         <div className={cn("p-3", result.kind === 'chord' ? 'bg-primary text-black' : 'bg-card')}>
           <p className="text-[11px] font-bold opacity-70">Estás tocando</p>
           {result.kind === 'empty' && (
@@ -154,13 +152,10 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
           )}
         </div>
       </section>
-
       <p className="text-sm font-semibold text-muted-foreground">
         Teclas: {keys.length ? keys.map((k) => SHARP_ES[k % 12]).join(' - ') : 'ninguna'}
       </p>
-
       <PianoKeyboard start={START} end={END} lit={litKeys} onKey={toggle} size="lg" />
-
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={() => playChord(keys)} disabled={!keys.length} className={btn('yellow', 'lg')}>
           <Volume2 className="size-5" aria-hidden /> Escuchar
@@ -169,7 +164,6 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
           <Eraser className="size-5" aria-hidden /> Limpiar
         </button>
       </div>
-
       {practice?.terminado && (
         <div className="mt-3 rounded-xl border-2 border-black bg-green-300 p-4 text-center">
           <p className="text-lg font-extrabold text-black">¡Lo lograste! 🎉 ¡Muy bien!</p>
