@@ -3,7 +3,6 @@
 import { useState } from 'react'
 
 const NOTAS = ["Do","Do#","Re","Mib","Mi","Fa","Fa#","Sol","Lab","La","Sib","Si"];
-const NOTAS_ID = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
 
 const PROGRESIONES: Record<string, string[][]> = {
   "Todos": [["C","G","Am","F"], ["Am","F","C","G"], ["G","Em","C","D"]],
@@ -33,6 +32,20 @@ function notasDe(id:string){
   return mapa[id] || "";
 }
 
+// Notas de cada acorde para Cambiar
+function notasCambiar(nombre:string){
+  const base = nombre.replace("m","");
+  const mapa: Record<string,string> = {
+    Do:"Do - Mi - Sol", "Do#":"Do# - Fa - Sol#", Re:"Re - Fa# - La", Mib:"Mib - Sol - Sib",
+    Mi:"Mi - Sol# - Si", Fa:"Fa - La - Do", "Fa#":"Fa# - La# - Do#", Sol:"Sol - Si - Re",
+    Lab:"Lab - Do - Mib", La:"La - Do# - Mi", Sib:"Sib - Re - Fa", Si:"Si - Re# - Fa#",
+    Dom:"Do - Mib - Sol", "Do#m":"Do# - Mi - Sol#", Rem:"Re - Fa - La", Mibm:"Mib - Solb - Sib",
+    Mim:"Mi - Sol - Si", Fam:"Fa - Lab - Do", "Fa#m":"Fa# - La - Do#", Solm:"Sol - Sib - Re",
+    Labm:"Lab - Sib - Mib", Lam:"La - Do - Mi", Sibm:"Sib - Reb - Fa", Sim:"Si - Re - Fa#",
+  };
+  return mapa[nombre] || "";
+}
+
 export function ModosScreen(){
   const [tab, setTab] = useState("Generador");
   const [filtro, setFiltro] = useState("Todos");
@@ -42,7 +55,8 @@ export function ModosScreen(){
   const [desde, setDesde] = useState(7);
   const [hacia, setHacia] = useState(0);
   const [menor, setMenor] = useState(false);
-  const ivIdx = (hacia - 5 + 12) % 12;
+  // CORREGIDO: 4 = +5 semitonos, 5 = +7 semitonos
+  const ivIdx = (hacia + 5) % 12;
   const vIdx = (hacia + 7) % 12;
   const ivNombre = NOTAS[ivIdx] + (menor ? "m" : "");
   const vNombre = NOTAS[vIdx];
@@ -113,42 +127,55 @@ export function ModosScreen(){
         </div>
       )}
 
-      {/* ===== CAMBIAR - NUEVO ===== */}
+      {/* ===== CAMBIAR - DISEÑO NUEVO ===== */}
       {tab==="Cambiar" && (
         <div>
-          <p className="mt-3 font-bold">Estoy en:</p>
-          <div className="grid grid-cols-6 gap-1">
-            {NOTAS.map((n,i)=>(
-              <button key={n} onClick={()=>setDesde(i)} className={desde===i ? "rounded-lg bg-yellow-400 py-2 text-sm font-bold text-black border-2 border-black" : "rounded-lg bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>
-            ))}
-          </div>
+          <div className="mt-3 rounded-2xl bg-white p-3 shadow-sm border border-black/10">
+            <p className="font-extrabold">Estoy en:</p>
+            <div className="mt-2 grid grid-cols-6 gap-1.5">
+              {NOTAS.map((n,i)=>(
+                <button key={n} onClick={()=>setDesde(i)} className={desde===i ? "rounded-xl bg-yellow-400 py-2.5 text-sm font-extrabold text-black border-2 border-black shadow-sm" : "rounded-xl bg-[#FFF8E1] py-2.5 text-sm font-bold text-black border border-black/10"}>{n}</button>
+              ))}
+            </div>
 
-          <p className="mt-3 font-bold">Me quiero ir a:</p>
-          <div className="grid grid-cols-6 gap-1">
-            {NOTAS.map((n,i)=>(
-              <button key={n} onClick={()=>setHacia(i)} className={hacia===i ? "rounded-lg bg-yellow-400 py-2 text-sm font-bold text-black border-2 border-black" : "rounded-lg bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>
-            ))}
-          </div>
+            <p className="mt-4 font-extrabold">Me quiero ir a:</p>
+            <div className="mt-2 grid grid-cols-6 gap-1.5">
+              {NOTAS.map((n,i)=>(
+                <button key={n} onClick={()=>setHacia(i)} className={hacia===i ? "rounded-xl bg-yellow-400 py-2.5 text-sm font-extrabold text-black border-2 border-black shadow-sm" : "rounded-xl bg-[#FFF8E1] py-2.5 text-sm font-bold text-black border border-black/10"}>{n}</button>
+              ))}
+            </div>
 
-          <p className="mt-3 font-bold">¿Mayor o menor?</p>
-          <div className="flex gap-2">
-            <button onClick={()=>setMenor(false)} className={!menor ? "flex-1 rounded-full bg-yellow-400 py-2 text-sm font-bold text-black border-2 border-black" : "flex-1 rounded-full bg-neutral-800 py-2 text-sm font-bold text-white"}>Mayor</button>
-            <button onClick={()=>setMenor(true)} className={menor ? "flex-1 rounded-full bg-yellow-400 py-2 text-sm font-bold text-black border-2 border-black" : "flex-1 rounded-full bg-neutral-800 py-2 text-sm font-bold text-white"}>Menor</button>
-          </div>
-
-          <div className="mt-3 rounded-xl bg-black p-4 text-center text-white">
-            <p className="text-sm">De {origenNombre} a {destinoNombre}, toca:</p>
-            <p className="my-1 text-2xl font-extrabold text-yellow-400">{ivNombre} → {vNombre} → {destinoNombre}</p>
-            <p className="text-sm">
-              {ivNombre} es el <span className="text-xs align-super">4</span> de {destinoNombre} - {vNombre} es el <span className="text-xs align-super">5</span> - Y caes en el <span className="text-xs align-super">1</span>
-            </p>
-            <p className="mt-1 text-sm">O sea: {origenNombre} → {ivNombre} - {vNombre} - {destinoNombre} 🎸</p>
-            <div className="mt-2 flex justify-center">
-              <button onClick={copiarCambiar} className="rounded-full bg-white px-4 py-2 text-sm font-bold text-black">📋 Copiar</button>
+            <p className="mt-4 font-extrabold">¿Mayor o menor?</p>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button onClick={()=>setMenor(false)} className={!menor ? "rounded-full bg-yellow-400 py-2.5 text-sm font-extrabold text-black border-2 border-black" : "rounded-full bg-[#FFF8E1] py-2.5 text-sm font-bold text-black border border-black/10"}>Mayor</button>
+              <button onClick={()=>setMenor(true)} className={menor ? "rounded-full bg-yellow-400 py-2.5 text-sm font-extrabold text-black border-2 border-black" : "rounded-full bg-[#FFF8E1] py-2.5 text-sm font-bold text-black border border-black/10"}>Menor</button>
             </div>
           </div>
 
-          <div className="mt-3 rounded-xl border-2 border-black bg-yellow-100 p-3 text-left text-sm text-black">
+          <div className="mt-3 rounded-2xl bg-white p-4 shadow-sm border border-black/10">
+            <p className="text-center text-xs font-bold text-black/60">De {origenNombre} a {destinoNombre}, toca:</p>
+            <p className="mt-1 text-center text-2xl font-extrabold">{ivNombre} <span className="text-yellow-500">→</span> {vNombre} <span className="text-yellow-500">→</span> {destinoNombre}</p>
+            <p className="mt-1 text-center text-xs font-semibold text-black/60">O sea: {origenNombre} → {ivNombre} - {vNombre} - {destinoNombre} 🎸</p>
+
+            <div className="mt-3 space-y-2">
+              <div className="flex items-center justify-between rounded-xl bg-yellow-100 px-3 py-2.5">
+                <div><p className="font-extrabold">{ivNombre}</p><p className="text-xs text-black/60">{notasCambiar(ivNombre)}</p></div>
+                <span className="rounded-full bg-white px-2.5 py-1 text-xs font-extrabold border border-black/10">4</span>
+              </div>
+              <div className="flex items-center justify-between rounded-xl bg-yellow-100 px-3 py-2.5">
+                <div><p className="font-extrabold">{vNombre}</p><p className="text-xs text-black/60">{notasCambiar(vNombre)}</p></div>
+                <span className="rounded-full bg-white px-2.5 py-1 text-xs font-extrabold border border-black/10">5</span>
+              </div>
+              <div className="flex items-center justify-between rounded-xl bg-yellow-400 px-3 py-2.5 border-2 border-black">
+                <div><p className="font-extrabold">{destinoNombre}</p><p className="text-xs text-black/70">{notasCambiar(destinoNombre)}</p></div>
+                <span className="rounded-full bg-black px-2.5 py-1 text-xs font-extrabold text-white">1 ★</span>
+              </div>
+            </div>
+
+            <button onClick={copiarCambiar} className="mt-3 w-full rounded-full bg-yellow-400 py-3 font-extrabold text-black border-2 border-black">📋 Copiar</button>
+          </div>
+
+          <div className="mt-3 rounded-2xl bg-yellow-100 p-4 text-sm text-black border border-black/10">
             <p className="font-extrabold">¿Qué hace Cambiar? Técnica: Modulación</p>
             <p className="mt-1">Te ayuda a cambiar de tono sin que suene feo. No saltas de golpe, Cambiar te calcula un puente de 2 acordes para llegar bonito.</p>
             <p className="mt-1">Usa la Modulación por Cadencia Auténtica: <b>4 → 5 → 1</b></p>
@@ -158,7 +185,7 @@ export function ModosScreen(){
         </div>
       )}
 
-      {/* ===== CALCULADORA / FAMILIA / EJERCICIOS / BUSCADOR ===== */}
+      {/* ===== OTROS ===== */}
       {(tab==="Calculadora" || tab==="Familia" || tab==="Ejercicios" || tab==="Buscador") && (
         <div className="mt-3 rounded-xl border-2 border-black bg-yellow-100 p-3 text-sm text-black">
           <p className="font-extrabold">{tab}</p>
