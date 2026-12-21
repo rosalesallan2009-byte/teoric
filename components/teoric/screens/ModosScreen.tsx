@@ -35,8 +35,6 @@ function nombreIntervalo(semi:number){
   const mapa: Record<number,string> = { 0:"Unísono - misma nota", 1:"2da Menor", 2:"2da Mayor", 3:"3ra Menor", 4:"3ra Mayor", 5:"4ta Justa", 6:"Tritono / 4ta Aumentada", 7:"5ta Justa", 8:"6ta Menor", 9:"6ta Mayor", 10:"7ma Menor", 11:"7ma Mayor", 12:"8va - Octava" };
   return mapa[semi] || `${semi} semitonos`;
 }
-
-// TODOS los acordes: separa raíz y tipo, sin romper maj7, m7b5, 7b9, etc.
 function raizDeAcorde(ch:string){
   const limpio = ch.trim();
   const raices = ["Do#","Mib","Fa#","Lab","Sib","Do","Re","Mi","Fa","Sol","La","Si","C#","Eb","F#","Ab","Bb","C","D","E","F","G","A","B"];
@@ -67,6 +65,7 @@ export function ModosScreen(){
   const [calcAcordeTipo, setCalcAcordeTipo] = useState("Mayor");
   const [calcTransA, setCalcTransA] = useState(7);
   const [calcTransTexto, setCalcTransTexto] = useState("Mim Sol Re");
+  const [transSeccion, setTransSeccion] = useState<string | null>(null);
   const [calcQueDe, setCalcQueDe] = useState(0);
   const [calcQueSemi, setCalcQueSemi] = useState(7);
 
@@ -147,7 +146,6 @@ export function ModosScreen(){
   const queResultadoIdx = (calcQueDe + calcQueSemi) % 12;
   const queResultado = NOTAS[queResultadoIdx];
 
-  // TRANSPONER - toda la canción, con TODOS los tipos
   const transAcordesEntrada = calcTransTexto.split(/[\s,\-]+/).filter(Boolean);
   const primerRaiz = transAcordesEntrada.length > 0 ? raizDeAcorde(transAcordesEntrada[0]).idx : 0;
   const transDiff = (calcTransA - primerRaiz + 12) % 12;
@@ -156,7 +154,6 @@ export function ModosScreen(){
     const nuevoIdx = (idx + transDiff) % 12;
     return NOTAS[nuevoIdx] + resto;
   });
-  // Para piano: solo la raíz, para que suene la nota base de cada acorde
   const transParaPiano = transAcordesSalida.map(ch => {
     const { idx } = raizDeAcorde(ch);
     return NOTAS_CODIGO[idx];
@@ -325,38 +322,52 @@ export function ModosScreen(){
                 <p className="mt-1 text-xs text-white/50">Sepáralos con espacio, así: Mim Sol Re La</p>
 
                 <p className="mt-3 font-extrabold text-white">Toca los acordes de tu canción:</p>
-                <p className="mt-1 text-xs text-white/50">Mayores:</p>
-                <div className="mt-1 grid grid-cols-6 gap-1.5">
-                  {NOTAS.map((n)=>(
-                    <button key={"M-"+n} onClick={()=>setCalcTransTexto((t)=> (t.trim() ? t.trim() + " " + n : n))} className="rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white active:bg-yellow-400 active:text-black">{n}</button>
+                <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+                  {["Mayores","Menores","Con 7ma","Otros tipos"].map(s=>(
+                    <button key={s} onClick={()=>setTransSeccion(transSeccion===s ? null : s)} className={transSeccion===s ? "rounded-full bg-yellow-400 px-4 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-4 py-2 text-sm font-bold text-white"}>{s} {transSeccion===s ? "▲" : "▼"}</button>
                   ))}
                 </div>
-                <p className="mt-2 text-xs text-white/50">Menores:</p>
-                <div className="mt-1 grid grid-cols-6 gap-1.5">
-                  {NOTAS.map((n)=>(
-                    <button key={"m-"+n} onClick={()=>setCalcTransTexto((t)=> (t.trim() ? t.trim() + " " + n + "m" : n + "m"))} className="rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white active:bg-yellow-400 active:text-black">{n}m</button>
-                  ))}
-                </div>
-                <p className="mt-2 text-xs text-white/50">Con 7ma:</p>
-                <div className="mt-1 grid grid-cols-6 gap-1.5">
-                  {NOTAS.map((n)=>(
-                    <button key={"7-"+n} onClick={()=>setCalcTransTexto((t)=> (t.trim() ? t.trim() + " " + n + "7" : n + "7"))} className="rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white active:bg-yellow-400 active:text-black">{n}7</button>
-                  ))}
-                </div>
-                <p className="mt-2 text-xs text-white/50">Otros tipos, toca uno y se pone en el último acorde:</p>
-                <div className="mt-1 flex flex-wrap justify-center gap-1.5">
-                  {["maj7","m7","dim","aug","sus2","sus4","6","m6","9","m9","11","13","m7b5","7b9","7#9","maj9"].map((tipo)=>(
-                    <button key={tipo} onClick={()=>setCalcTransTexto((t)=>{
-                      const partes = t.trim().split(/\s+/);
-                      if (partes.length === 0 || partes[0] === "") return t;
-                      const ultimo = partes[partes.length - 1];
-                      const { idx } = raizDeAcorde(ultimo);
-                      const base = NOTAS[idx];
-                      partes[partes.length - 1] = base + tipo;
-                      return partes.join(" ");
-                    })} className="rounded-full bg-neutral-800 px-3 py-2 text-sm font-bold text-white active:bg-yellow-400 active:text-black">{tipo}</button>
-                  ))}
-                </div>
+
+                {transSeccion==="Mayores" && (
+                  <div className="mt-2 grid grid-cols-6 gap-1.5">
+                    {NOTAS.map((n)=>(
+                      <button key={"M-"+n} onClick={()=>setCalcTransTexto((t)=> (t.trim() ? t.trim() + " " + n : n))} className="rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white active:bg-yellow-400 active:text-black">{n}</button>
+                    ))}
+                  </div>
+                )}
+                {transSeccion==="Menores" && (
+                  <div className="mt-2 grid grid-cols-6 gap-1.5">
+                    {NOTAS.map((n)=>(
+                      <button key={"m-"+n} onClick={()=>setCalcTransTexto((t)=> (t.trim() ? t.trim() + " " + n + "m" : n + "m"))} className="rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white active:bg-yellow-400 active:text-black">{n}m</button>
+                    ))}
+                  </div>
+                )}
+                {transSeccion==="Con 7ma" && (
+                  <div className="mt-2 grid grid-cols-6 gap-1.5">
+                    {NOTAS.map((n)=>(
+                      <button key={"7-"+n} onClick={()=>setCalcTransTexto((t)=> (t.trim() ? t.trim() + " " + n + "7" : n + "7"))} className="rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white active:bg-yellow-400 active:text-black">{n}7</button>
+                    ))}
+                  </div>
+                )}
+                {transSeccion==="Otros tipos" && (
+                  <div>
+                    <p className="mt-2 text-xs text-white/50">Toca uno y se pone en el último acorde:</p>
+                    <div className="mt-1 flex flex-wrap justify-center gap-1.5">
+                      {["maj7","m7","dim","aug","sus2","sus4","6","m6","9","m9","11","13","m7b5","7b9","7#9","maj9"].map((tipo)=>(
+                        <button key={tipo} onClick={()=>setCalcTransTexto((t)=>{
+                          const partes = t.trim().split(/\s+/);
+                          if (partes.length === 0 || partes[0] === "") return t;
+                          const ultimo = partes[partes.length - 1];
+                          const { idx } = raizDeAcorde(ultimo);
+                          const base = NOTAS[idx];
+                          partes[partes.length - 1] = base + tipo;
+                          return partes.join(" ");
+                        })} className="rounded-full bg-neutral-800 px-3 py-2 text-sm font-bold text-white active:bg-yellow-400 active:text-black">{tipo}</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <div className="mt-2 flex justify-center gap-2">
                   <button onClick={()=>setCalcTransTexto("")} className="rounded-full bg-red-500 px-4 py-2 text-sm font-extrabold text-white">🗑️ Borrar todo</button>
                   <button onClick={()=>setCalcTransTexto((t)=> t.trim().split(/\s+/).slice(0,-1).join(" "))} className="rounded-full bg-neutral-800 px-4 py-2 text-sm font-extrabold text-white">⌫ Borrar último</button>
