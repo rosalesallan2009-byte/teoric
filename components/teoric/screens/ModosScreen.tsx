@@ -238,13 +238,10 @@ export function ModosScreen() {
     <button onClick={()=>setTab(id)} className={tab===id?"bg-yellow-400 text-black rounded-full py-2 px-2 text-[11px] font-bold":"text-white/70 py-2 px-2 text-[11px] font-bold"}>{label}</button>
   );
   return (
-    <div className="flex flex-col items-center w-full">
-      <h2 className="text-white text-xl font-bold mb-2">Modos</h2>
-      <p className="text-white/60 text-[13px] mb-4">Genera ideas para tus canciones</p>
+    <div className="flex flex-col items-center w-full"
       {copiado!=="" && <div className="w-full max-w-[360px] bg-white text-black rounded-xl p-2 text-center text-[12px] font-bold mb-3">📋 Copiado: {copiado}</div>}
       <div className="w-full max-w-[360px] flex flex-wrap gap-1 bg-[#222] rounded-2xl p-1 mb-4 justify-center">
         <TabBtn id="gen" label="Generador" />
-        <TabBtn id="famosas" label="Famosas • 50" />
         <TabBtn id="paso" label="De Paso • 50" />
         <TabBtn id="cambiar" label="Cambiar" />
         <TabBtn id="calc" label="🧮 Calculadora" />
