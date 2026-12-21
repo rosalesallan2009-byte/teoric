@@ -17,7 +17,17 @@ const TABS = [
 const NOMBRE: Record<string,string> = { C:"Do", "C#":"Do#", D:"Re", Eb:"Mi♭", E:"Mi", F:"Fa", "F#":"Fa#", G:"Sol", Ab:"La♭", A:"La", Bb:"Si♭", B:"Si" };
 const CROM = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
 
+function aIngles(ch:string){
+  const c = ch.trim();
+  const mapa:Record<string,string> = { Sol:"G", Do:"C", Re:"D", Mi:"E", Fa:"F", La:"A", Si:"B" };
+  for(const esp of ["Sol","Do","Re","Mi","Fa","La","Si"]){
+    if(c.startsWith(esp)) return mapa[esp] + c.slice(esp.length);
+  }
+  return c;
+}
+
 function notasDeAcorde(ch:string){
+  ch = aIngles(ch);
   let root = ch.slice(0,1);
   let resto = ch.slice(1);
   if(resto.startsWith("#")||resto.startsWith("b")){ root+=resto[0]; resto=resto.slice(1); }
@@ -43,6 +53,7 @@ function notasDeAcorde(ch:string){
 }
 
 function midiDeAcorde(ch:string){
+  ch = aIngles(ch);
   let root = ch.slice(0,1);
   let resto = ch.slice(1);
   if(resto.startsWith("#")||resto.startsWith("b")){ root+=resto[0]; resto=resto.slice(1); }
@@ -64,7 +75,6 @@ function midiDeAcorde(ch:string){
   else if(r==="9") pat=[0,4,7,10,14];
   else if(r==="6") pat=[0,4,7,9];
   else if(r==="m7b5") pat=[0,3,6,10];
-  // 60 = Do central (C4)
   const base = 60 + ri;
   return pat.map(s=> base + s);
 }
