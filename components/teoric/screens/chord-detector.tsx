@@ -40,7 +40,21 @@ function normExpected(s:string){
   return aIngles(s).replace(/\s+/g,"").toLowerCase();
 }
 
-export function ChordDetector({ expected, onCorrect }: { expected?: string | null; onCorrect?: () => void }) {
+type Practice = {
+  activo: boolean;
+  paso: number;
+  total: number;
+  actual: string | null;
+  notas: string[];
+  bien: boolean;
+  terminado: boolean;
+  prog: string[];
+  onEscuchar: () => void;
+  onSalir: () => void;
+  onEmpezar: () => void;
+} | null;
+
+export function ChordDetector({ expected, onCorrect, practice }: { expected?: string | null; onCorrect?: () => void; practice?: Practice }) {
   const [keys, setKeys] = useState<number[]>([])
   const result = detectChord(keys)
   const yaAviso = useRef<string | null>(null)
@@ -129,6 +143,33 @@ export function ChordDetector({ expected, onCorrect }: { expected?: string | nul
       <p className="text-sm font-semibold text-muted-foreground">
         Teclas: {keys.length ? keys.map((k) => SHARP_ES[k % 12]).join(' - ') : 'ninguna'}
       </p>
+
+      {practice?.activo && practice.actual && (
+        <div className="sticky top-2 z-10 rounded-xl border-2 border-black bg-yellow-400 p-4 text-center shadow-block">
+          <p className="text-xs font-bold text-black/70">{practice.paso + 1} de {practice.total} • Practicando</p>
+          {practice.bien ? (
+            <p className="text-2xl font-extrabold text-green-800 mt-1">¡Bien! ✅ ¡Ese es {practice.actual}!</p>
+          ) : (
+            <>
+              <p className="text-2xl font-extrabold text-black mt-1">Toca {practice.actual}</p>
+              <p className="text-sm font-bold text-black mt-1">Teclas: {practice.notas.join(" - ")}</p>
+              <p className="text-xs text-black/70 mt-1">Tócalo abajo y solito pasa al siguiente.</p>
+            </>
+          )}
+          <div className="mt-3 flex justify-center gap-2">
+            <button onClick={practice.onEscuchar} className="rounded-full bg-white px-4 py-2 text-xs font-bold text-black border-2 border-black">🔊 Escuchar</button>
+          </div>
+          <button onClick={practice.onSalir} className="mt-2 text-xs font-bold text-black underline">Salir de práctica</button>
+        </div>
+      )}
+
+      {practice?.terminado && (
+        <div className="sticky top-2 z-10 rounded-xl border-2 border-black bg-green-300 p-4 text-center shadow-block">
+          <p className="text-lg font-extrabold text-black">¡Lo lograste! 🎉 ¡Muy bien!</p>
+          <p className="text-sm font-bold text-black">Tocaste: {practice.prog.join(" - ")}</p>
+          <button onClick={practice.onEmpezar} className="mt-2 rounded-full bg-black px-4 py-2 text-xs font-bold text-white">🔁 Practicar otra vez</button>
+        </div>
+      )}
 
       <PianoKeyboard start={START} end={END} lit={keys} onKey={toggle} size="lg" />
 
