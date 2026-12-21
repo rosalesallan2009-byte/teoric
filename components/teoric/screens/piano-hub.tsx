@@ -7,6 +7,7 @@ import { ChordDetector } from './chord-detector'
 import { ScalePiano } from './scale-piano'
 import { DotSheet } from './dot-sheet'
 import { playChord } from '@/lib/audio'
+import { PianoKeyboard, rangeFor } from './piano-keyboard'
 
 const TABS = [
   { id: 'detector', label: 'Detector de acordes', to: 'piano' },
@@ -87,8 +88,10 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
   const [terminado, setTerminado] = useState(false)
   const [bien, setBien] = useState(false)
   const [sonando, setSonando] = useState(-1)
+  const [sonandoMidis, setSonandoMidis] = useState<number[]>([])
   const yaAvance = useRef(false)
   const yaAuto = useRef(false)
+  const timers = useRef<number[]>([])
 
   const leer = () => {
     try {
@@ -110,33 +113,41 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
       window.removeEventListener("focus", onFocus)
       window.removeEventListener("storage", onStorage)
       clearInterval(id)
+      timers.current.forEach(t => clearTimeout(t))
     }
   }, [])
 
-  // AUTOPLAY: si viene de Modos / Cambiar, toca solo los 3 acordes
+  const tocarSecuencia = (lista: string[]) => {
+    timers.current.forEach(t => clearTimeout(t))
+    timers.current = []
+    lista.forEach((ch, i) => {
+      const midis = midiDeAcorde(ch)
+      const t1 = window.setTimeout(() => {
+        setSonando(i)
+        setSonandoMidis(midis)
+        playChord(midis)
+      }, 700 + i * 1600)
+      const t2 = window.setTimeout(() => {
+        if (i === lista.length - 1) {
+          setSonando(-1)
+          setSonandoMidis([])
+        }
+      }, 700 + i * 1600 + 1400)
+      timers.current.push(t1, t2)
+    })
+  }
+
   useEffect(() => {
     if (!prog || prog.length === 0 || yaAuto.current) return
     if (localStorage.getItem("teoric-autoplay") !== "1") return
     yaAuto.current = true
     localStorage.removeItem("teoric-autoplay")
-    prog.forEach((ch, i) => {
-      setTimeout(() => {
-        setSonando(i)
-        playChord(midiDeAcorde(ch))
-        setTimeout(() => setSonando(-1), 900)
-      }, 600 + i * 1200)
-    })
+    tocarSecuencia(prog)
   }, [prog])
 
   const tocarDeNuevo = () => {
     if (!prog) return
-    prog.forEach((ch, i) => {
-      setTimeout(() => {
-        setSonando(i)
-        playChord(midiDeAcorde(ch))
-        setTimeout(() => setSonando(-1), 900)
-      }, i * 1200)
-    })
+    tocarSecuencia(prog)
   }
 
   const empezarPractica = () => { setPracticando(true); setPaso(0); setTerminado(false); setBien(false); yaAvance.current = false; }
@@ -155,6 +166,13 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
 
   const actual = prog ? prog[paso] : null;
 
+  // TECLAS QUE SE PRENDEN - SIEMPRE SE VE, NO SOLO 1 SEGUNDO
+  // Si está sonando, muestra ese acorde. Si no, muestra el primero para que veas el color.
+  const indiceMostrar = sonando >= 0 ? sonando : 0
+  const midisMostrar = prog && prog.length > 0 ? (sonandoMidis.length > 0 ? sonandoMidis : midiDeAcorde(prog[indiceMostrar])) : []
+  const rangoMostrar = midisMostrar.length > 0 ? rangeFor(midisMostrar, 1) : null
+  const nombreMostrar = prog && prog.length > 0 ? (NOMBRE[aIngles(prog[indiceMostrar])] || prog[indiceMostrar]) : ""
+
   return (
     <>
       <nav aria-label="Herramientas de piano" className="grid grid-cols-3 gap-1 rounded-xl border-2 border-foreground bg-card p-1">
@@ -168,12 +186,27 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
       {prog && prog.length > 0 && !practicando && !terminado && active === 'detector' && (
         <div className="mt-3 rounded-xl border-2 border-yellow-400 bg-yellow-100 p-3 text-center">
           <p className="text-sm font-bold text-black">🎹 Desde Modos, toca: {prog.join(" - ")}</p>
-          <p className="text-xs text-black/70">{sonando >= 0 ? `🔊 Sonando: ${NOMBRE[aIngles(prog[sonando])] || prog[sonando]}...` : "Toca esos acordes en el piano de abajo, uno por uno"}</p>
+          <p className="text-xs text-black/70">{sonando >= 0 ? `🔊 Sonando: ${nombreMostrar} — ${notasDeAcorde(prog[sonando]).join(" - ")}` : "Toca esos acordes en el piano de abajo, uno por uno"}</p>
+          <div className="mt-2 flex justify-center gap-1.5">
+            {prog.map((ch, i) => (
+              <span key={i} className={cn("rounded-full px-3 py-1 text-xs font-extrabold", i === sonando ? "bg-yellow-400 text-black ring-2 ring-black" : "bg-white text-black border border-black/20")}>
+                {NOMBRE[aIngles(ch)] || ch}
+              </span>
+            ))}
+          </div>
           <div className="mt-2 flex justify-center gap-2">
             <button onClick={tocarDeNuevo} className="rounded-full bg-black px-4 py-2 text-xs font-bold text-white">🔊 Escuchar de nuevo</button>
             <button onClick={empezarPractica} className="rounded-full bg-black px-4 py-2 text-xs font-bold text-white">▶ Practicar progresión</button>
-            <button onClick={() => { localStorage.removeItem("teoric-progresion"); localStorage.removeItem("teoric-autoplay"); setProg(null); yaAuto.current = false; }} className="rounded-full bg-white px-4 py-2 text-xs font-bold text-black border-2 border-black">✖️ Quitar</button>
+            <button onClick={() => { localStorage.removeItem("teoric-progresion"); localStorage.removeItem("teoric-autoplay"); setProg(null); yaAuto.current = false; setSonando(-1); setSonandoMidis([]); }} className="rounded-full bg-white px-4 py-2 text-xs font-bold text-black border-2 border-black">✖️ Quitar</button>
           </div>
+        </div>
+      )}
+
+      {/* TECLAS DE COLOR - GRANDE Y SIEMPRE VISIBLE */}
+      {prog && prog.length > 0 && rangoMostrar && active === 'detector' && !practicando && (
+        <div className="mt-3 rounded-xl border-2 border-yellow-400 bg-yellow-50 p-2">
+          <p className="mb-1 text-center text-xs font-extrabold text-black">👀 Mira: {nombreMostrar} — {prog && notasDeAcorde(prog[indiceMostrar]).join(" - ")}</p>
+          <PianoKeyboard start={rangoMostrar.start} end={rangoMostrar.end} lit={midisMostrar} showAllNames size="md" />
         </div>
       )}
 
