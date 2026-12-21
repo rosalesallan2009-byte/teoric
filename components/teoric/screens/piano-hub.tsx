@@ -10,8 +10,6 @@ const ORDEN = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]
 const NOMBRE_ES: Record<string,string> = { "C":"Do","C#":"Do#","D":"Re","D#":"Re#","E":"Mi","F":"Fa","F#":"Fa#","G":"Sol","G#":"Sol#","A":"La","A#":"La#","B":"Si" }
 const aSostenido = (n:string) => ({ Eb:"D#", Ab:"G#", Bb:"A#" } as Record<string,string>)[n] || n
 
-// TODOS LOS ACORDES: mayor, menor, 7, maj7, m7, dim, aug, sus, 6, etc. para las 12 notas
-// Y en cualquier inversión: Mi-Sol-Do = Do mayor, igual que Do-Mi-Sol
 const PATRONES: { sufijo:string, sufijoEs:string, intervalos:number[] }[] = [
   { sufijo:"", sufijoEs:"mayor", intervalos:[0,4,7] },
   { sufijo:"m", sufijoEs:"menor", intervalos:[0,3,7] },
@@ -57,29 +55,22 @@ function midiDeAcorde(codigo:string){
   const def = TODOS_LOS_ACORDES.find(a=>a.codigo.toLowerCase()===c.toLowerCase())
   if (def){
     const rootPc = ORDEN.indexOf(aSostenido(def.notas[0]))
-    // Usa la definición para sacar los midis exactos, incluyendo 7, 9, etc.
-    // Busca el patrón
     const baseMidi = 60 + rootPc
-    // Reconstruye intervalos desde las notas
     const intervalos = def.notas.map(n=>{
       let d = (ORDEN.indexOf(n) - rootPc + 12) % 12
       return d
     })
-    // Para 9, el 2 tiene que ir una octava arriba
     let res:number[] = []
-    // Si es 9, el último intervalo 2 va +12
     const es9 = c.endsWith("9") && !c.endsWith("add9") && !c.endsWith("madd9") ? true : false
     intervalos.forEach((iv, i)=>{
       if (es9 && i===intervalos.length-1) res.push(baseMidi + iv + 12)
       else res.push(baseMidi + iv)
     })
-    // add9: el 2 también va arriba
     if ((c.endsWith("add9") || c.endsWith("madd9"))){
       res = res.map((m,i)=> i===res.length-1 ? m+12 : m)
     }
     return res
   }
-  // Si no está en la lista, tríada simple
   const raices = ["C#","Eb","F#","Ab","Bb","C","D","E","F","G","A","B"]
   let idx = 0; let resto = c
   for (const r of raices){ if (c.startsWith(r)){ const mapa: Record<string,number> = { C:0,"C#":1,D:2,Eb:3,E:4,F:5,"F#":6,G:7,Ab:8,A:9,Bb:10,B:11 }; idx = mapa[r] ?? 0; resto = c.slice(r.length); break; } }
@@ -99,20 +90,17 @@ function detectarAcorde(notas:string[]){
   const unicas = [...new Set(notas.map(aSostenido))]
   if (unicas.length === 1) return NOMBRE[unicas[0]] || unicas[0]
   if (unicas.length === 2) return "Casi, te falta 1"
-  // Busca en TODOS, sin importar el orden = detecta inversiones
-  // Ej: Mi-Sol-Do = Do mayor, Sol-Do-Mi = Do mayor, Do-Mi-Sol-La# = Do7
   const exacto = TODOS_LOS_ACORDES.find(a=> a.notas.length===unicas.length && a.notas.every(n=>unicas.includes(n)))
   if (exacto) return exacto.nombre
   return "No es un acorde"
 }
 function sugerencia(notas:string[]){
-  if (notas.length===0) return null
-  const set = new Set(notas.map(aSostenido))
-  // Si ya tienes 3 o más, busca un acorde de 4 que contenga las que tienes
-  // Si tienes 1 o 2, busca el más chiquito que las contenga
+  // SOLO cuando tienes 1 nota, no cuando tienes más
+  const unicas = [...new Set(notas.map(aSostenido))]
+  if (unicas.length !== 1) return null
+  const set = new Set(unicas)
   const candidatos = TODOS_LOS_ACORDES.filter(a=> [...set].every(n=>a.notas.includes(n)) && a.notas.length > set.size)
   if (candidatos.length===0) return null
-  // Prefiere el más corto: primero tríadas, luego 7
   candidatos.sort((a,b)=>a.notas.length-b.notas.length)
   const candidato = candidatos[0]
   const faltan = candidato.notas.filter(n=>!set.has(n))
@@ -216,7 +204,6 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
   const ponerFaltantes = () => {
     const s = sugerencia(notasSolo)
     if (!s) return
-    // Pon las faltantes en la octava 4, o en la 5 si ya están ocupadas
     const faltanClaves = s.faltan.map(n=>{
       const ya = seleccionadas.find(x=>x.startsWith(n+"-"))
       if (ya) return ya
