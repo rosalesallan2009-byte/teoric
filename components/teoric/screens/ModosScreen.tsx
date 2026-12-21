@@ -63,9 +63,10 @@ export function ModosScreen(){
   const [calcEscalaMenor, setCalcEscalaMenor] = useState(false);
   const [calcAcordeRoot, setCalcAcordeRoot] = useState(7);
   const [calcAcordeTipo, setCalcAcordeTipo] = useState("Mayor");
-  const [calcTransA, setCalcTransA] = useState(7);
-  const [calcTransTexto, setCalcTransTexto] = useState("Mim Sol Re");
+  const [calcTransA, setCalcTransA] = useState(2);
+  const [calcTransTexto, setCalcTransTexto] = useState("Mim Do Sol Re");
   const [transSeccion, setTransSeccion] = useState<string | null>(null);
+  const [calcTransMenor, setCalcTransMenor] = useState(true);
   const [calcQueDe, setCalcQueDe] = useState(0);
   const [calcQueSemi, setCalcQueSemi] = useState(7);
 
@@ -375,12 +376,17 @@ export function ModosScreen(){
 
                 <p className="mt-4 font-extrabold text-white">Mi canción está en:</p>
                 <div className="mt-2 grid grid-cols-6 gap-1.5">{NOTAS.map((n,i)=>(<button key={n} onClick={()=>setCalcTransA(i)} className={calcTransA===i ? "rounded-xl bg-yellow-400 py-2 text-sm font-extrabold text-black" : "rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>))}</div>
+                <p className="mt-2 font-extrabold text-white">¿Mayor o menor?</p>
+                <div className="mt-1 grid grid-cols-2 gap-2">
+                  <button onClick={()=>setCalcTransMenor(false)} className={!calcTransMenor ? "rounded-full bg-yellow-400 py-2.5 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 py-2.5 text-sm font-bold text-white"}>Mayor</button>
+                  <button onClick={()=>setCalcTransMenor(true)} className={calcTransMenor ? "rounded-full bg-yellow-400 py-2.5 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 py-2.5 text-sm font-bold text-white"}>Menor</button>
+                </div>
                 <p className="mt-1 text-xs text-white/50">Elige a qué tono la quieres pasar</p>
 
-                <div key={`${calcTransTexto}-${calcTransA}`} className="mt-4 rounded-2xl bg-neutral-800/60 p-3 text-center">
+                <div key={`${calcTransTexto}-${calcTransA}-${calcTransMenor}`} className="mt-4 rounded-2xl bg-neutral-800/60 p-3 text-center">
                   <p className="text-sm text-white/60">Tu canción:</p>
                   <p className="mt-1 text-lg font-extrabold text-white">{transAcordesEntrada.join(" - ") || "Escribe tus acordes arriba"}</p>
-                  <p className="mt-2 text-sm text-white/60">Subes {transDiff} semitonos • Ahora en {NOTAS[calcTransA]}:</p>
+                  <p className="mt-2 text-sm text-white/60">Subes {transDiff} semitonos • Ahora en {NOTAS[calcTransA]}{calcTransMenor ? "m" : ""}:</p>
                   <p className="mt-1 text-2xl font-extrabold text-yellow-400">{transAcordesSalida.join(" - ")}</p>
                   <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                     {transAcordesSalida.map((c,i)=>(
