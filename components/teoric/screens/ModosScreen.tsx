@@ -113,6 +113,7 @@ const POOLS: Record<string,string[]> = {
   Triste: ["Am","Em","Dm","F","C","Am7","Dm7","Em7"],
   Épica: ["Dm","Bb","F","C","Gm","Am","Eb","Bb"],
   Oscura: ["Am","Dm","E","F","Bdim","Em","A","Dm"],
+  Famosas: ["C","G","Am","F","Dm","Bb","Em","D"],
 };
 const INTERVALOS: [string, number, string][] = [
   ["Unísono",0,"Misma nota"],
@@ -184,7 +185,7 @@ function MiniPiano({ prog }:{ prog:string[] }){
   );
 }
 export function ModosScreen() {
-  const [tab, setTab] = useState<"gen"|"famosas"|"paso"|"cambiar"|"calc"|"familia"|"ejer"|"busc">("gen");
+  const [tab, setTab] = useState<"gen"|"paso"|"cambiar"|"calc"|"familia"|"ejer"|"busc">("gen");
   const [animo, setAnimo] = useState("Todos");
   const [generada, setGenerada] = useState<string[]>(["C","G","Am","F"]);
   const [de, setDe] = useState("C");
@@ -210,7 +211,16 @@ export function ModosScreen() {
     try{ localStorage.setItem("teoric-progresion", JSON.stringify(prog)); }catch{}
     navigate("piano");
   };
-  const generar = () => { const p = POOLS[animo]; const n: string[] = []; for(let i=0;i<4;i++) n.push(p[Math.floor(Math.random()*p.length)]); setGenerada(n); };
+  const generar = () => {
+    if (animo === "Famosas") {
+      const f = FAMOSAS[Math.floor(Math.random() * FAMOSAS.length)];
+      setGenerada(f[1].split(" - "));
+      return;
+    }
+    const p = POOLS[animo]; const n: string[] = [];
+    for(let i=0;i<4;i++) n.push(p[Math.floor(Math.random()*p.length)]);
+    setGenerada(n);
+  };
   const idx = CROM.indexOf(a);
   const ivBase = CROM[(idx+5)%12]; const vBase = CROM[(idx+7)%12];
   const ivShow = modo==="mayor" ? NOMBRE[ivBase] : NOMBRE[ivBase]+"m";
@@ -238,7 +248,7 @@ export function ModosScreen() {
     <button onClick={()=>setTab(id)} className={tab===id?"bg-yellow-400 text-black rounded-full py-2 px-2 text-[11px] font-bold":"text-white/70 py-2 px-2 text-[11px] font-bold"}>{label}</button>
   );
   return (
-    <div className="flex flex-col items-center w-full"
+    <div className="flex flex-col items-center w-full">
       {copiado!=="" && <div className="w-full max-w-[360px] bg-white text-black rounded-xl p-2 text-center text-[12px] font-bold mb-3">📋 Copiado: {copiado}</div>}
       <div className="w-full max-w-[360px] flex flex-wrap gap-1 bg-[#222] rounded-2xl p-1 mb-4 justify-center">
         <TabBtn id="gen" label="Generador" />
@@ -278,13 +288,6 @@ export function ModosScreen() {
             </div>
           )}
         </div>
-      )}
-      {tab==="famosas" && (
-        <div className="w-full max-w-[360px] flex flex-col gap-3">{FAMOSAS.map(([n,p,e])=>{
-          const prog=p.split(" - "); const isFav=favs.includes(p);
-          return (
-          <div key={n} className="bg-[#111] rounded-2xl p-4 border border-[#333]"><div className="flex justify-between items-start"><p className="text-white font-bold text-[14px]">{n}</p><button onClick={()=>toggleFav(p)} className="text-[18px]">{isFav?"❤️":"🤍"}</button></div><p className="text-yellow-400 font-bold text-[18px]">{p}</p><p className="text-white/60 text-[12px]">{e}</p><div className="bg-[#1a1a1a] rounded-xl p-3"><MiniPiano prog={prog} /></div><div className="flex gap-2 mt-2"><button onClick={()=>usarEnPiano(prog)} className="bg-yellow-400 text-black rounded-full px-4 py-1.5 text-[12px] font-bold flex-1">🎹 Usar en Piano</button><button onClick={()=>copiar(p)} className="bg-[#222] text-white rounded-full px-3 py-1.5 text-[12px] font-bold">📋</button></div><button onClick={()=>{setGenerada(prog); setTab("gen");}} className="bg-[#222] text-white rounded-full px-4 py-1 text-[12px] font-bold mt-2 w-full">Ver en Generador</button></div>
-        )})}</div>
       )}
       {tab==="paso" && (
         <div className="w-full max-w-[360px] flex flex-col gap-3"><p className="text-white/60 text-[12px] text-center">Un acorde De Paso es uno que pones en medio para llegar más suave al siguiente.</p>{DE_PASO.map(([d,p,aa,por],i)=>{
