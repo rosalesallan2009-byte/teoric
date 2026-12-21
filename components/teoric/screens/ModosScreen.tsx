@@ -32,6 +32,11 @@ function notasDeCodigo(codigo:string){
   return mapa[codigo] || "";
 }
 
+function nombreIntervalo(semi:number){
+  const mapa: Record<number,string> = { 0:"Unísono - misma nota", 1:"2da Menor", 2:"2da Mayor", 3:"3ra Menor", 4:"3ra Mayor", 5:"4ta Justa", 6:"Tritono / 4ta Aumentada", 7:"5ta Justa", 8:"6ta Menor", 9:"6ta Mayor", 10:"7ma Menor", 11:"7ma Mayor", 12:"8va - Octava" };
+  return mapa[semi] || `${semi} semitonos`;
+}
+
 export function ModosScreen(){
   const [tab, setTab] = useState("Generador");
   const [filtro, setFiltro] = useState("Todos");
@@ -42,6 +47,20 @@ export function ModosScreen(){
   const [pasoDesde, setPasoDesde] = useState(7);
   const [pasoHacia, setPasoHacia] = useState(9);
   const [estiloPaso, setEstiloPaso] = useState("Todos");
+
+  // CALCULADORA
+  const [calcTab, setCalcTab] = useState("Distancia");
+  const [calcDe, setCalcDe] = useState(0);
+  const [calcA, setCalcA] = useState(7);
+  const [calcEscalaTono, setCalcEscalaTono] = useState(0);
+  const [calcEscalaMenor, setCalcEscalaMenor] = useState(false);
+  const [calcAcordeRoot, setCalcAcordeRoot] = useState(7);
+  const [calcAcordeTipo, setCalcAcordeTipo] = useState("Mayor");
+  const [calcTransDe, setCalcTransDe] = useState(0);
+  const [calcTransA, setCalcTransA] = useState(7);
+  const [calcTransAcorde, setCalcTransAcorde] = useState(0);
+  const [calcQueDe, setCalcQueDe] = useState(0);
+  const [calcQueSemi, setCalcQueSemi] = useState(7);
 
   const ivIdx = (hacia + 5) % 12;
   const vIdx = (hacia + 7) % 12;
@@ -102,6 +121,37 @@ export function ModosScreen(){
     navigate('piano');
   };
 
+  // CALCULADORA - CÁLCULOS
+  const semiDist = (calcA - calcDe + 12) % 12;
+  const tonosDist = semiDist / 2;
+  const intervaloDist = nombreIntervalo(semiDist);
+  const escalaPasos = calcEscalaMenor ? [2,1,2,2,1,2,2] : [2,2,1,2,2,2,1];
+  const escalaNotasIdx: number[] = [];
+  let acc = calcEscalaTono;
+  escalaNotasIdx.push(acc);
+  for (let i=0;i<6;i++){ acc = (acc + escalaPasos[i]) % 12; escalaNotasIdx.push(acc); }
+  const escalaNotas = escalaNotasIdx.map(i => NOTAS[i]);
+  const escalaFormula = calcEscalaMenor ? "Tono - Semitono - Tono - Tono - Semitono - Tono - Tono" : "Tono - Tono - Semitono - Tono - Tono - Tono - Semitono";
+  const acordeTipoPat: Record<string, number[]> = { "Mayor":[0,4,7], "Menor":[0,3,7], "7":[0,4,7,10], "maj7":[0,4,7,11], "m7":[0,3,7,10], "dim":[0,3,6], "aug":[0,4,8] };
+  const acordeNotasIdx = (acordeTipoPat[calcAcordeTipo] || [0,4,7]).map(s => (calcAcordeRoot + s) % 12);
+  const acordeNotas = acordeNotasIdx.map(i => NOTAS[i]);
+  const acordeCodigo = NOTAS_CODIGO[calcAcordeRoot] + (calcAcordeTipo === "Mayor" ? "" : calcAcordeTipo === "Menor" ? "m" : calcAcordeTipo === "7" ? "7" : calcAcordeTipo === "maj7" ? "maj7" : calcAcordeTipo === "m7" ? "m7" : calcAcordeTipo === "dim" ? "dim" : "+");
+  const transDiff = (calcTransA - calcTransDe + 12) % 12;
+  const transAcordeNuevoIdx = (calcTransAcorde + transDiff) % 12;
+  const transAcordeNuevo = NOTAS[transAcordeNuevoIdx];
+  const queResultadoIdx = (calcQueDe + calcQueSemi) % 12;
+  const queResultado = NOTAS[queResultadoIdx];
+
+  const usarEnPianoNotas = (notasCodigos: string[]) => {
+    // Para notas sueltas, las mandamos como acordes de 1 nota? Usamos progresión de acordes con 1 nota: el piano las toca como acordes
+    // Truco: mandamos cada nota como acorde mayor de esa nota, pero el piano-hub toca el acorde completo. Para notas sueltas, mandamos progresión y el usuario oye las notas base.
+    // Mejor: mandamos los códigos y el piano toca cada acorde, que suena la nota principal.
+    localStorage.setItem("teoric-progresion", JSON.stringify(notasCodigos));
+    localStorage.setItem("teoric-autoplay", "1");
+    localStorage.removeItem("teoric-ritmo-paso");
+    navigate('piano');
+  };
+
   return (
     <div>
       <h1 className="text-2xl font-extrabold px-1">Modos</h1>
@@ -140,10 +190,8 @@ export function ModosScreen(){
                 <button key={t} onClick={()=>setEstiloPaso(t)} className={estiloPaso===t ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-3 py-2 text-sm font-bold text-white"}>{t}</button>
               ))}
             </div>
-
             <p className="mt-4 text-center text-xs font-bold text-white/60">De {deNombre} a {aNombre} — {filtradasPaso.length} opciones</p>
             <p className="mt-1 text-center text-sm font-extrabold text-yellow-400">1 - 2 base • 3 paso • 4 cae</p>
-
             <div className="mt-2 space-y-3">
               {filtradasPaso.map((op, idx)=>(
                 <div key={idx} className="rounded-2xl bg-neutral-800/60 p-3">
@@ -171,12 +219,127 @@ export function ModosScreen(){
                 </div>
               ))}
             </div>
-
             <div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white">
               <p className="font-extrabold text-yellow-400">¿Cómo se toca?</p>
               <p className="mt-1 text-white/80">Ejemplo con Sol a La:</p>
               <p className="mt-1 text-white/80"><b className="text-yellow-400">1</b> Sol &nbsp; <b className="text-yellow-400">2</b> Sol &nbsp; <b className="text-yellow-400">3</b> Sol#dim &nbsp; <b className="text-yellow-400">4</b> La 🎯</p>
               <p className="mt-1 text-white/80">El 1 y 2 aguantas el base, en el 3 metes el paso rapidito, y en el 4 caes al destino.</p>
+            </div>
+          </div>
+        )}
+
+        {tab==="Calculadora" && (
+          <div className="mt-3">
+            <p className="text-center text-xs font-bold text-white/60">Elige qué quieres calcular:</p>
+            <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+              {["Distancia","Escala","Acorde","Transponer","¿Qué nota es?"].map(t=>(
+                <button key={t} onClick={()=>setCalcTab(t)} className={calcTab===t ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-3 py-2 text-sm font-bold text-white"}>{t === "Distancia" ? "🎵 Distancia" : t === "Escala" ? "🎼 Escala" : t === "Acorde" ? "🎹 Acorde" : t === "Transponer" ? "🔁 Transponer" : "❓ ¿Qué nota es?"}</button>
+              ))}
+            </div>
+
+            {calcTab==="Distancia" && (
+              <div className="mt-3">
+                <p className="font-extrabold text-white">Desde esta nota:</p>
+                <div className="mt-2 grid grid-cols-6 gap-1.5">{NOTAS.map((n,i)=>(<button key={n} onClick={()=>setCalcDe(i)} className={calcDe===i ? "rounded-xl bg-yellow-400 py-2 text-sm font-extrabold text-black" : "rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>))}</div>
+                <p className="mt-3 font-extrabold text-white">Hasta esta nota:</p>
+                <div className="mt-2 grid grid-cols-6 gap-1.5">{NOTAS.map((n,i)=>(<button key={n} onClick={()=>setCalcA(i)} className={calcA===i ? "rounded-xl bg-yellow-400 py-2 text-sm font-extrabold text-black" : "rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>))}</div>
+                <div className="mt-4 rounded-2xl bg-neutral-800/60 p-3 text-center">
+                  <p className="text-2xl font-extrabold text-yellow-400">{NOTAS[calcDe]} → {NOTAS[calcA]}</p>
+                  <p className="mt-2 text-lg font-extrabold text-white">{intervaloDist}</p>
+                  <p className="mt-1 text-sm text-white/80">{semiDist} semitonos • {tonosDist} tonos</p>
+                  <p className="mt-1 text-xs text-white/60">1 tono = 2 semitonos. Para subir de {NOTAS[calcDe]} a {NOTAS[calcA]} das {semiDist} pasitos de semitono.</p>
+                  <div className="mt-3 flex justify-center gap-2">
+                    <button onClick={()=>usarEnPianoNotas([NOTAS_CODIGO[calcDe], NOTAS_CODIGO[calcA]])} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-black">🎹 Usar en Piano</button>
+                    <button onClick={()=>{ navigator.clipboard.writeText(`${NOTAS[calcDe]} → ${NOTAS[calcA]} = ${semiDist} semitonos, ${tonosDist} tonos, ${intervaloDist}`); alert("Copiado"); }} className="rounded-full bg-neutral-800 px-4 py-2 text-sm font-extrabold text-white">📋 Copiar</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {calcTab==="Escala" && (
+              <div className="mt-3">
+                <p className="font-extrabold text-white">¿De qué nota es la escala?</p>
+                <div className="mt-2 grid grid-cols-6 gap-1.5">{NOTAS.map((n,i)=>(<button key={n} onClick={()=>setCalcEscalaTono(i)} className={calcEscalaTono===i ? "rounded-xl bg-yellow-400 py-2 text-sm font-extrabold text-black" : "rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>))}</div>
+                <p className="mt-3 font-extrabold text-white">¿Mayor o menor?</p>
+                <div className="mt-2 grid grid-cols-2 gap-2"><button onClick={()=>setCalcEscalaMenor(false)} className={!calcEscalaMenor ? "rounded-full bg-yellow-400 py-2.5 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 py-2.5 text-sm font-bold text-white"}>Mayor</button><button onClick={()=>setCalcEscalaMenor(true)} className={calcEscalaMenor ? "rounded-full bg-yellow-400 py-2.5 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 py-2.5 text-sm font-bold text-white"}>Menor</button></div>
+                <div className="mt-4 rounded-2xl bg-neutral-800/60 p-3 text-center">
+                  <p className="text-2xl font-extrabold text-yellow-400">Escala de {NOTAS[calcEscalaTono]} {calcEscalaMenor ? "Menor" : "Mayor"}</p>
+                  <p className="mt-2 text-lg font-extrabold text-white">{escalaNotas.join(" - ")}</p>
+                  <p className="mt-2 text-sm font-bold text-yellow-400">{escalaFormula}</p>
+                  <p className="mt-1 text-xs text-white/60">Tono = 2 semitonos, Semitono = 1 semitono. Así se arma la escala.</p>
+                  <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                    {escalaNotas.map((n,i)=>(
+                      <span key={i} className="rounded-full bg-yellow-400 px-3 py-1 text-xs font-extrabold text-black">{n}</span>
+                    ))}
+                  </div>
+                  <div className="mt-3 flex justify-center gap-2">
+                    <button onClick={()=>usarEnPianoNotas(escalaNotasIdx.map(i => NOTAS_CODIGO[i]))} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-black">🎹 Usar en Piano</button>
+                    <button onClick={()=>{ navigator.clipboard.writeText(`Escala ${NOTAS[calcEscalaTono]} ${calcEscalaMenor ? "Menor" : "Mayor"}: ${escalaNotas.join(" - ")}`); alert("Copiado"); }} className="rounded-full bg-neutral-800 px-4 py-2 text-sm font-extrabold text-white">📋 Copiar</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {calcTab==="Acorde" && (
+              <div className="mt-3">
+                <p className="font-extrabold text-white">¿De qué nota es el acorde?</p>
+                <div className="mt-2 grid grid-cols-6 gap-1.5">{NOTAS.map((n,i)=>(<button key={n} onClick={()=>setCalcAcordeRoot(i)} className={calcAcordeRoot===i ? "rounded-xl bg-yellow-400 py-2 text-sm font-extrabold text-black" : "rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>))}</div>
+                <p className="mt-3 font-extrabold text-white">¿Qué tipo?</p>
+                <div className="mt-2 flex flex-wrap justify-center gap-1.5">{["Mayor","Menor","7","maj7","m7","dim","aug"].map(t=>(<button key={t} onClick={()=>setCalcAcordeTipo(t)} className={calcAcordeTipo===t ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-3 py-2 text-sm font-bold text-white"}>{t}</button>))}</div>
+                <div className="mt-4 rounded-2xl bg-neutral-800/60 p-3 text-center">
+                  <p className="text-2xl font-extrabold text-yellow-400">{acordeCodigo}</p>
+                  <p className="mt-2 text-lg font-extrabold text-white">{acordeNotas.join(" - ")}</p>
+                  <p className="mt-1 text-xs text-white/60">Esas son las notas que tienes que tocar juntas.</p>
+                  <div className="mt-3 flex justify-center gap-2">
+                    <button onClick={()=>usarEnPianoNotas([acordeCodigo])} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-black">🎹 Usar en Piano</button>
+                    <button onClick={()=>{ navigator.clipboard.writeText(`${acordeCodigo} = ${acordeNotas.join(" - ")}`); alert("Copiado"); }} className="rounded-full bg-neutral-800 px-4 py-2 text-sm font-extrabold text-white">📋 Copiar</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {calcTab==="Transponer" && (
+              <div className="mt-3">
+                <p className="font-extrabold text-white">Mi canción está en:</p>
+                <div className="mt-2 grid grid-cols-6 gap-1.5">{NOTAS.map((n,i)=>(<button key={n} onClick={()=>setCalcTransDe(i)} className={calcTransDe===i ? "rounded-xl bg-yellow-400 py-2 text-sm font-extrabold text-black" : "rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>))}</div>
+                <p className="mt-3 font-extrabold text-white">La quiero pasar a:</p>
+                <div className="mt-2 grid grid-cols-6 gap-1.5">{NOTAS.map((n,i)=>(<button key={n} onClick={()=>setCalcTransA(i)} className={calcTransA===i ? "rounded-xl bg-yellow-400 py-2 text-sm font-extrabold text-black" : "rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>))}</div>
+                <p className="mt-3 font-extrabold text-white">¿Qué acorde quieres pasar?</p>
+                <div className="mt-2 grid grid-cols-6 gap-1.5">{NOTAS.map((n,i)=>(<button key={n} onClick={()=>setCalcTransAcorde(i)} className={calcTransAcorde===i ? "rounded-xl bg-yellow-400 py-2 text-sm font-extrabold text-black" : "rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>))}</div>
+                <div className="mt-4 rounded-2xl bg-neutral-800/60 p-3 text-center">
+                  <p className="text-sm text-white/60">Subes {transDiff} semitonos ({transDiff/2} tonos)</p>
+                  <p className="mt-1 text-2xl font-extrabold text-yellow-400">{NOTAS[calcTransAcorde]} → {transAcordeNuevo}</p>
+                  <p className="mt-1 text-sm text-white/80">De {NOTAS[calcTransDe]} a {NOTAS[calcTransA]}, el acorde {NOTAS[calcTransAcorde]} se convierte en {transAcordeNuevo}.</p>
+                  <div className="mt-3 flex justify-center gap-2">
+                    <button onClick={()=>usarEnPianoNotas([NOTAS_CODIGO[calcTransAcorde], NOTAS_CODIGO[transAcordeNuevoIdx]])} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-black">🎹 Usar en Piano</button>
+                    <button onClick={()=>{ navigator.clipboard.writeText(`${NOTAS[calcTransAcorde]} en ${NOTAS[calcTransDe]} = ${transAcordeNuevo} en ${NOTAS[calcTransA]}`); alert("Copiado"); }} className="rounded-full bg-neutral-800 px-4 py-2 text-sm font-extrabold text-white">📋 Copiar</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {calcTab==="¿Qué nota es?" && (
+              <div className="mt-3">
+                <p className="font-extrabold text-white">Estoy en:</p>
+                <div className="mt-2 grid grid-cols-6 gap-1.5">{NOTAS.map((n,i)=>(<button key={n} onClick={()=>setCalcQueDe(i)} className={calcQueDe===i ? "rounded-xl bg-yellow-400 py-2 text-sm font-extrabold text-black" : "rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>))}</div>
+                <p className="mt-3 font-extrabold text-white">Subo cuántos semitonos?</p>
+                <div className="mt-2 flex flex-wrap justify-center gap-1.5">{[0,1,2,3,4,5,6,7,8,9,10,11,12].map(n=>(<button key={n} onClick={()=>setCalcQueSemi(n)} className={calcQueSemi===n ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-3 py-2 text-sm font-bold text-white"}>{n}</button>))}</div>
+                <div className="mt-4 rounded-2xl bg-neutral-800/60 p-3 text-center">
+                  <p className="text-sm text-white/60">{NOTAS[calcQueDe]} + {calcQueSemi} semitonos ({calcQueSemi/2} tonos) =</p>
+                  <p className="mt-1 text-3xl font-extrabold text-yellow-400">{queResultado}</p>
+                  <p className="mt-1 text-sm text-white/80">Es {nombreIntervalo(calcQueSemi)} desde {NOTAS[calcQueDe]}.</p>
+                  <div className="mt-3 flex justify-center gap-2">
+                    <button onClick={()=>usarEnPianoNotas([NOTAS_CODIGO[calcQueDe], NOTAS_CODIGO[queResultadoIdx]])} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-black">🎹 Usar en Piano</button>
+                    <button onClick={()=>{ navigator.clipboard.writeText(`${NOTAS[calcQueDe]} + ${calcQueSemi} semitonos = ${queResultado}`); alert("Copiado"); }} className="rounded-full bg-neutral-800 px-4 py-2 text-sm font-extrabold text-white">📋 Copiar</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white">
+              <p className="font-extrabold text-yellow-400">¿Qué es un tono y un semitono?</p>
+              <p className="mt-1 text-white/80"><b>Semitono</b> = el pasito más chiquito, de una tecla a la de al lado. Do → Do# es 1 semitono.</p>
+              <p className="mt-1 text-white/80"><b>Tono</b> = 2 semitonos. Do → Re es 1 tono = 2 semitonos.</p>
             </div>
           </div>
         )}
@@ -202,7 +365,7 @@ export function ModosScreen(){
             <div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white"><p className="font-extrabold text-yellow-400">¿Qué hace Cambiar? Técnica: Modulación</p><p className="mt-1 text-white/80">Te ayuda a cambiar de tono sin que suene feo. No saltas de golpe, Cambiar te calcula un puente de 2 acordes para llegar bonito.</p><p className="mt-1 text-white/80">Usa la Modulación por Cadencia Auténtica: <b className="text-yellow-400">4 → 5 → 1</b></p><p className="mt-1 text-white/80"><b>1</b> es tu casa, donde suena a descanso. <b>4</b> te aleja un poquito. <b>5</b> crea tensión y quiere volver al <b>1</b>.</p><p className="mt-1 text-white/80">Ejemplo: De La a Do, tocas <b>Fa (4) → Sol (5) → Do (1)</b> y suena bien, no brusco.</p></div>
           </div>
         )}
-        {(tab==="Calculadora" || tab==="Familia" || tab==="Ejercicios" || tab==="Buscador") && (<div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-sm text-white"><p className="font-extrabold text-yellow-400">{tab}</p><p className="mt-1 text-white/80">Ya viene, lo dejamos funcional en el siguiente paso.</p></div>)}
+        {(tab==="Familia" || tab==="Ejercicios" || tab==="Buscador") && (<div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-sm text-white"><p className="font-extrabold text-yellow-400">{tab}</p><p className="mt-1 text-white/80">Ya viene, lo dejamos funcional en el siguiente paso.</p></div>)}
       </div>
     </div>
   );
