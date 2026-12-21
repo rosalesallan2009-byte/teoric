@@ -116,7 +116,7 @@ export function ModosScreen(){
   const [transSeccion, setTransSeccion] = useState<string | null>(null);
   const [calcTransMenor, setCalcTransMenor] = useState(true);
   const [ejFiltro, setEjFiltro] = useState("Derecha");
-  const [ejSel, setEjSel] = useState<Ej | null>(null);
+  const [ejSel, setEjSel] = useState<Ej | null>(EJERCICIOS[0]);
   const [ejPuntos, setEjPuntos] = useState(0);
 
   const ivIdx = (hacia + 5) % 12;
@@ -203,6 +203,9 @@ export function ModosScreen(){
     localStorage.removeItem("teoric-ritmo-paso");
     navigate('piano');
   };
+
+  const ejListaFiltrada = EJERCICIOS.filter(e=> e.mano===ejFiltro);
+  const ejMostrar = ejSel && ejSel.mano===ejFiltro ? ejSel : ejListaFiltrada[0];
 
   return (
     <div>
@@ -375,44 +378,66 @@ export function ModosScreen(){
             <p className="mt-2 text-center text-xs text-white/50">1. Elige una mano • 2. Elige un ejercicio • 3. Mira cómo se hace</p>
             <div className="mt-2 flex flex-wrap justify-center gap-1.5">
               {["Derecha","Izquierda","Juntas"].map(f=>(
-                <button key={f} onClick={()=>{ setEjFiltro(f); setEjSel(null); }} className={ejFiltro===f ? "rounded-full bg-yellow-400 px-4 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-4 py-2 text-sm font-bold text-white"}>{f==="Derecha" ? "✋ Derecha" : f==="Izquierda" ? "🤚 Izquierda" : "🙌 Juntas"}</button>
+                <button key={f} onClick={()=>{ setEjFiltro(f); setEjSel(EJERCICIOS.find(e=>e.mano===f) || null); }} className={ejFiltro===f ? "rounded-full bg-yellow-400 px-4 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-4 py-2 text-sm font-bold text-white"}>{f==="Derecha" ? "✋ Derecha" : f==="Izquierda" ? "🤚 Izquierda" : "🙌 Juntas"}</button>
               ))}
             </div>
             <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-              {EJERCICIOS.filter(e=> e.mano===ejFiltro).map(e=>(
-                <button key={e.id} onClick={()=>setEjSel(e)} className={ejSel?.id===e.id ? "rounded-full bg-white px-3 py-2 text-sm font-extrabold text-black ring-2 ring-yellow-400" : "rounded-full bg-neutral-800 px-3 py-2 text-sm font-bold text-white"}>{e.titulo}</button>
+              {ejListaFiltrada.map(e=>(
+                <button key={e.id} onClick={()=>setEjSel(e)} className={ejMostrar?.id===e.id ? "rounded-full bg-white px-3 py-2 text-sm font-extrabold text-black ring-2 ring-yellow-400" : "rounded-full bg-neutral-800 px-3 py-2 text-sm font-bold text-white"}>{e.titulo}</button>
               ))}
             </div>
-            {!ejSel && (<p className="mt-4 text-center text-sm text-white/60">👆 Toca un ejercicio de arriba para ver cómo se hace paso a paso</p>)}
-            {ejSel && (
-              <div key={ejSel.id} className="mt-3 rounded-2xl bg-neutral-800/60 p-3">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-yellow-400 px-2 py-0.5 text-[11px] font-extrabold text-black">{ejSel.mano} • {ejSel.nivel}</span>
-                  <span className="text-xs text-white/50">⏱️ {ejSel.tiempo} • Dedos: {ejSel.dedos}</span>
+
+            {ejMostrar && (
+              <div key={ejMostrar.id} className="mt-3 space-y-3">
+                <div className="rounded-2xl bg-yellow-400 p-3 text-center">
+                  <p className="text-xs font-bold text-black/60">{ejMostrar.mano} • {ejMostrar.nivel} • ⏱️ {ejMostrar.tiempo}</p>
+                  <p className="text-xl font-extrabold text-black">{ejMostrar.titulo}</p>
+                  <p className="mt-1 text-sm font-bold text-black">Dedos: {ejMostrar.dedos}</p>
+                  <div className="mt-2 flex justify-center gap-2">
+                    <button onClick={()=>{ const midis = ejMostrar.notas.map(n=>EJ_NOTAS_MIDI[n] ?? 60); playSequence(midis, 0.6); }} className="rounded-full bg-black px-4 py-2 text-sm font-extrabold text-white">🔊 Escuchar</button>
+                    <button onClick={()=>setEjPuntos(p=>p+5)} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-black">✅ Lo practiqué +5</button>
+                  </div>
                 </div>
-                <p className="mt-2 text-xl font-extrabold text-white">{ejSel.titulo}</p>
-                <p className="mt-1 text-sm text-yellow-400"><b>¿Para qué sirve?</b> <span className="text-white/80">{ejSel.paraQue}</span></p>
-                <p className="mt-2 text-center text-lg font-extrabold text-yellow-400">{ejSel.notas.join(" - ")}</p>
-                <div className="mt-2 flex flex-wrap justify-center gap-2">
-                  <button onClick={()=>{ const midis = ejSel.notas.map(n=>EJ_NOTAS_MIDI[n] ?? 60); playSequence(midis, 0.6); }} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-black">🔊 Escuchar</button>
-                  <button onClick={()=>setEjPuntos(p=>p+5)} className="rounded-full bg-yellow-400 px-4 py-2 text-sm font-extrabold text-black">✅ Lo practiqué +5</button>
+
+                <div className="rounded-2xl bg-neutral-800 p-3 text-left">
+                  <p className="font-extrabold text-yellow-400">🎯 ¿Para qué sirve?</p>
+                  <p className="mt-1 text-sm text-white/80">{ejMostrar.paraQue}</p>
                 </div>
-                <div className="mt-3 rounded-xl bg-neutral-800 p-3 text-left text-sm text-white space-y-2">
-                  <div>
-                    <p className="font-extrabold text-yellow-400">Cómo se hace, paso a paso:</p>
-                    {ejSel.pasos.map((p,i)=>(<p key={i} className="mt-1 text-white/80">{p}</p>))}
+
+                <div className="rounded-2xl bg-neutral-800 p-3 text-left">
+                  <p className="font-extrabold text-yellow-400">🎵 Notas que tocas</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {ejMostrar.notas.map((n,i)=>(<span key={i} className="rounded-full bg-yellow-400 px-3 py-1.5 text-sm font-extrabold text-black">{n}</span>))}
                   </div>
-                  <div>
-                    <p className="font-extrabold text-yellow-400">Errores que te hacen mejorar si los corriges:</p>
-                    {ejSel.errores.map((er,i)=>(<p key={i} className="mt-1 text-white/80">❌ {er}</p>))}
+                  <p className="mt-2 text-center text-sm text-white/60">{ejMostrar.notas.join(" - ")}</p>
+                </div>
+
+                <div className="rounded-2xl bg-neutral-800 p-3 text-left">
+                  <p className="font-extrabold text-yellow-400">👣 Cómo se hace, paso a paso</p>
+                  <div className="mt-2 space-y-2">
+                    {ejMostrar.pasos.map((p,i)=>(
+                      <div key={i} className="flex gap-2 rounded-xl bg-neutral-900 p-2">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-yellow-400 text-xs font-extrabold text-black">{i+1}</span>
+                        <p className="text-sm text-white/80">{p.replace(/^\d+\.\s*/, "")}</p>
+                      </div>
+                    ))}
                   </div>
-                  <div className="rounded-xl bg-yellow-400/10 p-2">
-                    <p className="font-extrabold text-yellow-400">✅ Ya lo dominas cuando:</p>
-                    <p className="mt-1 text-white/80">{ejSel.logro}</p>
+                </div>
+
+                <div className="rounded-2xl bg-neutral-800 p-3 text-left">
+                  <p className="font-extrabold text-red-400">❌ Errores que te hacen mejorar si los corriges</p>
+                  <div className="mt-2 space-y-1.5">
+                    {ejMostrar.errores.map((er,i)=>(<p key={i} className="rounded-xl bg-red-500/10 p-2 text-sm text-white/80">❌ {er}</p>))}
                   </div>
+                </div>
+
+                <div className="rounded-2xl bg-yellow-400/15 p-3 text-left ring-1 ring-yellow-400">
+                  <p className="font-extrabold text-yellow-400">✅ Ya lo dominas cuando:</p>
+                  <p className="mt-1 text-sm text-white/80">{ejMostrar.logro}</p>
                 </div>
               </div>
             )}
+
             <div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white">
               <p className="font-extrabold text-yellow-400">¿Cómo practicar? Método 3 velocidades</p>
               <p className="mt-1 text-white/80"><b>1. Lento (40%):</b> cada mano sola, sin errores.</p>
