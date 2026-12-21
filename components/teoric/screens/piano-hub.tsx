@@ -78,7 +78,6 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
   const [bien, setBien] = useState(false)
   const [terminado, setTerminado] = useState(false)
   const yaAvanceRef = useRef(false)
-  const yaTocoSoloRef = useRef(false)
 
   const claveDeMidi = (midi:number) => {
     const nota = ORDEN[midi % 12]
@@ -104,17 +103,13 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
     })
   }
 
+  // SIN AUTOPLAY: solo carga la progresión, NO la toca sola
+  // Solo suena cuando tú le picas a Escuchar o a Practicar
   useEffect(()=>{
     try{
       const p = JSON.parse(localStorage.getItem("teoric-progresion") || "[]")
-      if (Array.isArray(p) && p.length > 0){
-        setProgresion(p)
-        if (!yaTocoSoloRef.current){
-          yaTocoSoloRef.current = true
-          localStorage.removeItem("teoric-autoplay")
-          setTimeout(()=>tocarProgresionCompleta(p), 800)
-        }
-      }
+      if (Array.isArray(p) && p.length > 0) setProgresion(p)
+      localStorage.removeItem("teoric-autoplay")
     }catch{}
     return ()=>{ timersRef.current.forEach(t=>clearTimeout(t)) }
   },[])
