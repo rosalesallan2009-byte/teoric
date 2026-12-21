@@ -9,8 +9,8 @@ import { playChord } from '@/lib/audio'
 import { btn } from '../ui'
 import { PianoKeyboard } from '../piano-keyboard'
 
-const START = 48
-const END = 71
+const START = 60
+const END = 72
 
 function aIngles(ch:string){
   const c = ch.trim();
