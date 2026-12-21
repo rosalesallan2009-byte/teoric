@@ -12,11 +12,13 @@ function midiDeNota(nota:string, octava:number){
   return 12 * (octava + 1) + orden.indexOf(nota)
 }
 function midiDeAcorde(codigo:string){
+  const c = codigo.trim()
   const raices = ["C#","Eb","F#","Ab","Bb","C","D","E","F","G","A","B"]
-  let idx = 0; let resto = codigo
-  for (const r of raices){ if (codigo.startsWith(r)){ const mapa: Record<string,number> = { C:0,"C#":1,D:2,Eb:3,E:4,F:5,"F#":6,G:7,Ab:8,A:9,Bb:10,B:11 }; idx = mapa[r] ?? 0; resto = codigo.slice(r.length); break; } }
+  let idx = 0; let resto = c
+  for (const r of raices){ if (c.startsWith(r)){ const mapa: Record<string,number> = { C:0,"C#":1,D:2,Eb:3,E:4,F:5,"F#":6,G:7,Ab:8,A:9,Bb:10,B:11 }; idx = mapa[r] ?? 0; resto = c.slice(r.length); break; } }
   const esMenor = resto.startsWith("m") && !resto.startsWith("maj")
   const base = esMenor ? [0,3,7] : [0,4,7]
+  // Em = 64,67,71 | C = 60,64,67 | G = 67,71,74 | D = 62,66,69
   return base.map(s=> 60 + ((idx + s) % 12))
 }
 function detectarAcorde(notas:string[]){
@@ -43,19 +45,37 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
   const [octava] = useState(4)
   const ultimaRef = useRef("")
   const sonandoRef = useRef(false)
+  const timersRef = useRef<number[]>([])
+
+  const tocarProgresionCompleta = (lista:string[]) => {
+    timersRef.current.forEach(t=>clearTimeout(t))
+    timersRef.current = []
+    lista.forEach((c, i)=>{
+      const t = window.setTimeout(()=>{
+        setSonando(c)
+        try{ playChord(midiDeAcorde(c)) }catch{}
+        if (i === lista.length - 1){
+          const t2 = window.setTimeout(()=>setSonando(""), 1300)
+          timersRef.current.push(t2)
+        }
+      }, i * 1300)
+      timersRef.current.push(t)
+    })
+  }
 
   useEffect(()=>{
     try{
       const p = JSON.parse(localStorage.getItem("teoric-progresion") || "[]")
-      if (Array.isArray(p) && p.length > 0) setProgresion(p)
-      if (localStorage.getItem("teoric-autoplay") === "1"){
-        localStorage.removeItem("teoric-autoplay")
-        if (p.length > 0){
-          setSonando(p[0])
-          try{ playChord(midiDeAcorde(p[0])) }catch{}
+      if (Array.isArray(p) && p.length > 0){
+        setProgresion(p)
+        if (localStorage.getItem("teoric-autoplay") === "1"){
+          localStorage.removeItem("teoric-autoplay")
+          // ARREGLADO: toca TODA la progresión, no solo el primer acorde
+          setTimeout(()=>tocarProgresionCompleta(p), 600)
         }
       }
     }catch{}
+    return ()=>{ timersRef.current.forEach(t=>clearTimeout(t)) }
   },[])
 
   const claveDe = (nota:string, oct:number) => nota + "-" + oct
@@ -86,18 +106,15 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
     try { playChord(seleccionadas.map(s=>{ const [n,o]=s.split("-"); return midiDeNota(n, Number(o)) })) } catch {}
   }
   const escucharProgresion = () => {
-    progresion.forEach((c, i)=>{
-      setTimeout(()=>{
-        setSonando(c)
-        try{ playChord(midiDeAcorde(c)) }catch{}
-      }, i * 700)
-    })
+    tocarProgresionCompleta(progresion)
   }
   const practicarProgresion = () => {
-    escucharProgresion()
+    tocarProgresionCompleta(progresion)
   }
   const quitarProgresion = () => {
+    timersRef.current.forEach(t=>clearTimeout(t))
     setProgresion([])
+    setSonando("")
     localStorage.removeItem("teoric-progresion")
   }
 
