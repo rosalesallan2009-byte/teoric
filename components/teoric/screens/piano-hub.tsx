@@ -101,12 +101,9 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
     localStorage.removeItem("teoric-progresion")
   }
 
-  // TU PIANO: 10 blancas, Do a Mi, como el de Inicio
-  const teclasBlancas: { nota:string, oct:number }[] = [
-    { nota:"C", oct:4 }, { nota:"D", oct:4 }, { nota:"E", oct:4 }, { nota:"F", oct:4 },
-    { nota:"G", oct:4 }, { nota:"A", oct:4 }, { nota:"B", oct:4 },
-    { nota:"C", oct:5 }, { nota:"D", oct:5 }, { nota:"E", oct:5 },
-  ]
+  // ORIGINAL: 14 blancas, 2 octavas, sin nombres
+  const teclasBlancas: { nota:string, oct:number }[] = []
+  for (let o = 0; o < 2; o++){ for (const n of BLANCAS) teclasBlancas.push({ nota: n, oct: octava + o }) }
   const acorde = detectarAcorde(notasSolo)
 
   return (
@@ -171,11 +168,7 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
           >
             {teclasBlancas.map((t, i) => {
               const activa = seleccionadas.includes(claveDe(t.nota, t.oct))
-              return (
-                <button key={i} data-nota={t.nota} data-octava={t.oct} className={`relative flex h-[240px] flex-1 flex-col items-center justify-end rounded-b-[16px] border border-black pb-2 ${activa ? "bg-yellow-300" : "bg-white"}`} style={{ touchAction: 'none' }}>
-                  <span className="text-[11px] font-bold text-black/60">{NOMBRE[t.nota]}</span>
-                </button>
-              )
+              return <button key={i} data-nota={t.nota} data-octava={t.oct} className={`relative h-[240px] flex-1 rounded-b-[16px] border border-black ${activa ? "bg-yellow-300" : "bg-white"}`} style={{ touchAction: 'none' }} />
             })}
             <div className="pointer-events-none absolute inset-0 flex px-1">
               {teclasBlancas.map((t, i) => {
@@ -183,9 +176,7 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
                 return (
                   <div key={i} className="relative flex-1">
                     {negra && i < teclasBlancas.length - 1 && (
-                      <button data-nota={negra} data-octava={t.oct} className={`pointer-events-auto absolute -right-[18px] top-0 z-10 flex h-[140px] w-[36px] flex-col items-center justify-end rounded-b-[12px] pb-1.5 ${seleccionadas.includes(claveDe(negra, t.oct)) ? "bg-yellow-400" : "bg-neutral-900"}`} style={{ touchAction: 'none' }}>
-                        <span className="text-[8px] font-bold text-white/80">{NOMBRE[negra]}</span>
-                      </button>
+                      <button data-nota={negra} data-octava={t.oct} className={`pointer-events-auto absolute -right-[18px] top-0 z-10 h-[140px] w-[36px] rounded-b-[12px] ${seleccionadas.includes(claveDe(negra, t.oct)) ? "bg-yellow-400" : "bg-neutral-900"}`} style={{ touchAction: 'none' }} />
                     )}
                   </div>
                 )
@@ -197,4 +188,25 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
 
           <div className="mt-4 flex gap-3">
             <button onClick={escucharSeleccion} className="flex-1 rounded-[24px] border-[3px] border-black/20 bg-yellow-200 py-4 text-[20px] font-bold text-black/50 flex items-center justify-center gap-2">🔊 Escuchar</button>
-           
+            <button onClick={()=>setSeleccionadas([])} className="flex-1 rounded-[24px] bg-neutral-500 py-4 text-[20px] font-bold text-white flex items-center justify-center gap-2">◇ Limpiar</button>
+          </div>
+        </>
+      )}
+
+      {tabActiva === 'escalas' && (
+        <div className="mt-4 rounded-[24px] border-[3px] border-black bg-white p-4">
+          <p className="text-xl font-extrabold">Piano y escalas</p>
+          <p className="mt-1 text-sm text-black/60">Próximamente: practica escalas con el mismo piano. Por ahora usa Detector.</p>
+          <button onClick={()=>setTabActiva('detector')} className="mt-3 rounded-full bg-black px-4 py-2 text-sm font-bold text-white">Ir a Detector</button>
+        </div>
+      )}
+      {tabActiva === 'hoja' && (
+        <div className="mt-4 rounded-[24px] border-[3px] border-black bg-white p-4">
+          <p className="text-xl font-extrabold">Hoja con puntos</p>
+          <p className="mt-1 text-sm text-black/60">Próximamente: partitura con puntos. Por ahora usa Detector.</p>
+          <button onClick={()=>setTabActiva('detector')} className="mt-3 rounded-full bg-black px-4 py-2 text-sm font-bold text-white">Ir a Detector</button>
+        </div>
+      )}
+    </div>
+  )
+}
