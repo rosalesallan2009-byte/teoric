@@ -54,7 +54,7 @@ type Practice = {
   onEmpezar: () => void;
 } | null;
 
-export function ChordDetector({ expected, onCorrect, practice }: { expected?: string | null; onCorrect?: () => void; practice?: Practice }) {
+export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expected?: string | null; onCorrect?: () => void; practice?: Practice; autoLit?: number[] }) {
   const [keys, setKeys] = useState<number[]>([])
   const result = detectChord(keys)
   const yaAviso = useRef<string | null>(null)
@@ -92,6 +92,9 @@ export function ChordDetector({ expected, onCorrect, practice }: { expected?: st
     playChord(next)
   }
 
+  // TECLAS PRENDIDAS = las que tocas tú + las que suenan solas desde Modos / Cambiar
+  const litKeys = [...new Set([...keys, ...(autoLit ?? [])])]
+
   return (
     <>
       <header className="flex flex-col gap-1">
@@ -99,9 +102,7 @@ export function ChordDetector({ expected, onCorrect, practice }: { expected?: st
         <p className="leading-relaxed text-muted-foreground">Presiona teclas y te digo qué acorde formaste.</p>
       </header>
 
-      {/* CAJITA DOBLE: Toca + Estás tocando, pegada encima del piano */}
       <section aria-live="polite" className="sticky top-2 z-10 grid grid-cols-2 overflow-hidden rounded-2xl border-2 border-foreground shadow-block">
-        {/* Izquierda: Lo que tienes que tocar */}
         <div className="bg-yellow-400 p-3 text-black">
           {practice?.activo && practice.actual ? (
             <>
@@ -124,7 +125,6 @@ export function ChordDetector({ expected, onCorrect, practice }: { expected?: st
           )}
         </div>
 
-        {/* Derecha: Lo que estás tocando */}
         <div className={cn("p-3", result.kind === 'chord' ? 'bg-primary text-black' : 'bg-card')}>
           <p className="text-[11px] font-bold opacity-70">Estás tocando</p>
           {result.kind === 'empty' && (
@@ -159,7 +159,7 @@ export function ChordDetector({ expected, onCorrect, practice }: { expected?: st
         Teclas: {keys.length ? keys.map((k) => SHARP_ES[k % 12]).join(' - ') : 'ninguna'}
       </p>
 
-      <PianoKeyboard start={START} end={END} lit={keys} onKey={toggle} size="lg" />
+      <PianoKeyboard start={START} end={END} lit={litKeys} onKey={toggle} size="lg" />
 
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={() => playChord(keys)} disabled={!keys.length} className={btn('yellow', 'lg')}>
