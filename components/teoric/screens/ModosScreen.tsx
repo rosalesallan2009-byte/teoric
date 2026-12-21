@@ -1,233 +1,100 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
-import { cn } from '@/lib/utils'
-import { href } from '@/lib/router'
-import { ChordDetector } from './chord-detector'
-import { ScalePiano } from './scale-piano'
-import { DotSheet } from './dot-sheet'
-import { playChord } from '@/lib/audio'
-import { PianoKeyboard, rangeFor } from './piano-keyboard'
+import { useState } from 'react'
+import { navigate } from '@/lib/router'
 
-const TABS = [
-  { id: 'detector', label: 'Detector de acordes', to: 'piano' },
-  { id: 'escala', label: 'Piano y escalas', to: 'piano/escala' },
-  { id: 'hoja', label: 'Hoja con puntos', to: 'piano/hoja' },
-]
+const NOTAS = ["Do","Do#","Re","Mib","Mi","Fa","Fa#","Sol","Lab","La","Sib","Si"];
 
-const NOMBRE: Record<string,string> = { C:"Do", "C#":"Do#", D:"Re", Eb:"Mi♭", E:"Mi", F:"Fa", "F#":"Fa#", G:"Sol", Ab:"La♭", A:"La", Bb:"Si♭", B:"Si" };
-const CROM = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+const PROGRESIONES: Record<string, string[][]> = {
+  "Todos": [["C","G","Am","F"],["Am","F","C","G"],["G","Em","C","D"],["C","Am","F","G"],["F","C","G","Am"],["D","A","Bm","G"],["Em","C","G","D"],["G","C","Em","D"],["C","F","Am","G"],["A","F#m","D","E"],["Bm","G","D","A"],["E","C#m","A","B"]],
+  "Feliz": [["C","G","Am","F"],["C","F","G","C"],["G","D","Em","C"],["C","Am","F","G"],["F","G","C","Am"],["D","G","Bm","A"],["G","C","D","G"],["C","G","F","C"],["A","D","E","A"],["E","A","B","E"]],
+  "Triste": [["Am","F","C","E"],["Am","Dm","E","Am"],["Am","F","C","G"],["Em","C","G","D"],["Cm","Ab","Eb","Bb"],["Dm","Bb","F","A"],["F#m","D","A","E"],["Bm","G","D","A"],["Am","Em","F","E"],["Gm","Eb","Bb","F"]],
+  "Épica": [["C","G","Am","F"],["F","G","Em","Am"],["C","Am","F","G"],["G","Em","C","D"],["D","Bm","G","A"],["A","E","F#m","D"],["E","C#m","A","B"],["F","C","Dm","Bb"],["Bb","F","Gm","Eb"],["C","G","F","G"]],
+  "Oscura": [["Am","F","E","Am"],["Dm","Bb","F","C"],["Em","C","B","Em"],["Am","Dm","E","Am"],["F#m","D","A","C#"],["Bm","G","F#","Bm"],["Cm","Ab","G","Cm"],["Dm","C","Bb","A"],["Gm","Eb","D","Gm"],["Am","G","F","E"]],
+  "Famosas": [["C","G","Am","F"],["G","D","Em","C"],["A","E","F#m","D"],["D","A","Bm","G"],["E","B","C#m","A"],["F","C","Dm","Bb"],["Bb","F","Gm","Eb"],["G","Em","C","D"],["C","Am","F","G"],["Am","F","C","G"]],
+};
 
-function aIngles(ch:string){
-  const c = ch.trim();
-  const mapa:Record<string,string> = { Sol:"G", Do:"C", Re:"D", Mi:"E", Fa:"F", La:"A", Si:"B" };
-  for(const esp of ["Sol","Do","Re","Mi","Fa","La","Si"]){
-    if(c.startsWith(esp)) return mapa[esp] + c.slice(esp.length);
-  }
-  return c;
+function notasDe(id:string){
+  const mapa: Record<string,string> = { C:"Do - Mi - Sol", G:"Sol - Si - Re", Am:"La - Do - Mi", F:"Fa - La - Do", D:"Re - Fa# - La", Em:"Mi - Sol - Si", E:"Mi - Sol# - Si", A:"La - Do# - Mi", "F#m":"Fa# - La - Do#", Dm:"Re - Fa - La", Bb:"Sib - Re - Fa", Bm:"Si - Re - Fa#", "C#m":"Do# - Mi - Sol#", B:"Si - Re# - Fa#", Cm:"Do - Mib - Sol", Ab:"Lab - Do - Mib", Eb:"Mib - Sol - Sib", Gm:"Sol - Sib - Re", "F#":"Fa# - La# - Do#", "C#":"Do# - Fa - Sol#" };
+  return mapa[id] || "";
 }
 
-function notasDeAcorde(ch:string){
-  ch = aIngles(ch);
-  let root = ch.slice(0,1);
-  let resto = ch.slice(1);
-  if(resto.startsWith("#")||resto.startsWith("b")){ root+=resto[0]; resto=resto.slice(1); }
-  const alias:Record<string,string>={ "Db":"C#","Eb":"Eb","Gb":"F#","Ab":"Ab","Bb":"Bb" };
-  const rootNorm = alias[root]||root;
-  const ri = CROM.indexOf(rootNorm);
-  if(ri===-1) return [];
-  let pat=[0,4,7];
-  const r=resto.toLowerCase();
-  if(r==="m"||r==="min"||r==="-") pat=[0,3,7];
-  else if(r==="maj7") pat=[0,4,7,11];
-  else if(r==="m7"||r==="min7") pat=[0,3,7,10];
-  else if(r==="7"||r==="dom7") pat=[0,4,7,10];
-  else if(r==="dim"||r==="°"||r==="o") pat=[0,3,6];
-  else if(r==="aug"||r==="+") pat=[0,4,8];
-  else if(r==="sus2") pat=[0,2,7];
-  else if(r==="sus4"||r==="sus") pat=[0,5,7];
-  else if(r==="add9"||r==="add2") pat=[0,4,7,14];
-  else if(r==="9") pat=[0,4,7,10,14];
-  else if(r==="6") pat=[0,4,7,9];
-  else if(r==="m7b5") pat=[0,3,6,10];
-  return pat.map(s=>NOMBRE[CROM[(ri+s)%12]]);
+function notasCambiar(nombre:string){
+  const mapa: Record<string,string> = { Do:"Do - Mi - Sol", "Do#":"Do# - Fa - Sol#", Re:"Re - Fa# - La", Mib:"Mib - Sol - Sib", Mi:"Mi - Sol# - Si", Fa:"Fa - La - Do", "Fa#":"Fa# - La# - Do#", Sol:"Sol - Si - Re", Lab:"Lab - Do - Mib", La:"La - Do# - Mi", Sib:"Sib - Re - Fa", Si:"Si - Re# - Fa#", Dom:"Do - Mib - Sol", "Do#m":"Do# - Mi - Sol#", Rem:"Re - Fa - La", Mibm:"Mib - Solb - Sib", Mim:"Mi - Sol - Si", Fam:"Fa - Lab - Do", "Fa#m":"Fa# - La - Do#", Solm:"Sol - Sib - Re", Labm:"Lab - Sib - Mib", Lam:"La - Do - Mi", Sibm:"Sib - Reb - Fa", Sim:"Si - Re - Fa#" };
+  return mapa[nombre] || "";
 }
 
-function midiDeAcorde(ch:string){
-  ch = aIngles(ch);
-  let root = ch.slice(0,1);
-  let resto = ch.slice(1);
-  if(resto.startsWith("#")||resto.startsWith("b")){ root+=resto[0]; resto=resto.slice(1); }
-  const alias:Record<string,string>={ "Db":"C#","Eb":"Eb","Gb":"F#","Ab":"Ab","Bb":"Bb" };
-  const rootNorm = alias[root]||root;
-  const ri = CROM.indexOf(rootNorm);
-  if(ri===-1) return [];
-  let pat=[0,4,7];
-  const r=resto.toLowerCase();
-  if(r==="m"||r==="min"||r==="-") pat=[0,3,7];
-  else if(r==="maj7") pat=[0,4,7,11];
-  else if(r==="m7"||r==="min7") pat=[0,3,7,10];
-  else if(r==="7"||r==="dom7") pat=[0,4,7,10];
-  else if(r==="dim"||r==="°"||r==="o") pat=[0,3,6];
-  else if(r==="aug"||r==="+") pat=[0,4,8];
-  else if(r==="sus2") pat=[0,2,7];
-  else if(r==="sus4"||r==="sus") pat=[0,5,7];
-  else if(r==="add9"||r==="add2") pat=[0,4,7,14];
-  else if(r==="9") pat=[0,4,7,10,14];
-  else if(r==="6") pat=[0,4,7,9];
-  else if(r==="m7b5") pat=[0,3,6,10];
-  const base = 60 + ri;
-  return pat.map(s=> base + s);
+function aCodigoPiano(nombre:string){
+  const mapa: Record<string,string> = { Do:"C", "Do#":"C#", Re:"D", Mib:"Eb", Mi:"E", Fa:"F", "Fa#":"F#", Sol:"G", Lab:"Ab", La:"A", Sib:"Bb", Si:"B", Dom:"Cm", "Do#m":"C#m", Rem:"Dm", Mibm:"Ebm", Mim:"Em", Fam:"Fm", "Fa#m":"F#m", Solm:"Gm", Labm:"Abm", Lam:"Am", Sibm:"Bbm", Sim:"Bm" };
+  return mapa[nombre] || nombre;
 }
 
-export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams }) {
-  const active = TABS.some((t) => t.id === tab) ? tab : 'detector'
-  const [prog, setProg] = useState<string[] | null>(null)
-  const [practicando, setPracticando] = useState(false)
-  const [paso, setPaso] = useState(0)
-  const [terminado, setTerminado] = useState(false)
-  const [bien, setBien] = useState(false)
-  const [sonando, setSonando] = useState(-1)
-  const [sonandoMidis, setSonandoMidis] = useState<number[]>([])
-  const yaAvance = useRef(false)
-  const yaAuto = useRef(false)
-  const timers = useRef<number[]>([])
-
-  const leer = () => {
-    try {
-      const raw = localStorage.getItem("teoric-progresion")
-      if (raw) {
-        const p = JSON.parse(raw)
-        if (Array.isArray(p) && p.length > 0) setProg(p)
-      }
-    } catch {}
-  }
-  useEffect(() => {
-    leer()
-    const onFocus = () => leer()
-    const onStorage = () => leer()
-    window.addEventListener("focus", onFocus)
-    window.addEventListener("storage", onStorage)
-    const id = setInterval(leer, 500)
-    return () => {
-      window.removeEventListener("focus", onFocus)
-      window.removeEventListener("storage", onStorage)
-      clearInterval(id)
-      timers.current.forEach(t => clearTimeout(t))
-    }
-  }, [])
-
-  // VELOCIDAD: 1600ms entre acordes - ni rápida ni lenta
-  const tocarSecuencia = (lista: string[]) => {
-    timers.current.forEach(t => clearTimeout(t))
-    timers.current = []
-    lista.forEach((ch, i) => {
-      const midis = midiDeAcorde(ch)
-      const t1 = window.setTimeout(() => {
-        setSonando(i)
-        setSonandoMidis(midis)
-        playChord(midis)
-      }, 700 + i * 1600)
-      const t2 = window.setTimeout(() => {
-        setSonando(-1)
-        setSonandoMidis([])
-      }, 700 + i * 1600 + 1100)
-      timers.current.push(t1, t2)
-    })
-  }
-
-  // AUTOPLAY: si viene de Modos / Cambiar, toca solo los 3 acordes
-  useEffect(() => {
-    if (!prog || prog.length === 0 || yaAuto.current) return
-    if (localStorage.getItem("teoric-autoplay") !== "1") return
-    yaAuto.current = true
-    localStorage.removeItem("teoric-autoplay")
-    tocarSecuencia(prog)
-  }, [prog])
-
-  const tocarDeNuevo = () => {
-    if (!prog) return
-    tocarSecuencia(prog)
-  }
-
-  const empezarPractica = () => { setPracticando(true); setPaso(0); setTerminado(false); setBien(false); yaAvance.current = false; }
-
-  const cuandoCorrecto = () => {
-    if (!practicando || yaAvance.current) return;
-    yaAvance.current = true;
-    setBien(true);
-    setTimeout(() => {
-      setBien(false);
-      yaAvance.current = false;
-      if (paso + 1 >= (prog?.length || 0)) { setTerminado(true); setPracticando(false); }
-      else setPaso(paso + 1);
-    }, 1200);
-  }
-
-  const actual = prog ? prog[paso] : null;
-  const rangoPreview = sonandoMidis.length > 0 ? rangeFor(sonandoMidis, 1) : null;
-
+export function ModosScreen(){
+  const [tab, setTab] = useState("Generador");
+  const [filtro, setFiltro] = useState("Todos");
+  const [prog, setProg] = useState<string[]>(["C","G","Am","F"]);
+  const [desde, setDesde] = useState(7);
+  const [hacia, setHacia] = useState(0);
+  const [menor, setMenor] = useState(false);
+  const ivIdx = (hacia + 5) % 12;
+  const vIdx = (hacia + 7) % 12;
+  const ivNombre = NOTAS[ivIdx] + (menor ? "m" : "");
+  const vNombre = NOTAS[vIdx];
+  const destinoNombre = NOTAS[hacia] + (menor ? "m" : "");
+  const origenNombre = NOTAS[desde] + (menor ? "m" : "");
+  const copiarCambiar = () => { navigator.clipboard.writeText(`${ivNombre} - ${vNombre} - ${destinoNombre}`); alert("Copiado: " + ivNombre + " - " + vNombre + " - " + destinoNombre); };
+  const usarEnPianoCambiar = () => { const acordesPiano = [aCodigoPiano(ivNombre), aCodigoPiano(vNombre), aCodigoPiano(destinoNombre)]; localStorage.setItem("teoric-progresion", JSON.stringify(acordesPiano)); localStorage.setItem("teoric-autoplay", "1"); navigate('piano'); };
+  const generarCon = (f:string, actual:string[] = prog) => { const lista = PROGRESIONES[f] || PROGRESIONES["Todos"]; const actualStr = actual.join("-"); let opciones = lista.filter(p => p.join("-") !== actualStr); if (opciones.length === 0) opciones = lista; const nueva = opciones[Math.floor(Math.random() * opciones.length)]; setProg([...nueva]); };
+  const generar = () => generarCon(filtro);
+  const usarEnPiano = () => { localStorage.setItem("teoric-progresion", JSON.stringify(prog)); localStorage.setItem("teoric-autoplay", "1"); navigate('piano'); };
+  const copiarProg = () => { navigator.clipboard.writeText(prog.join(" - ")); alert("Copiado: " + prog.join(" - ")); };
   return (
-    <>
-      <nav aria-label="Herramientas de piano" className="grid grid-cols-3 gap-1 rounded-xl border-2 border-foreground bg-card p-1">
-        {TABS.map((t) => (
-          <a key={t.id} href={href(t.to)} aria-current={active === t.id ? 'page' : undefined} className={cn('flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-bold leading-tight sm:text-sm', active === t.id ? 'bg-secondary text-secondary-foreground' : '')}>
-            {t.label}
-          </a>
-        ))}
-      </nav>
-
-      {prog && prog.length > 0 && !practicando && !terminado && active === 'detector' && (
-        <div className="mt-3 rounded-xl border-2 border-yellow-400 bg-yellow-100 p-3 text-center">
-          <p className="text-sm font-bold text-black">🎹 Desde Modos, toca: {prog.join(" - ")}</p>
-          <p className="text-xs text-black/70">{sonando >= 0 ? `🔊 Sonando: ${NOMBRE[aIngles(prog[sonando])] || prog[sonando]} — ${notasDeAcorde(prog[sonando]).join(" - ")}` : "Toca esos acordes en el piano de abajo, uno por uno"}</p>
-
-          {/* PROGRESO DE COLORES: cual va sonando */}
-          <div className="mt-2 flex justify-center gap-1.5">
-            {prog.map((ch, i) => (
-              <span key={i} className={cn("rounded-full px-3 py-1 text-xs font-extrabold", i === sonando ? "bg-yellow-400 text-black ring-2 ring-black" : i < sonando || (sonando === -1 && i === 0) ? "bg-white text-black border border-black/20" : "bg-white/60 text-black/50")}>
-                {NOMBRE[aIngles(ch)] || ch}
-              </span>
-            ))}
-          </div>
-
-          <div className="mt-2 flex justify-center gap-2">
-            <button onClick={tocarDeNuevo} className="rounded-full bg-black px-4 py-2 text-xs font-bold text-white">🔊 Escuchar de nuevo</button>
-            <button onClick={empezarPractica} className="rounded-full bg-black px-4 py-2 text-xs font-bold text-white">▶ Practicar progresión</button>
-            <button onClick={() => { localStorage.removeItem("teoric-progresion"); localStorage.removeItem("teoric-autoplay"); setProg(null); yaAuto.current = false; setSonando(-1); setSonandoMidis([]); }} className="rounded-full bg-white px-4 py-2 text-xs font-bold text-black border-2 border-black">✖️ Quitar</button>
-          </div>
+    <div>
+      <h1 className="text-2xl font-extrabold px-1">Modos</h1>
+      <p className="px-1 text-sm text-muted-foreground">Genera ideas para tus canciones</p>
+      <div className="mt-3 rounded-[28px] bg-neutral-900 p-3">
+        <div className="flex flex-wrap justify-center gap-1">
+          {["Generador","De Paso • 50","Cambiar"].map(t=>{ const real = t.startsWith("Generador") ? "Generador" : t.startsWith("De Paso") ? "De Paso" : "Cambiar"; return <button key={t} onClick={()=>setTab(real)} className={tab===real ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full px-3 py-2 text-sm font-bold text-white"}>{t}</button> })}
         </div>
-      )}
-
-      {/* TECLAS QUE SE PRENDEN DE COLOR MIENTRAS SUENA */}
-      {sonando >= 0 && rangoPreview && (
-        <div className="mt-3 rounded-xl border-2 border-yellow-400 bg-yellow-50 p-2">
-          <p className="mb-1 text-center text-xs font-extrabold text-black">👀 Mira: {NOMBRE[aIngles(prog![sonando])] || prog![sonando]} — {notasDeAcorde(prog![sonando]).join(" - ")}</p>
-          <PianoKeyboard start={rangoPreview.start} end={rangoPreview.end} lit={sonandoMidis} showAllNames size="sm" />
+        <div className="mt-2 flex flex-wrap justify-center gap-1">
+          {["Calculadora","Familia","Ejercicios"].map(t=>(<button key={t} onClick={()=>setTab(t)} className={tab===t ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full px-3 py-2 text-sm font-bold text-white"}>{t==="Calculadora" ? "🧮 Calculadora" : t==="Familia" ? "👨‍👩‍👧 Familia" : "✍️ Ejercicios"}</button>))}
         </div>
-      )}
-
-      {active === 'detector' && (
-        <ChordDetector
-          expected={practicando ? actual : null}
-          onCorrect={cuandoCorrecto}
-          practice={prog ? {
-            activo: practicando,
-            paso,
-            total: prog.length,
-            actual,
-            notas: actual ? notasDeAcorde(actual) : [],
-            bien,
-            terminado,
-            prog,
-            onEscuchar: () => { if (actual) playChord(midiDeAcorde(actual)) },
-            onSalir: () => setPracticando(false),
-            onEmpezar: empezarPractica,
-          } : null}
-        />
-      )}
-      {active === 'escala' && <ScalePiano key={params.get('tono') ?? ''} initialTone={Number(params.get('tono') ?? 0)} />}
-      {active === 'hoja' && <DotSheet />}
-    </>
-  )
+        <div className="mt-1 flex justify-center"><button onClick={()=>setTab("Buscador")} className={tab==="Buscador" ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full px-3 py-2 text-sm font-bold text-white"}>🔍 Buscador</button></div>
+        {tab==="Generador" && (
+          <div className="mt-3">
+            <div className="flex flex-wrap justify-center gap-2">{["Todos","Feliz","Triste","Épica","Oscura","Famosas"].map(f=>(<button key={f} onClick={()=>{ setFiltro(f); generarCon(f); }} className={filtro===f ? "rounded-full bg-yellow-400 px-4 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-4 py-2 text-sm font-bold text-white"}>{f}</button>))}</div>
+            <div key={prog.join("-")} style={{ animation: "none", transition: "none" }}>
+              <p className="mt-4 text-center text-2xl font-extrabold text-yellow-400">{prog.join(" - ")}</p>
+              <div className="mt-3 rounded-2xl bg-neutral-800/60 p-3 space-y-2">{prog.map((c,i)=>(<div key={i + "-" + c} className="flex items-center gap-3"><span className="w-16 rounded-full bg-yellow-400 py-1.5 text-center text-sm font-extrabold text-black">{c}</span><span className="text-sm text-white/80">{notasDe(c)}</span></div>))}</div>
+            </div>
+            <button onClick={generar} className="mx-auto mt-4 flex rounded-full bg-yellow-400 px-6 py-3 font-extrabold text-black">🎲 Generar • {filtro}</button>
+            <div className="mt-3 flex justify-center gap-2"><button onClick={usarEnPiano} className="rounded-full bg-white px-4 py-2.5 text-sm font-extrabold text-black">🎹 Usar en Piano</button><button onClick={copiarProg} className="rounded-full bg-neutral-800 px-4 py-2.5 text-sm font-extrabold text-white">📋 Copiar</button><button className="rounded-full bg-neutral-800 px-3 py-2.5 text-white">🤍</button></div>
+            <p className="mt-2 text-center text-xs text-white/50">Usar en Piano te lleva al Piano para tocarla</p>
+          </div>
+        )}
+        {tab==="Cambiar" && (
+          <div className="mt-3">
+            <p className="font-extrabold text-white">Estoy en:</p>
+            <div className="mt-2 grid grid-cols-6 gap-1.5">{NOTAS.map((n,i)=>(<button key={n} onClick={()=>setDesde(i)} className={desde===i ? "rounded-xl bg-yellow-400 py-2 text-sm font-extrabold text-black" : "rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>))}</div>
+            <p className="mt-3 font-extrabold text-white">Me quiero ir a:</p>
+            <div className="mt-2 grid grid-cols-6 gap-1.5">{NOTAS.map((n,i)=>(<button key={n} onClick={()=>setHacia(i)} className={hacia===i ? "rounded-xl bg-yellow-400 py-2 text-sm font-extrabold text-black" : "rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>))}</div>
+            <p className="mt-3 font-extrabold text-white">¿Mayor o menor?</p>
+            <div className="mt-2 grid grid-cols-2 gap-2"><button onClick={()=>setMenor(false)} className={!menor ? "rounded-full bg-yellow-400 py-2.5 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 py-2.5 text-sm font-bold text-white"}>Mayor</button><button onClick={()=>setMenor(true)} className={menor ? "rounded-full bg-yellow-400 py-2.5 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 py-2.5 text-sm font-bold text-white"}>Menor</button></div>
+            <p className="mt-4 text-center text-xs font-bold text-white/60">De {origenNombre} a {destinoNombre}, toca:</p>
+            <p className="mt-1 text-center text-2xl font-extrabold text-yellow-400">{ivNombre} → {vNombre} → {destinoNombre}</p>
+            <div className="mt-3 rounded-2xl bg-neutral-800/60 p-3 space-y-2">
+              <div className="flex items-center justify-between"><div className="flex items-center gap-3"><span className="w-16 rounded-full bg-yellow-400 py-1.5 text-center text-sm font-extrabold text-black">{ivNombre}</span><span className="text-sm text-white/80">{notasCambiar(ivNombre)}</span></div><span className="rounded-full bg-white px-2 py-0.5 text-xs font-extrabold text-black">4</span></div>
+              <div className="flex items-center justify-between"><div className="flex items-center gap-3"><span className="w-16 rounded-full bg-yellow-400 py-1.5 text-center text-sm font-extrabold text-black">{vNombre}</span><span className="text-sm text-white/80">{notasCambiar(vNombre)}</span></div><span className="rounded-full bg-white px-2 py-0.5 text-xs font-extrabold text-black">5</span></div>
+              <div className="flex items-center justify-between"><div className="flex items-center gap-3"><span className="w-16 rounded-full bg-yellow-400 py-1.5 text-center text-sm font-extrabold text-black">{destinoNombre}</span><span className="text-sm text-white/80">{notasCambiar(destinoNombre)}</span></div><span className="rounded-full bg-yellow-400 px-2 py-0.5 text-xs font-extrabold text-black">1 ★</span></div>
+            </div>
+            <p className="mt-2 text-center text-xs text-white/60">O sea: {origenNombre} → {ivNombre} - {vNombre} - {destinoNombre} 🎸</p>
+            <div className="mt-3 flex justify-center gap-2"><button onClick={usarEnPianoCambiar} className="rounded-full bg-white px-4 py-2.5 text-sm font-extrabold text-black">🎹 Usar en Piano</button><button onClick={copiarCambiar} className="rounded-full bg-neutral-800 px-4 py-2.5 text-sm font-extrabold text-white">📋 Copiar</button></div>
+            <p className="mt-2 text-center text-xs text-white/50">Usar en Piano te lleva al Piano y toca los 3 acordes</p>
+            <div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white"><p className="font-extrabold text-yellow-400">¿Qué hace Cambiar? Técnica: Modulación</p><p className="mt-1 text-white/80">Te ayuda a cambiar de tono sin que suene feo. No saltas de golpe, Cambiar te calcula un puente de 2 acordes para llegar bonito.</p><p className="mt-1 text-white/80">Usa la Modulación por Cadencia Auténtica: <b className="text-yellow-400">4 → 5 → 1</b></p><p className="mt-1 text-white/80"><b>1</b> es tu casa, donde suena a descanso. <b>4</b> te aleja un poquito. <b>5</b> crea tensión y quiere volver al <b>1</b>.</p><p className="mt-1 text-white/80">Ejemplo: De La a Do, tocas <b>Fa (4) → Sol (5) → Do (1)</b> y suena bien, no brusco.</p></div>
+          </div>
+        )}
+        {(tab==="De Paso" || tab==="Calculadora" || tab==="Familia" || tab==="Ejercicios" || tab==="Buscador") && (<div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-sm text-white"><p className="font-extrabold text-yellow-400">{tab}</p><p className="mt-1 text-white/80">Ya viene, lo dejamos funcional en el siguiente paso.</p></div>)}
+      </div>
+    </div>
+  );
 }
