@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { navigate } from '@/lib/router'
 
 const NOTAS = ["Do","Do#","Re","Mib","Mi","Fa","Fa#","Sol","Lab","La","Sib","Si"];
+const NOTAS_CODIGO = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
 
 const PROGRESIONES: Record<string, string[][]> = {
   "Todos": [["C","G","Am","F"],["Am","F","C","G"],["G","Em","C","D"],["C","Am","F","G"],["F","C","G","Am"],["D","A","Bm","G"],["Em","C","G","D"],["G","C","Em","D"],["C","F","Am","G"],["A","F#m","D","E"],["Bm","G","D","A"],["E","C#m","A","B"]],
@@ -18,15 +19,17 @@ function notasDe(id:string){
   const mapa: Record<string,string> = { C:"Do - Mi - Sol", G:"Sol - Si - Re", Am:"La - Do - Mi", F:"Fa - La - Do", D:"Re - Fa# - La", Em:"Mi - Sol - Si", E:"Mi - Sol# - Si", A:"La - Do# - Mi", "F#m":"Fa# - La - Do#", Dm:"Re - Fa - La", Bb:"Sib - Re - Fa", Bm:"Si - Re - Fa#", "C#m":"Do# - Mi - Sol#", B:"Si - Re# - Fa#", Cm:"Do - Mib - Sol", Ab:"Lab - Do - Mib", Eb:"Mib - Sol - Sib", Gm:"Sol - Sib - Re", "F#":"Fa# - La# - Do#", "C#":"Do# - Fa - Sol#" };
   return mapa[id] || "";
 }
-
 function notasCambiar(nombre:string){
   const mapa: Record<string,string> = { Do:"Do - Mi - Sol", "Do#":"Do# - Fa - Sol#", Re:"Re - Fa# - La", Mib:"Mib - Sol - Sib", Mi:"Mi - Sol# - Si", Fa:"Fa - La - Do", "Fa#":"Fa# - La# - Do#", Sol:"Sol - Si - Re", Lab:"Lab - Do - Mib", La:"La - Do# - Mi", Sib:"Sib - Re - Fa", Si:"Si - Re# - Fa#", Dom:"Do - Mib - Sol", "Do#m":"Do# - Mi - Sol#", Rem:"Re - Fa - La", Mibm:"Mib - Solb - Sib", Mim:"Mi - Sol - Si", Fam:"Fa - Lab - Do", "Fa#m":"Fa# - La - Do#", Solm:"Sol - Sib - Re", Labm:"Lab - Sib - Mib", Lam:"La - Do - Mi", Sibm:"Sib - Reb - Fa", Sim:"Si - Re - Fa#" };
   return mapa[nombre] || "";
 }
-
 function aCodigoPiano(nombre:string){
   const mapa: Record<string,string> = { Do:"C", "Do#":"C#", Re:"D", Mib:"Eb", Mi:"E", Fa:"F", "Fa#":"F#", Sol:"G", Lab:"Ab", La:"A", Sib:"Bb", Si:"B", Dom:"Cm", "Do#m":"C#m", Rem:"Dm", Mibm:"Ebm", Mim:"Em", Fam:"Fm", "Fa#m":"F#m", Solm:"Gm", Labm:"Abm", Lam:"Am", Sibm:"Bbm", Sim:"Bm" };
   return mapa[nombre] || nombre;
+}
+function notasDeCodigo(codigo:string){
+  const mapa: Record<string,string> = { "C":"Do - Mi - Sol", "C#":"Do# - Fa - Sol#", "D":"Re - Fa# - La", "Eb":"Mib - Sol - Sib", "E":"Mi - Sol# - Si", "F":"Fa - La - Do", "F#":"Fa# - La# - Do#", "G":"Sol - Si - Re", "Ab":"Lab - Do - Mib", "A":"La - Do# - Mi", "Bb":"Sib - Re - Fa", "B":"Si - Re# - Fa#", "Cdim":"Do - Mib - Solb", "C#dim":"Do# - Mi - Sol", "Ddim":"Re - Fa - Lab", "Ebdim":"Mib - Solb - Sibb", "Edim":"Mi - Sol - Sib", "Fdim":"Fa - Lab - Sib", "F#dim":"Fa# - La - Do", "Gdim":"Sol - Sib - Reb", "Abdim":"Lab - Sib - Re", "Adim":"La - Do - Mib", "Bbdim":"Sib - Reb - Fa", "Bdim":"Si - Re - Fa", "C7":"Do - Mi - Sol - Sib", "D7":"Re - Fa# - La - Do", "E7":"Mi - Sol# - Si - Re", "F7":"Fa - La - Do - Mib", "G7":"Sol - Si - Re - Fa", "A7":"La - Do# - Mi - Sol", "B7":"Si - Re# - Fa# - La", "C#7":"Do# - Fa - Sol# - Si", "Eb7":"Mib - Sol - Sib - Reb", "F#7":"Fa# - La# - Do# - Mi", "Ab7":"Lab - Do - Mib - Solb", "Bb7":"Sib - Re - Fa - Lab", "Cm":"Do - Mib - Sol", "Dm":"Re - Fa - La", "Em":"Mi - Sol - Si", "Fm":"Fa - Lab - Do", "Gm":"Sol - Sib - Re", "Am":"La - Do - Mi", "Bm":"Si - Re - Fa#", "C#m":"Do# - Mi - Sol#", "Ebm":"Mib - Solb - Sib", "F#m":"Fa# - La - Do#", "Abm":"Lab - Sib - Mib", "Bbm":"Sib - Reb - Fa", "Cm7":"Do - Mib - Sol - Sib", "Dm7":"Re - Fa - La - Do", "Em7":"Mi - Sol - Si - Re", "Fm7":"Fa - Lab - Do - Mib", "Gm7":"Sol - Sib - Re - Fa", "Am7":"La - Do - Mi - Sol", "Bm7":"Si - Re - Fa# - La", "Cmaj7":"Do - Mi - Sol - Si", "Gmaj7":"Sol - Si - Re - Fa#", "Amaj7":"La - Do# - Mi - Sol#", "Dmaj7":"Do - Mi - Sol - Si" };
+  return mapa[codigo] || "";
 }
 
 export function ModosScreen(){
@@ -36,6 +39,10 @@ export function ModosScreen(){
   const [desde, setDesde] = useState(7);
   const [hacia, setHacia] = useState(0);
   const [menor, setMenor] = useState(false);
+  const [pasoDesde, setPasoDesde] = useState(7);
+  const [pasoHacia, setPasoHacia] = useState(9);
+  const [estiloPaso, setEstiloPaso] = useState("Todos");
+
   const ivIdx = (hacia + 5) % 12;
   const vIdx = (hacia + 7) % 12;
   const ivNombre = NOTAS[ivIdx] + (menor ? "m" : "");
@@ -43,23 +50,71 @@ export function ModosScreen(){
   const destinoNombre = NOTAS[hacia] + (menor ? "m" : "");
   const origenNombre = NOTAS[desde] + (menor ? "m" : "");
   const copiarCambiar = () => { navigator.clipboard.writeText(`${ivNombre} - ${vNombre} - ${destinoNombre}`); alert("Copiado: " + ivNombre + " - " + vNombre + " - " + destinoNombre); };
-  const usarEnPianoCambiar = () => { const acordesPiano = [aCodigoPiano(ivNombre), aCodigoPiano(vNombre), aCodigoPiano(destinoNombre)]; localStorage.setItem("teoric-progresion", JSON.stringify(acordesPiano)); localStorage.setItem("teoric-autoplay", "1"); navigate('piano'); };
+  const usarEnPianoCambiar = () => { const acordesPiano = [aCodigoPiano(ivNombre), aCodigoPiano(vNombre), aCodigoPiano(destinoNombre)]; localStorage.setItem("teoric-progresion", JSON.stringify(acordesPiano)); localStorage.setItem("teoric-autoplay", "1"); localStorage.removeItem("teoric-ritmo-paso"); navigate('piano'); };
   const generarCon = (f:string, actual:string[] = prog) => { const lista = PROGRESIONES[f] || PROGRESIONES["Todos"]; const actualStr = actual.join("-"); let opciones = lista.filter(p => p.join("-") !== actualStr); if (opciones.length === 0) opciones = lista; const nueva = opciones[Math.floor(Math.random() * opciones.length)]; setProg([...nueva]); };
   const generar = () => generarCon(filtro);
-  const usarEnPiano = () => { localStorage.setItem("teoric-progresion", JSON.stringify(prog)); localStorage.setItem("teoric-autoplay", "1"); navigate('piano'); };
+  const usarEnPiano = () => { localStorage.setItem("teoric-progresion", JSON.stringify(prog)); localStorage.setItem("teoric-autoplay", "1"); localStorage.removeItem("teoric-ritmo-paso"); navigate('piano'); };
   const copiarProg = () => { navigator.clipboard.writeText(prog.join(" - ")); alert("Copiado: " + prog.join(" - ")); };
+
+  const deCodigo = NOTAS_CODIGO[pasoDesde];
+  const aCodigo = NOTAS_CODIGO[pasoHacia];
+  const deNombre = NOTAS[pasoDesde];
+  const aNombre = NOTAS[pasoHacia];
+  const cromaticoIdx = (pasoDesde + 1) % 12;
+  const cromatico = NOTAS_CODIGO[cromaticoIdx];
+  const disminuido = aCodigo + "dim";
+  const domIdx = (pasoHacia + 7) % 12;
+  const dominante = NOTAS_CODIGO[domIdx] + "7";
+  const menorPaso = NOTAS_CODIGO[(pasoHacia + 9) % 12] + "m";
+  const mayorPaso = NOTAS_CODIGO[(pasoDesde + 2) % 12];
+  const tritonoIdx = (pasoHacia + 1) % 12;
+  const tritono = NOTAS_CODIGO[tritonoIdx] + "7";
+  const iiIdx = (pasoHacia + 2) % 12;
+  const ii = NOTAS_CODIGO[iiIdx] + "m7";
+  const vecinoBajoIdx = (pasoDesde + 11) % 12;
+  const vecinoBajo = NOTAS_CODIGO[vecinoBajoIdx];
+  const maj7Destino = aCodigo + "maj7";
+  const septimaBase = deCodigo + "7";
+
+  const opcionesPaso = [
+    { estilo: "Fácil", tipo: "Cromático", titulo: `${deNombre} → ${NOTAS[cromaticoIdx]} → ${aNombre}`, acordes: [deCodigo, cromatico, aCodigo], desc: "Subes de a semitono, como caminando. El más fácil de todos." },
+    { estilo: "Pop", tipo: "Dominante", titulo: `${deNombre} → ${NOTAS[domIdx]}7 → ${aNombre}`, acordes: [deCodigo, dominante, aCodigo], desc: "El que más se usa en pop y baladas. Suena a que ya llegaste." },
+    { estilo: "Jazz", tipo: "Disminuido", titulo: `${deNombre} → ${aNombre}dim → ${aNombre}`, acordes: [deCodigo, disminuido, aCodigo], desc: "Crea tensión y te empuja al destino. Suena jazzero, bonito." },
+    { estilo: "Pop", tipo: "Vecino", titulo: `${deNombre} → ${mayorPaso} → ${aNombre}`, acordes: [deCodigo, mayorPaso, aCodigo], desc: "Pasas por el acorde vecino, suena suave y moderno." },
+    { estilo: "Jazz", tipo: "ii - V", titulo: `${deNombre} → ${NOTAS[iiIdx]}m7 → ${NOTAS[domIdx]}7 → ${aNombre}`, acordes: [deCodigo, ii, dominante, aCodigo], desc: "El clásico del jazz: ii - V - I. Suena pro." },
+    { estilo: "Jazz", tipo: "Tritono", titulo: `${deNombre} → ${NOTAS[tritonoIdx]}7 → ${aNombre}`, acordes: [deCodigo, tritono, aCodigo], desc: "El sustituto tritono, suena bien jazzero y atrevido." },
+    { estilo: "Fácil", tipo: "Relativo menor", titulo: `${deNombre} → ${menorPaso} → ${aNombre}`, acordes: [deCodigo, menorPaso, aCodigo], desc: "Pasas por su relativo menor, suena triste-bonito y es fácil." },
+    { estilo: "Rock", tipo: "Cromático fuerte", titulo: `${deNombre} → ${NOTAS[cromaticoIdx]} → ${NOTAS[vecinoBajoIdx]} → ${aNombre}`, acordes: [deCodigo, cromatico, vecinoBajo, aCodigo], desc: "Dos pasos cromáticos, suena a rock, con fuerza." },
+    { estilo: "Balada", tipo: "Dominante suave", titulo: `${deNombre} → ${NOTAS[domIdx]}7 → ${aNombre}maj7`, acordes: [deCodigo, dominante, maj7Destino], desc: "Caes en un maj7, suena suave, como balada romántica." },
+    { estilo: "Gospel", tipo: "Disminuido + Dominante", titulo: `${deNombre} → ${aNombre}dim → ${NOTAS[domIdx]}7 → ${aNombre}`, acordes: [deCodigo, disminuido, dominante, aCodigo], desc: "Dos pasos seguidos, suena a gospel, a iglesia." },
+    { estilo: "Blues", tipo: "7ma", titulo: `${deNombre}7 → ${NOTAS[cromaticoIdx]}7 → ${aNombre}`, acordes: [septimaBase, cromatico + "7", aCodigo], desc: "Todo en 7ma, suena a blues, con groove." },
+    { estilo: "Salsa", tipo: "ii - V", titulo: `${deNombre} → ${NOTAS[iiIdx]}m7 → ${NOTAS[domIdx]}7 → ${aNombre}`, acordes: [deCodigo, ii, dominante, aCodigo], desc: "El ii-V de salsa, para que suene a bailar." },
+  ];
+  const filtradasPaso = estiloPaso === "Todos" ? opcionesPaso : opcionesPaso.filter(o => o.estilo === estiloPaso);
+  const usarEnPianoPaso = (acordes: string[]) => {
+    let paraPiano: string[] = [];
+    if (acordes.length === 3) paraPiano = [acordes[0], acordes[0], acordes[1], acordes[2]];
+    else if (acordes.length === 4) paraPiano = [acordes[0], acordes[1], acordes[2], acordes[3]];
+    else paraPiano = acordes;
+    localStorage.setItem("teoric-progresion", JSON.stringify(paraPiano));
+    localStorage.setItem("teoric-autoplay", "1");
+    localStorage.setItem("teoric-ritmo-paso", "1");
+    navigate('piano');
+  };
+
   return (
     <div>
       <h1 className="text-2xl font-extrabold px-1">Modos</h1>
       <p className="px-1 text-sm text-muted-foreground">Genera ideas para tus canciones</p>
       <div className="mt-3 rounded-[28px] bg-neutral-900 p-3">
         <div className="flex flex-wrap justify-center gap-1">
-          {["Generador","De Paso • 50","Cambiar"].map(t=>{ const real = t.startsWith("Generador") ? "Generador" : t.startsWith("De Paso") ? "De Paso" : "Cambiar"; return <button key={t} onClick={()=>setTab(real)} className={tab===real ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full px-3 py-2 text-sm font-bold text-white"}>{t}</button> })}
+          {["Generador","Acordes de paso","Cambiar"].map(t=>{ return <button key={t} onClick={()=>setTab(t)} className={tab===t ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full px-3 py-2 text-sm font-bold text-white"}>{t}</button> })}
         </div>
         <div className="mt-2 flex flex-wrap justify-center gap-1">
           {["Calculadora","Familia","Ejercicios"].map(t=>(<button key={t} onClick={()=>setTab(t)} className={tab===t ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full px-3 py-2 text-sm font-bold text-white"}>{t==="Calculadora" ? "🧮 Calculadora" : t==="Familia" ? "👨‍👩‍👧 Familia" : "✍️ Ejercicios"}</button>))}
         </div>
         <div className="mt-1 flex justify-center"><button onClick={()=>setTab("Buscador")} className={tab==="Buscador" ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full px-3 py-2 text-sm font-bold text-white"}>🔍 Buscador</button></div>
+
         {tab==="Generador" && (
           <div className="mt-3">
             <div className="flex flex-wrap justify-center gap-2">{["Todos","Feliz","Triste","Épica","Oscura","Famosas"].map(f=>(<button key={f} onClick={()=>{ setFiltro(f); generarCon(f); }} className={filtro===f ? "rounded-full bg-yellow-400 px-4 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-4 py-2 text-sm font-bold text-white"}>{f}</button>))}</div>
@@ -72,6 +127,60 @@ export function ModosScreen(){
             <p className="mt-2 text-center text-xs text-white/50">Usar en Piano te lleva al Piano para tocarla</p>
           </div>
         )}
+
+        {tab==="Acordes de paso" && (
+          <div className="mt-3">
+            <p className="font-extrabold text-white">Estoy en:</p>
+            <div className="mt-2 grid grid-cols-6 gap-1.5">{NOTAS.map((n,i)=>(<button key={n} onClick={()=>setPasoDesde(i)} className={pasoDesde===i ? "rounded-xl bg-yellow-400 py-2 text-sm font-extrabold text-black" : "rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>))}</div>
+            <p className="mt-3 font-extrabold text-white">Quiero ir a:</p>
+            <div className="mt-2 grid grid-cols-6 gap-1.5">{NOTAS.map((n,i)=>(<button key={n} onClick={()=>setPasoHacia(i)} className={pasoHacia===i ? "rounded-xl bg-yellow-400 py-2 text-sm font-extrabold text-black" : "rounded-xl bg-neutral-800 py-2 text-sm font-bold text-white"}>{n}</button>))}</div>
+            <p className="mt-3 font-extrabold text-white">¿Qué estilo? Elige uno:</p>
+            <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+              {["Todos","Fácil","Pop","Jazz","Rock","Balada","Gospel","Blues","Salsa"].map(t=>(
+                <button key={t} onClick={()=>setEstiloPaso(t)} className={estiloPaso===t ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-3 py-2 text-sm font-bold text-white"}>{t}</button>
+              ))}
+            </div>
+
+            <p className="mt-4 text-center text-xs font-bold text-white/60">De {deNombre} a {aNombre} — {filtradasPaso.length} opciones</p>
+            <p className="mt-1 text-center text-sm font-extrabold text-yellow-400">1 - 2 base • 3 paso • 4 cae</p>
+
+            <div className="mt-2 space-y-3">
+              {filtradasPaso.map((op, idx)=>(
+                <div key={idx} className="rounded-2xl bg-neutral-800/60 p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="rounded-full bg-yellow-400 px-2 py-0.5 text-xs font-extrabold text-black">{op.estilo} • {op.tipo}</span>
+                    <span className="text-xs text-white/50">{op.acordes.length === 3 ? "1-2 base, 3 paso, 4 cae" : "1 base, 2 paso, 3 paso, 4 cae"}</span>
+                  </div>
+                  <p className="mt-2 text-center text-xl font-extrabold text-yellow-400">{op.titulo}</p>
+                  <p className="mt-1 text-center text-sm text-white/80">{op.desc}</p>
+                  <div className="mt-2 space-y-1.5">
+                    {op.acordes.map((c, i)=>(
+                      <div key={i} className="flex items-center gap-3">
+                        <span className={i>0 && i<op.acordes.length-1 ? "w-16 rounded-full bg-white py-1.5 text-center text-sm font-extrabold text-black ring-2 ring-yellow-400" : "w-16 rounded-full bg-yellow-400 py-1.5 text-center text-sm font-extrabold text-black"}>{c}</span>
+                        <span className="text-sm text-white/80">{notasDeCodigo(c)}</span>
+                        {i>0 && i<op.acordes.length-1 && <span className="rounded-full bg-yellow-400 px-2 py-0.5 text-[10px] font-extrabold text-black">DE PASO</span>}
+                        {i===0 && <span className="text-xs text-white/50">1-2</span>}
+                        {i===op.acordes.length-1 && <span className="text-xs text-white/50">4 cae</span>}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-3 flex justify-center gap-2">
+                    <button onClick={()=>usarEnPianoPaso(op.acordes)} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-black">🎹 Usar en Piano</button>
+                    <button onClick={()=>{ navigator.clipboard.writeText(op.acordes.join(" - ")); alert("Copiado: " + op.acordes.join(" - ")); }} className="rounded-full bg-neutral-800 px-4 py-2 text-sm font-extrabold text-white">📋 Copiar</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white">
+              <p className="font-extrabold text-yellow-400">¿Cómo se toca?</p>
+              <p className="mt-1 text-white/80">Ejemplo con Sol a La:</p>
+              <p className="mt-1 text-white/80"><b className="text-yellow-400">1</b> Sol &nbsp; <b className="text-yellow-400">2</b> Sol &nbsp; <b className="text-yellow-400">3</b> Sol#dim &nbsp; <b className="text-yellow-400">4</b> La 🎯</p>
+              <p className="mt-1 text-white/80">El 1 y 2 aguantas el base, en el 3 metes el paso rapidito, y en el 4 caes al destino.</p>
+            </div>
+          </div>
+        )}
+
         {tab==="Cambiar" && (
           <div className="mt-3">
             <p className="font-extrabold text-white">Estoy en:</p>
@@ -93,7 +202,7 @@ export function ModosScreen(){
             <div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white"><p className="font-extrabold text-yellow-400">¿Qué hace Cambiar? Técnica: Modulación</p><p className="mt-1 text-white/80">Te ayuda a cambiar de tono sin que suene feo. No saltas de golpe, Cambiar te calcula un puente de 2 acordes para llegar bonito.</p><p className="mt-1 text-white/80">Usa la Modulación por Cadencia Auténtica: <b className="text-yellow-400">4 → 5 → 1</b></p><p className="mt-1 text-white/80"><b>1</b> es tu casa, donde suena a descanso. <b>4</b> te aleja un poquito. <b>5</b> crea tensión y quiere volver al <b>1</b>.</p><p className="mt-1 text-white/80">Ejemplo: De La a Do, tocas <b>Fa (4) → Sol (5) → Do (1)</b> y suena bien, no brusco.</p></div>
           </div>
         )}
-        {(tab==="De Paso" || tab==="Calculadora" || tab==="Familia" || tab==="Ejercicios" || tab==="Buscador") && (<div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-sm text-white"><p className="font-extrabold text-yellow-400">{tab}</p><p className="mt-1 text-white/80">Ya viene, lo dejamos funcional en el siguiente paso.</p></div>)}
+        {(tab==="Calculadora" || tab==="Familia" || tab==="Ejercicios" || tab==="Buscador") && (<div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-sm text-white"><p className="font-extrabold text-yellow-400">{tab}</p><p className="mt-1 text-white/80">Ya viene, lo dejamos funcional en el siguiente paso.</p></div>)}
       </div>
     </div>
   );
