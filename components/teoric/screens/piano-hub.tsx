@@ -25,7 +25,6 @@ function aIngles(ch:string){
   }
   return c;
 }
-
 function notasDeAcorde(ch:string){
   ch = aIngles(ch);
   let root = ch.slice(0,1);
@@ -51,7 +50,6 @@ function notasDeAcorde(ch:string){
   else if(r==="m7b5") pat=[0,3,6,10];
   return pat.map(s=>NOMBRE[CROM[(ri+s)%12]]);
 }
-
 function midiDeAcorde(ch:string){
   ch = aIngles(ch);
   let root = ch.slice(0,1);
@@ -78,7 +76,6 @@ function midiDeAcorde(ch:string){
   const base = 48 + ri;
   return pat.map(s=> base + s);
 }
-
 function midiDeNota(ch:string){
   ch = aIngles(ch);
   let root = ch.slice(0,1);
@@ -95,6 +92,7 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
   const active = TABS.some((t) => t.id === tab) ? tab : 'detector'
   const [prog, setProg] = useState<string[] | null>(null)
   const [notasSolas, setNotasSolas] = useState<string[] | null>(null)
+  const [acordes4x, setAcordes4x] = useState<string[] | null>(null)
   const [practicando, setPracticando] = useState(false)
   const [paso, setPaso] = useState(0)
   const [terminado, setTerminado] = useState(false)
@@ -116,6 +114,11 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
       if (rawNotas) {
         const n = JSON.parse(rawNotas)
         if (Array.isArray(n) && n.length > 0) setNotasSolas(n)
+      }
+      const raw4x = localStorage.getItem("teoric-acordes-4x")
+      if (raw4x) {
+        const n = JSON.parse(raw4x)
+        if (Array.isArray(n) && n.length > 0) setAcordes4x(n)
       }
     } catch {}
   }
@@ -176,8 +179,34 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
     })
   }
 
+  const tocarAcordes4x = (lista: string[]) => {
+    timers.current.forEach(t => clearTimeout(t))
+    timers.current = []
+    lista.forEach((ch, i) => {
+      for (let rep = 0; rep < 4; rep++) {
+        const pos = i * 4 + rep
+        const midis = midiDeAcorde(ch)
+        const t1 = window.setTimeout(() => {
+          setSonando(i)
+          setSonandoMidis(midis)
+          playChord(midis)
+        }, 700 + pos * 1000)
+        timers.current.push(t1)
+      }
+    })
+    const total = lista.length * 4
+    const tFin = window.setTimeout(() => { setSonando(-1); setSonandoMidis([]) }, 700 + total * 1000)
+    timers.current.push(tFin)
+  }
+
   useEffect(() => {
     if (yaAuto.current) return
+    if (acordes4x && acordes4x.length > 0 && localStorage.getItem("teoric-autoplay") === "1") {
+      yaAuto.current = true
+      localStorage.removeItem("teoric-autoplay")
+      tocarAcordes4x(acordes4x)
+      return
+    }
     if (notasSolas && notasSolas.length > 0 && localStorage.getItem("teoric-autoplay") === "1") {
       yaAuto.current = true
       localStorage.removeItem("teoric-autoplay")
@@ -189,9 +218,10 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
     yaAuto.current = true
     localStorage.removeItem("teoric-autoplay")
     tocarSecuencia(prog)
-  }, [prog, notasSolas])
+  }, [prog, notasSolas, acordes4x])
 
   const tocarDeNuevo = () => {
+    if (acordes4x) { tocarAcordes4x(acordes4x); return }
     if (notasSolas) { tocarNotasSolas(notasSolas); return }
     if (!prog) return
     tocarSecuencia(prog)
@@ -216,9 +246,10 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
   const quitarTodo = () => {
     localStorage.removeItem("teoric-progresion");
     localStorage.removeItem("teoric-notas-solas");
+    localStorage.removeItem("teoric-acordes-4x");
     localStorage.removeItem("teoric-autoplay");
     localStorage.removeItem("teoric-ritmo-paso");
-    setProg(null); setNotasSolas(null); yaAuto.current = false; setSonando(-1); setSonandoMidis([]);
+    setProg(null); setNotasSolas(null); setAcordes4x(null); yaAuto.current = false; setSonando(-1); setSonandoMidis([]);
   }
 
   return (
@@ -230,6 +261,24 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
           </a>
         ))}
       </nav>
+
+      {acordes4x && acordes4x.length > 0 && active === 'detector' && (
+        <div className="mt-3 rounded-xl border-2 border-yellow-400 bg-yellow-100 p-3 text-center">
+          <p className="text-sm font-bold text-black">🎹 Desde Transponer, toca cada acorde 4 veces: {acordes4x.join(" - ")}</p>
+          <p className="text-xs text-black/70">{sonando >= 0 ? `🔊 Sonando: ${acordes4x[sonando]} — ${notasDeAcorde(acordes4x[sonando]).join(" - ")}` : "Cada acorde 4 veces, hasta terminar tu canción"}</p>
+          <div className="mt-2 flex justify-center gap-1.5">
+            {acordes4x.map((ch, i) => (
+              <span key={i} className={cn("rounded-full px-3 py-1 text-xs font-extrabold", i === sonando ? "bg-yellow-400 text-black ring-2 ring-black" : "bg-white text-black border border-black/20")}>
+                {ch}
+              </span>
+            ))}
+          </div>
+          <div className="mt-2 flex justify-center gap-2">
+            <button onClick={tocarDeNuevo} className="rounded-full bg-black px-4 py-2 text-xs font-bold text-white">🔊 Escuchar de nuevo • 4x</button>
+            <button onClick={quitarTodo} className="rounded-full bg-white px-4 py-2 text-xs font-bold text-black border-2 border-black">✖️ Quitar</button>
+          </div>
+        </div>
+      )}
 
       {notasSolas && notasSolas.length > 0 && active === 'detector' && (
         <div className="mt-3 rounded-xl border-2 border-yellow-400 bg-yellow-100 p-3 text-center">
@@ -249,7 +298,7 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
         </div>
       )}
 
-      {prog && prog.length > 0 && !notasSolas && !practicando && !terminado && active === 'detector' && (
+      {prog && prog.length > 0 && !notasSolas && !acordes4x && !practicando && !terminado && active === 'detector' && (
         <div className="mt-3 rounded-xl border-2 border-yellow-400 bg-yellow-100 p-3 text-center">
           <p className="text-sm font-bold text-black">🎹 Desde Modos, toca: {prog.join(" - ")}</p>
           <p className="text-xs text-black/70">{sonando >= 0 ? `🔊 Sonando: ${NOMBRE[aIngles(prog[sonando])] || prog[sonando]} — ${notasDeAcorde(prog[sonando]).join(" - ")}` : "Toca esos acordes en el piano de abajo, uno por uno"}</p>
