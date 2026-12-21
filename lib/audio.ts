@@ -23,14 +23,26 @@ export function playNote(midi: number, duration = 1.4, delay = 0, velocity = 0.9
   if (!ac || !master) return
   const t = ac.currentTime + delay
   const f = midiToFreq(midi)
+
+  // COMPENSACIÓN DE GRAVES: las teclas bajas suenan más fuerte
+  // Do grave (48) = 1.6x, Do medio (60) = 1.2x, agudos (72+) = 1.0x
+  let bassBoost = 1
+  if (midi <= 48) bassBoost = 1.6
+  else if (midi <= 53) bassBoost = 1.45
+  else if (midi <= 59) bassBoost = 1.3
+  else if (midi <= 65) bassBoost = 1.15
+  else bassBoost = 1
+  const vel = Math.min(1, velocity * bassBoost)
+
   const out = ac.createGain()
   const filter = ac.createBiquadFilter()
   filter.type = 'lowpass'
-  filter.frequency.setValueAtTime(Math.min(8000, f * 8), t)
-  filter.frequency.exponentialRampToValueAtTime(Math.max(400, f * 2), t + duration)
+  // ANTES: bajaba a f*2 y apagaba los graves. AHORA: nunca baja de 1500, suena clarito
+  filter.frequency.setValueAtTime(Math.min(9000, Math.max(1500, f * 8)), t)
+  filter.frequency.exponentialRampToValueAtTime(Math.max(1200, f * 3), t + duration)
   out.gain.setValueAtTime(0.0001, t)
-  out.gain.exponentialRampToValueAtTime(velocity * 0.5, t + 0.008)
-  out.gain.exponentialRampToValueAtTime(velocity * 0.18, t + 0.35)
+  out.gain.exponentialRampToValueAtTime(vel * 0.5, t + 0.008)
+  out.gain.exponentialRampToValueAtTime(vel * 0.18, t + 0.35)
   out.gain.exponentialRampToValueAtTime(0.0001, t + duration)
   filter.connect(out)
   out.connect(master)
