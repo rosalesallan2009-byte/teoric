@@ -86,7 +86,9 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
   const [paso, setPaso] = useState(0)
   const [terminado, setTerminado] = useState(false)
   const [bien, setBien] = useState(false)
+  const [sonando, setSonando] = useState(-1)
   const yaAvance = useRef(false)
+  const yaAuto = useRef(false)
 
   const leer = () => {
     try {
@@ -110,6 +112,32 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
       clearInterval(id)
     }
   }, [])
+
+  // AUTOPLAY: si viene de Modos / Cambiar, toca solo los 3 acordes
+  useEffect(() => {
+    if (!prog || prog.length === 0 || yaAuto.current) return
+    if (localStorage.getItem("teoric-autoplay") !== "1") return
+    yaAuto.current = true
+    localStorage.removeItem("teoric-autoplay")
+    prog.forEach((ch, i) => {
+      setTimeout(() => {
+        setSonando(i)
+        playChord(midiDeAcorde(ch))
+        setTimeout(() => setSonando(-1), 900)
+      }, 600 + i * 1200)
+    })
+  }, [prog])
+
+  const tocarDeNuevo = () => {
+    if (!prog) return
+    prog.forEach((ch, i) => {
+      setTimeout(() => {
+        setSonando(i)
+        playChord(midiDeAcorde(ch))
+        setTimeout(() => setSonando(-1), 900)
+      }, i * 1200)
+    })
+  }
 
   const empezarPractica = () => { setPracticando(true); setPaso(0); setTerminado(false); setBien(false); yaAvance.current = false; }
 
@@ -140,10 +168,11 @@ export function PianoHub({ tab, params }: { tab: string; params: URLSearchParams
       {prog && prog.length > 0 && !practicando && !terminado && active === 'detector' && (
         <div className="mt-3 rounded-xl border-2 border-yellow-400 bg-yellow-100 p-3 text-center">
           <p className="text-sm font-bold text-black">🎹 Desde Modos, toca: {prog.join(" - ")}</p>
-          <p className="text-xs text-black/70">Toca esos acordes en el piano de abajo, uno por uno</p>
+          <p className="text-xs text-black/70">{sonando >= 0 ? `🔊 Sonando: ${NOMBRE[aIngles(prog[sonando])] || prog[sonando]}...` : "Toca esos acordes en el piano de abajo, uno por uno"}</p>
           <div className="mt-2 flex justify-center gap-2">
+            <button onClick={tocarDeNuevo} className="rounded-full bg-black px-4 py-2 text-xs font-bold text-white">🔊 Escuchar de nuevo</button>
             <button onClick={empezarPractica} className="rounded-full bg-black px-4 py-2 text-xs font-bold text-white">▶ Practicar progresión</button>
-            <button onClick={() => { localStorage.removeItem("teoric-progresion"); setProg(null) }} className="rounded-full bg-white px-4 py-2 text-xs font-bold text-black border-2 border-black">✖️ Quitar</button>
+            <button onClick={() => { localStorage.removeItem("teoric-progresion"); localStorage.removeItem("teoric-autoplay"); setProg(null); yaAuto.current = false; }} className="rounded-full bg-white px-4 py-2 text-xs font-bold text-black border-2 border-black">✖️ Quitar</button>
           </div>
         </div>
       )}
