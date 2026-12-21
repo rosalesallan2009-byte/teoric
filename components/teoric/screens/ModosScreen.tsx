@@ -31,7 +31,6 @@ function notasDeCodigo(codigo:string){
   const mapa: Record<string,string> = { "C":"Do - Mi - Sol", "C#":"Do# - Fa - Sol#", "D":"Re - Fa# - La", "Eb":"Mib - Sol - Sib", "E":"Mi - Sol# - Si", "F":"Fa - La - Do", "F#":"Fa# - La# - Do#", "G":"Sol - Si - Re", "Ab":"Lab - Do - Mib", "A":"La - Do# - Mi", "Bb":"Sib - Re - Fa", "B":"Si - Re# - Fa#", "Cdim":"Do - Mib - Solb", "C#dim":"Do# - Mi - Sol", "Ddim":"Re - Fa - Lab", "Ebdim":"Mib - Solb - Sibb", "Edim":"Mi - Sol - Sib", "Fdim":"Fa - Lab - Sib", "F#dim":"Fa# - La - Do", "Gdim":"Sol - Sib - Reb", "Abdim":"Lab - Sib - Re", "Adim":"La - Do - Mib", "Bbdim":"Sib - Reb - Fa", "Bdim":"Si - Re - Fa", "C7":"Do - Mi - Sol - Sib", "D7":"Re - Fa# - La - Do", "E7":"Mi - Sol# - Si - Re", "F7":"Fa - La - Do - Mib", "G7":"Sol - Si - Re - Fa", "A7":"La - Do# - Mi - Sol", "B7":"Si - Re# - Fa# - La", "C#7":"Do# - Fa - Sol# - Si", "Eb7":"Mib - Sol - Sib - Reb", "F#7":"Fa# - La# - Do# - Mi", "Ab7":"Lab - Do - Mib - Solb", "Bb7":"Sib - Re - Fa - Lab", "Cm":"Do - Mib - Sol", "Dm":"Re - Fa - La", "Em":"Mi - Sol - Si", "Fm":"Fa - Lab - Do", "Gm":"Sol - Sib - Re", "Am":"La - Do - Mi", "Bm":"Si - Re - Fa#", "C#m":"Do# - Mi - Sol#", "Ebm":"Mib - Solb - Sib", "F#m":"Fa# - La - Do#", "Abm":"Lab - Sib - Mib", "Bbm":"Sib - Reb - Fa", "Cm7":"Do - Mib - Sol - Sib", "Dm7":"Re - Fa - La - Do", "Em7":"Mi - Sol - Si - Re", "Fm7":"Fa - Lab - Do - Mib", "Gm7":"Sol - Sib - Re - Fa", "Am7":"La - Do - Mi - Sol", "Bm7":"Si - Re - Fa# - La", "Cmaj7":"Do - Mi - Sol - Si", "Gmaj7":"Sol - Si - Re - Fa#", "Amaj7":"La - Do# - Mi - Sol#", "Dmaj7":"Do - Mi - Sol - Si" };
   return mapa[codigo] || "";
 }
-
 function nombreIntervalo(semi:number){
   const mapa: Record<number,string> = { 0:"Unísono - misma nota", 1:"2da Menor", 2:"2da Mayor", 3:"3ra Menor", 4:"3ra Mayor", 5:"4ta Justa", 6:"Tritono / 4ta Aumentada", 7:"5ta Justa", 8:"6ta Menor", 9:"6ta Mayor", 10:"7ma Menor", 11:"7ma Mayor", 12:"8va - Octava" };
   return mapa[semi] || `${semi} semitonos`;
@@ -47,8 +46,6 @@ export function ModosScreen(){
   const [pasoDesde, setPasoDesde] = useState(7);
   const [pasoHacia, setPasoHacia] = useState(9);
   const [estiloPaso, setEstiloPaso] = useState("Todos");
-
-  // CALCULADORA
   const [calcTab, setCalcTab] = useState("Distancia");
   const [calcDe, setCalcDe] = useState(0);
   const [calcA, setCalcA] = useState(7);
@@ -69,10 +66,10 @@ export function ModosScreen(){
   const destinoNombre = NOTAS[hacia] + (menor ? "m" : "");
   const origenNombre = NOTAS[desde] + (menor ? "m" : "");
   const copiarCambiar = () => { navigator.clipboard.writeText(`${ivNombre} - ${vNombre} - ${destinoNombre}`); alert("Copiado: " + ivNombre + " - " + vNombre + " - " + destinoNombre); };
-  const usarEnPianoCambiar = () => { const acordesPiano = [aCodigoPiano(ivNombre), aCodigoPiano(vNombre), aCodigoPiano(destinoNombre)]; localStorage.setItem("teoric-progresion", JSON.stringify(acordesPiano)); localStorage.setItem("teoric-autoplay", "1"); localStorage.removeItem("teoric-ritmo-paso"); navigate('piano'); };
+  const usarEnPianoCambiar = () => { const acordesPiano = [aCodigoPiano(ivNombre), aCodigoPiano(vNombre), aCodigoPiano(destinoNombre)]; localStorage.setItem("teoric-progresion", JSON.stringify(acordesPiano)); localStorage.setItem("teoric-autoplay", "1"); localStorage.removeItem("teoric-ritmo-paso"); localStorage.removeItem("teoric-notas-solas"); navigate('piano'); };
   const generarCon = (f:string, actual:string[] = prog) => { const lista = PROGRESIONES[f] || PROGRESIONES["Todos"]; const actualStr = actual.join("-"); let opciones = lista.filter(p => p.join("-") !== actualStr); if (opciones.length === 0) opciones = lista; const nueva = opciones[Math.floor(Math.random() * opciones.length)]; setProg([...nueva]); };
   const generar = () => generarCon(filtro);
-  const usarEnPiano = () => { localStorage.setItem("teoric-progresion", JSON.stringify(prog)); localStorage.setItem("teoric-autoplay", "1"); localStorage.removeItem("teoric-ritmo-paso"); navigate('piano'); };
+  const usarEnPiano = () => { localStorage.setItem("teoric-progresion", JSON.stringify(prog)); localStorage.setItem("teoric-autoplay", "1"); localStorage.removeItem("teoric-ritmo-paso"); localStorage.removeItem("teoric-notas-solas"); navigate('piano'); };
   const copiarProg = () => { navigator.clipboard.writeText(prog.join(" - ")); alert("Copiado: " + prog.join(" - ")); };
 
   const deCodigo = NOTAS_CODIGO[pasoDesde];
@@ -118,10 +115,10 @@ export function ModosScreen(){
     localStorage.setItem("teoric-progresion", JSON.stringify(paraPiano));
     localStorage.setItem("teoric-autoplay", "1");
     localStorage.setItem("teoric-ritmo-paso", "1");
+    localStorage.removeItem("teoric-notas-solas");
     navigate('piano');
   };
 
-  // CALCULADORA - CÁLCULOS
   const semiDist = (calcA - calcDe + 12) % 12;
   const tonosDist = semiDist / 2;
   const intervaloDist = nombreIntervalo(semiDist);
@@ -143,10 +140,8 @@ export function ModosScreen(){
   const queResultado = NOTAS[queResultadoIdx];
 
   const usarEnPianoNotas = (notasCodigos: string[]) => {
-    // Para notas sueltas, las mandamos como acordes de 1 nota? Usamos progresión de acordes con 1 nota: el piano las toca como acordes
-    // Truco: mandamos cada nota como acorde mayor de esa nota, pero el piano-hub toca el acorde completo. Para notas sueltas, mandamos progresión y el usuario oye las notas base.
-    // Mejor: mandamos los códigos y el piano toca cada acorde, que suena la nota principal.
-    localStorage.setItem("teoric-progresion", JSON.stringify(notasCodigos));
+    localStorage.setItem("teoric-notas-solas", JSON.stringify(notasCodigos));
+    localStorage.removeItem("teoric-progresion");
     localStorage.setItem("teoric-autoplay", "1");
     localStorage.removeItem("teoric-ritmo-paso");
     navigate('piano');
@@ -156,7 +151,7 @@ export function ModosScreen(){
     <div>
       <h1 className="text-2xl font-extrabold px-1">Modos</h1>
       <p className="px-1 text-sm text-muted-foreground">Genera ideas para tus canciones</p>
-      <div className="mt-3 rounded-[28px] bg-neutral-900 p-3">
+      <div key={tab} className="mt-3 rounded-[28px] bg-neutral-900 p-3">
         <div className="flex flex-wrap justify-center gap-1">
           {["Generador","Acordes de paso","Cambiar"].map(t=>{ return <button key={t} onClick={()=>setTab(t)} className={tab===t ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full px-3 py-2 text-sm font-bold text-white"}>{t}</button> })}
         </div>
@@ -236,7 +231,7 @@ export function ModosScreen(){
                 <button key={t} onClick={()=>setCalcTab(t)} className={calcTab===t ? "rounded-full bg-yellow-400 px-3 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-3 py-2 text-sm font-bold text-white"}>{t === "Distancia" ? "🎵 Distancia" : t === "Escala" ? "🎼 Escala" : t === "Acorde" ? "🎹 Acorde" : t === "Transponer" ? "🔁 Transponer" : "❓ ¿Qué nota es?"}</button>
               ))}
             </div>
-
+            <div key={calcTab}>
             {calcTab==="Distancia" && (
               <div className="mt-3">
                 <p className="font-extrabold text-white">Desde esta nota:</p>
@@ -255,7 +250,6 @@ export function ModosScreen(){
                 </div>
               </div>
             )}
-
             {calcTab==="Escala" && (
               <div className="mt-3">
                 <p className="font-extrabold text-white">¿De qué nota es la escala?</p>
@@ -279,7 +273,6 @@ export function ModosScreen(){
                 </div>
               </div>
             )}
-
             {calcTab==="Acorde" && (
               <div className="mt-3">
                 <p className="font-extrabold text-white">¿De qué nota es el acorde?</p>
@@ -297,7 +290,6 @@ export function ModosScreen(){
                 </div>
               </div>
             )}
-
             {calcTab==="Transponer" && (
               <div className="mt-3">
                 <p className="font-extrabold text-white">Mi canción está en:</p>
@@ -317,7 +309,6 @@ export function ModosScreen(){
                 </div>
               </div>
             )}
-
             {calcTab==="¿Qué nota es?" && (
               <div className="mt-3">
                 <p className="font-extrabold text-white">Estoy en:</p>
@@ -335,7 +326,7 @@ export function ModosScreen(){
                 </div>
               </div>
             )}
-
+            </div>
             <div className="mt-3 rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white">
               <p className="font-extrabold text-yellow-400">¿Qué es un tono y un semitono?</p>
               <p className="mt-1 text-white/80"><b>Semitono</b> = el pasito más chiquito, de una tecla a la de al lado. Do → Do# es 1 semitono.</p>
