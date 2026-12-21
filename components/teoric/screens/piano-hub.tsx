@@ -103,13 +103,20 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
     })
   }
 
-  // SIN AUTOPLAY: solo carga la progresión, NO la toca sola
-  // Solo suena cuando tú le picas a Escuchar o a Practicar
+  // ASÍ ES EL TUYO:
+  // - Vienes de "Usar en Piano" -> autoplay = "1" -> toca SOLO UNA VEZ y borra el permiso
+  // - Entras al Piano normal, sin Usar en Piano -> NO hay permiso -> NO suena solo
+  //   Ahí tú le picas a Escuchar de nuevo o Practicar si quieres que suene
   useEffect(()=>{
     try{
       const p = JSON.parse(localStorage.getItem("teoric-progresion") || "[]")
-      if (Array.isArray(p) && p.length > 0) setProgresion(p)
-      localStorage.removeItem("teoric-autoplay")
+      if (Array.isArray(p) && p.length > 0){
+        setProgresion(p)
+        if (localStorage.getItem("teoric-autoplay") === "1"){
+          localStorage.removeItem("teoric-autoplay")
+          setTimeout(()=>tocarProgresionCompleta(p), 800)
+        }
+      }
     }catch{}
     return ()=>{ timersRef.current.forEach(t=>clearTimeout(t)) }
   },[])
@@ -155,6 +162,7 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
     timersRef.current.forEach(t=>clearTimeout(t))
     setProgresion([]); setSonando(""); setPracticando(false); setTerminado(false); setSeleccionadas([])
     localStorage.removeItem("teoric-progresion")
+    localStorage.removeItem("teoric-autoplay")
   }
   const ponerFaltantes = () => {
     const s = sugerencia(notasSolo)
