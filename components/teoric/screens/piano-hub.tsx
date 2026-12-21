@@ -126,14 +126,53 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
   const [tonoEscala, setTonoEscala] = useState("C")
   const [tipoEscala, setTipoEscala] = useState("Mayor")
   const [tonoHoja, setTonoHoja] = useState("D")
-
-  useEffect(()=>{ window.scrollTo(0,0); setSeleccionadas([]) },[tabActiva])
+  // La escala que hay que tocar sola al llegar al piano
+  const [escalaPendiente, setEscalaPendiente] = useState<{ notas:string[], tono:string } | null>(null)
 
   const claveDeMidi = (midi:number) => {
     const nota = ORDEN[midi % 12]
     const oct = Math.floor(midi / 12) - 1
     return nota + "-" + oct
   }
+
+  const tocarEscalaEnPiano = (notas:string[], tono:string) => {
+    timersRef.current.forEach(t=>clearTimeout(t))
+    timersRef.current = []
+    const rootPc = ORDEN.indexOf(tono)
+    const base = 60 + rootPc
+    notas.forEach((n, i)=>{
+      const t = window.setTimeout(()=>{
+        const intervalo = (ORDEN.indexOf(n) - rootPc + 12) % 12
+        let m = base + intervalo
+        if (i===notas.length-1) m = base + 12
+        setSonando(NOMBRE[n] || n)
+        // Marca la tecla en el piano, amarilla, como si la tocaras tú
+        const notaMidi = m
+        const notaNombre = ORDEN[notaMidi % 12]
+        const oct = Math.floor(notaMidi / 12) - 1
+        setSeleccionadas([notaNombre + "-" + oct])
+        try{ playChord([m]) }catch{}
+        if (i===notas.length-1){
+          const t2 = window.setTimeout(()=>{ setSeleccionadas([]); setSonando("") }, 1200)
+          timersRef.current.push(t2)
+        }
+      }, i * 700)
+      timersRef.current.push(t)
+    })
+  }
+
+  // Cuando llegas al piano con una escala pendiente, la toca sola y marca las teclas
+  useEffect(()=>{
+    if (tabActiva==='detector' && escalaPendiente){
+      const pendiente = escalaPendiente
+      setEscalaPendiente(null)
+      const t = window.setTimeout(()=>tocarEscalaEnPiano(pendiente.notas, pendiente.tono), 600)
+      timersRef.current.push(t)
+    }
+  },[tabActiva, escalaPendiente])
+
+  useEffect(()=>{ window.scrollTo(0,0); if (tabActiva!=='detector') setSeleccionadas([]) },[tabActiva])
+
   const tocarProgresionCompleta = (lista:string[]) => {
     timersRef.current.forEach(t=>clearTimeout(t))
     timersRef.current = []
@@ -230,20 +269,7 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
   const escHoja = escalaDe(tonoHoja, "Mayor")
 
   const tocarEscala = (notas:string[]) => {
-    timersRef.current.forEach(t=>clearTimeout(t))
-    timersRef.current = []
-    const rootPc = ORDEN.indexOf(tonoEscala)
-    const base = 60 + rootPc
-    notas.forEach((n, i)=>{
-      const t = window.setTimeout(()=>{
-        const intervalo = (ORDEN.indexOf(n) - rootPc + 12) % 12
-        let m = base + intervalo
-        if (i===notas.length-1) m = base + 12
-        try{ playChord([m]) }catch{}
-        setSonando(NOMBRE[n] || n)
-      }, i * 600)
-      timersRef.current.push(t)
-    })
+    tocarEscalaEnPiano(notas, tonoEscala)
   }
 
   const todosTonos = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]
@@ -358,7 +384,7 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
               <p className="mt-1 text-[24px] leading-tight font-extrabold text-black">{esc.notas.map(n=>NOMBRE[n]).join(" - ")}</p>
             </div>
             <button onClick={()=>tocarEscala(esc.notas)} className="mt-4 w-full rounded-[24px] bg-yellow-400 border-[2px] border-black py-4 text-[18px] font-extrabold text-black flex items-center justify-center gap-2">▶ Tocar mi escala</button>
-            <button onClick={()=>setTabActiva('detector')} className="mt-3 w-full rounded-[24px] bg-black py-4 text-[18px] font-extrabold text-white flex items-center justify-center gap-2">🎹 Llévame al piano</button>
+            <button onClick={()=>{ setEscalaPendiente({ notas: esc.notas, tono: tonoEscala }); setTabActiva('detector') }} className="mt-3 w-full rounded-[24px] bg-black py-4 text-[18px] font-extrabold text-white flex items-center justify-center gap-2">🎹 Llévame al piano</button>
           </div>
         )}
 
@@ -378,7 +404,7 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
               <button onClick={()=>{ setTonoEscala(tonoHoja); setTipoEscala("Mayor"); setTabActiva('escalas') }} className="flex-1 rounded-[24px] bg-white border-[2px] border-black py-4 text-[18px] font-extrabold text-black flex items-center justify-center gap-2">🎹 Ver en<br/>piano</button>
             </div>
             <p className="mt-4 text-[16px] leading-snug text-black/80">Pon la hoja encima de tu piano, pon un punto en cada tecla marcada y ya tienes la escala. Solo toca los puntos y te va a sonar bien.</p>
-            <button onClick={()=>setTabActiva('detector')} className="mt-4 w-full rounded-[24px] bg-black py-4 text-[18px] font-extrabold text-white flex items-center justify-center gap-2">🎹 Llévame al piano</button>
+            <button onClick={()=>{ setEscalaPendiente({ notas: escHoja.notas, tono: tonoHoja }); setTabActiva('detector') }} className="mt-4 w-full rounded-[24px] bg-black py-4 text-[18px] font-extrabold text-white flex items-center justify-center gap-2">🎹 Llévame al piano</button>
           </div>
         )}
       </div>
