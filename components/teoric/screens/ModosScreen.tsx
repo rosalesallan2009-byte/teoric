@@ -47,24 +47,25 @@ function raizDeAcorde(ch:string){
   return { idx: 0, resto: limpio };
 }
 
-// ===== FAMILIA - NUEVO, CON MEJORES TÉRMINOS: AFINES / COMPATIBLES / SUSTITUTOS =====
-type TipoFam = { sufijo:string; nombre:string; intervalos:number[]; sensacion:string; dificultad:string };
+// ===== FAMILIA - AFINES / COMPATIBLES / SUSTITUTOS CON ESTILOS =====
+type TipoFam = { sufijo:string; nombre:string; intervalos:number[]; sensacion:string; dificultad:string; estilos:string[] };
 const TIPOS_FAM: TipoFam[] = [
-  { sufijo:"", nombre:"Mayor", intervalos:[0,4,7], sensacion:"Alegre, casa, descanso", dificultad:"Fácil" },
-  { sufijo:"m", nombre:"Menor", intervalos:[0,3,7], sensacion:"Triste, suave", dificultad:"Fácil" },
-  { sufijo:"maj7", nombre:"Mayor 7", intervalos:[0,4,7,11], sensacion:"Romántico, bonito, balada", dificultad:"Fácil" },
-  { sufijo:"m7", nombre:"Menor 7", intervalos:[0,3,7,10], sensacion:"Suave, jazzero, chill", dificultad:"Fácil" },
-  { sufijo:"7", nombre:"7", intervalos:[0,4,7,10], sensacion:"Con groove, blues, quiere ir a otro acorde", dificultad:"Medio" },
-  { sufijo:"6", nombre:"6", intervalos:[0,4,7,9], sensacion:"Dulce, vintage", dificultad:"Fácil" },
-  { sufijo:"m6", nombre:"Menor 6", intervalos:[0,3,7,9], sensacion:"Nostálgico, con color", dificultad:"Medio" },
-  { sufijo:"add9", nombre:"Add9", intervalos:[0,4,7,14], sensacion:"Brillante, moderno, pop", dificultad:"Medio" },
-  { sufijo:"sus2", nombre:"Sus2", intervalos:[0,2,7], sensacion:"Abierto, sin definir si es alegre o triste", dificultad:"Fácil" },
-  { sufijo:"sus4", nombre:"Sus4", intervalos:[0,5,7], sensacion:"Quiere resolver, suena a que falta algo", dificultad:"Fácil" },
-  { sufijo:"dim", nombre:"Disminuido", intervalos:[0,3,6], sensacion:"Tenso, quiere moverse", dificultad:"Medio" },
-  { sufijo:"aug", nombre:"Aumentado", intervalos:[0,4,8], sensacion:"Raro, flotando, de película", dificultad:"Medio" },
-  { sufijo:"m7b5", nombre:"Menor 7 b5", intervalos:[0,3,6,10], sensacion:"Tenso, jazzero, oscuro", dificultad:"Difícil" },
-  { sufijo:"dim7", nombre:"Disminuido 7", intervalos:[0,3,6,9], sensacion:"Muy tenso, de película", dificultad:"Difícil" },
+  { sufijo:"", nombre:"Mayor", intervalos:[0,4,7], sensacion:"Alegre, casa, descanso", dificultad:"Fácil", estilos:["Pop","Balada","Rock"] },
+  { sufijo:"m", nombre:"Menor", intervalos:[0,3,7], sensacion:"Triste, suave", dificultad:"Fácil", estilos:["Pop","Balada","Rock"] },
+  { sufijo:"maj7", nombre:"Mayor 7", intervalos:[0,4,7,11], sensacion:"Romántico, bonito, balada", dificultad:"Fácil", estilos:["Jazz","Balada","Pop"] },
+  { sufijo:"m7", nombre:"Menor 7", intervalos:[0,3,7,10], sensacion:"Suave, jazzero, chill", dificultad:"Fácil", estilos:["Jazz","Pop","Balada","Salsa"] },
+  { sufijo:"7", nombre:"7", intervalos:[0,4,7,10], sensacion:"Con groove, blues, quiere ir a otro acorde", dificultad:"Medio", estilos:["Jazz","Blues","Salsa","Gospel"] },
+  { sufijo:"6", nombre:"6", intervalos:[0,4,7,9], sensacion:"Dulce, vintage", dificultad:"Fácil", estilos:["Jazz","Pop","Balada"] },
+  { sufijo:"m6", nombre:"Menor 6", intervalos:[0,3,7,9], sensacion:"Nostálgico, con color", dificultad:"Medio", estilos:["Jazz","Balada"] },
+  { sufijo:"add9", nombre:"Add9", intervalos:[0,4,7,14], sensacion:"Brillante, moderno, pop", dificultad:"Medio", estilos:["Pop","Balada","Rock"] },
+  { sufijo:"sus2", nombre:"Sus2", intervalos:[0,2,7], sensacion:"Abierto, sin definir si es alegre o triste", dificultad:"Fácil", estilos:["Pop","Rock","Balada"] },
+  { sufijo:"sus4", nombre:"Sus4", intervalos:[0,5,7], sensacion:"Quiere resolver, suena a que falta algo", dificultad:"Fácil", estilos:["Pop","Rock","Gospel"] },
+  { sufijo:"dim", nombre:"Disminuido", intervalos:[0,3,6], sensacion:"Tenso, quiere moverse", dificultad:"Medio", estilos:["Jazz","Gospel","Balada"] },
+  { sufijo:"aug", nombre:"Aumentado", intervalos:[0,4,8], sensacion:"Raro, flotando, de película", dificultad:"Medio", estilos:["Jazz"] },
+  { sufijo:"m7b5", nombre:"Menor 7 b5", intervalos:[0,3,6,10], sensacion:"Tenso, jazzero, oscuro", dificultad:"Difícil", estilos:["Jazz"] },
+  { sufijo:"dim7", nombre:"Disminuido 7", intervalos:[0,3,6,9], sensacion:"Muy tenso, de película", dificultad:"Difícil", estilos:["Jazz","Gospel"] },
 ];
+const ESTILOS_SUST = ["Todos","Pop","Jazz","Balada","Rock","Blues","Salsa","Gospel"];
 function notasFam(raizIdx:number, intervalos:number[]){ return intervalos.map(s=> NOTAS[(raizIdx + s) % 12]); }
 function midiFam(raizIdx:number, intervalos:number[]){ return intervalos.map(s=> 60 + ((raizIdx + s) % 12) + (s>=12 ? 12 : 0)); }
 
@@ -136,12 +137,13 @@ export function ModosScreen(){
   const [ejFiltro, setEjFiltro] = useState("Derecha");
   const [ejSel, setEjSel] = useState<Ej | null>(EJERCICIOS[0]);
   const [ejPuntos, setEjPuntos] = useState(0);
-  // Familia - con mejores términos
+  // Familia
   const [famRaiz, setFamRaiz] = useState(0);
   const [famTipo, setFamTipo] = useState<TipoFam>(TIPOS_FAM[0]);
   const [famSub, setFamSub] = useState("Afines");
   const [famCompSel, setFamCompSel] = useState<string | null>(null);
   const [famFav, setFamFav] = useState<string[]>([]);
+  const [famSustEstilo, setFamSustEstilo] = useState("Todos");
 
   const ivIdx = (hacia + 5) % 12;
   const vIdx = (hacia + 7) % 12;
@@ -238,7 +240,6 @@ export function ModosScreen(){
   const famMidis = midiFam(famRaiz, famTipo.intervalos);
   const famNombre = famRaizNombre + famTipo.sufijo;
   const famCodigo = famRaizCodigo + famTipo.sufijo;
-  // Todos los acordes posibles para calcular afinidad
   const todosFam = NOTAS_CODIGO.flatMap((cod, idx) => TIPOS_FAM.map(t => ({ codigo: cod + t.sufijo, nombre: NOTAS[idx] + t.sufijo, raizIdx: idx, tipo: t, notas: notasFam(idx, t.intervalos) })));
   const afines = todosFam.filter(c => c.codigo !== famCodigo).map(c => {
     const compartidas = c.notas.filter(n => famNotas.includes(n));
@@ -246,23 +247,23 @@ export function ModosScreen(){
   }).filter(c => c.compartidas.length > 0).sort((a,b) => b.compartidas.length - a.compartidas.length || a.nombre.localeCompare(b.nombre));
   const muyAfines = afines.filter(a => a.nivel === "Muy afín");
   const pocoAfines = afines.filter(a => a.nivel === "Poco afín");
-  // Compatibles: los que suenan bien DESPUÉS de tu acorde - los muy afines que no son la misma raíz
   const compatibles = muyAfines.filter(a => a.raizIdx !== famRaiz).slice(0, 8);
-  // Sustitutos: misma raíz, diferente tipo, comparten 2+ notas - para reemplazar o hacer más fácil / más bonito
   const sustitutosBase = TIPOS_FAM.filter(t => t.sufijo !== famTipo.sufijo).map(t => {
     const notasT = notasFam(famRaiz, t.intervalos);
     const compartidas = notasT.filter(n => famNotas.includes(n));
     return { tipo: t, notas: notasT, compartidas, nombre: famRaizNombre + t.sufijo, codigo: famRaizCodigo + t.sufijo };
   }).filter(s => s.compartidas.length >= 2).sort((a,b) => b.compartidas.length - a.compartidas.length);
-  const sustitutosFaciles: Record<string, { nombre:string; codigo:string; porQue:string }[]> = {
-    "Fa": [{ nombre:"Famaj7", codigo:"Fmaj7", porQue:"Sin cejilla, suena más bonito y más fácil" }],
-    "Si": [{ nombre:"Sim7", codigo:"Bm7", porQue:"Sin cejilla completa, más fácil que Si" }],
-    "Fa#": [{ nombre:"Fa#m7", codigo:"F#m7", porQue:"Más fácil que Fa# con cejilla" }],
-    "Sib": [{ nombre:"Sibmaj7", codigo:"Bbmaj7", porQue:"Sin cejilla, suena suave" }],
-    "Mib": [{ nombre:"Mibmaj7", codigo:"Ebmaj7", porQue:"Más fácil y suena bonito" }],
-  };
-  const sustitutosExtra = sustitutosFaciles[famRaizNombre] || [];
-  // Progresión con afines: tu acorde + 3 compatibles
+  // NUEVO: Sustitutos filtrados por estilo
+  const sustitutosPorEstilo = famSustEstilo === "Todos" ? sustitutosBase : sustitutosBase.filter(s => s.tipo.estilos.includes(famSustEstilo));
+  // NUEVO: Progresión con los sustitutos de ese estilo - usas los sustitutos de ese estilo para armar la progresión
+  // Ej: eliges Re + Jazz, te da sustitutos Jazz de Re, y con esos + compatibles Jazz te arma la progresión
+  const progSustEstilo = (() => {
+    if (sustitutosPorEstilo.length === 0) return [famCodigo];
+    const sustCodigos = sustitutosPorEstilo.slice(0,2).map(s => s.codigo);
+    const compEstilo = compatibles.filter(c => c.tipo.estilos.includes(famSustEstilo === "Todos" ? c.tipo.estilos[0] : famSustEstilo)).slice(0,1).map(c => c.codigo);
+    const base = [famCodigo, ...sustCodigos, ...(compEstilo.length>0 ? compEstilo : compatibles.slice(0,1).map(c=>c.codigo)), famCodigo];
+    return [...new Set(base)].slice(0,4);
+  })();
   const progFam = [famCodigo, ...(compatibles.slice(0,3).map(c => c.codigo))];
   const toggleFav = (cod:string) => setFamFav(prev => prev.includes(cod) ? prev.filter(c=>c!==cod) : [...prev, cod]);
 
@@ -326,7 +327,6 @@ export function ModosScreen(){
                   <p className="font-extrabold text-yellow-400">¿Qué es Afín?</p>
                   <p className="mt-1 text-white/80"><b>Muy afín</b> = comparte 2 o más notas contigo, suena casi igual, lo puedes cambiar sin que se note mucho.</p>
                   <p className="mt-1 text-white/80"><b>Poco afín</b> = comparte 1 nota, suena parecido pero el cambio sí se nota.</p>
-                  <p className="mt-1 text-white/80">Esto no está en Biblioteca, porque Biblioteca solo te lista acordes, no te dice cuáles se parecen entre sí.</p>
                 </div>
                 <p className="font-extrabold text-white">🧬 Muy afín — comparten 2+ notas ({muyAfines.length})</p>
                 {muyAfines.slice(0,12).map((a,i)=>(
@@ -353,7 +353,6 @@ export function ModosScreen(){
                 <div className="rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white">
                   <p className="font-extrabold text-yellow-400">🤝 Compatibles — ¿Qué suena bien DESPUÉS de {famNombre}?</p>
                   <p className="mt-1 text-white/80">No es Generador al azar, ni es Acordes de paso. Son los acordes que comparten 2 notas contigo, por eso el oído los acepta fácil después de ti.</p>
-                  <p className="mt-1 text-white/80">Ejemplo: Si estás en C, Am y Em son compatibles porque comparten notas con C.</p>
                 </div>
                 {compatibles.map((c,i)=>(
                   <div key={i} className="rounded-2xl bg-neutral-800 p-3 text-left">
@@ -365,7 +364,6 @@ export function ModosScreen(){
                     </div>
                   </div>
                 ))}
-                <div className="rounded-2xl bg-yellow-400/15 p-3 text-left ring-1 ring-yellow-400"><p className="font-extrabold text-yellow-400">Prueba esto:</p><p className="mt-1 text-sm text-white/80">Toca {famNombre}, aguanta 4 tiempos, luego toca el compatible 1. ¿Ves cómo no suena a salto brusco? Eso es porque son afines.</p></div>
               </div>
             )}
 
@@ -375,29 +373,45 @@ export function ModosScreen(){
                   <p className="font-extrabold text-yellow-400">🔁 Sustitutos — ¿Por qué lo reemplazo?</p>
                   <p className="mt-1 text-white/80"><b>1. Versión más bonita:</b> mismo acorde, con un color más. Ej: C → Cmaj7.</p>
                   <p className="mt-1 text-white/80"><b>2. Versión más fácil:</b> si el acorde te cuesta, tocas uno que comparte casi todo pero sin cejilla.</p>
-                  <p className="mt-1 text-white/80">Esto no está en Biblioteca ni en Trucos. Biblioteca te dice cómo es, pero no te dice por cuál lo puedes cambiar.</p>
                 </div>
+
+                {/* NUEVO: Estilos en Sustitutos */}
+                <p className="font-extrabold text-white">¿Qué estilo quieres? Elige uno:</p>
+                <div className="mt-1 flex flex-wrap justify-center gap-1.5">
+                  {ESTILOS_SUST.map(e=>(
+                    <button key={e} onClick={()=>setFamSustEstilo(e)} className={famSustEstilo===e ? "rounded-full bg-yellow-400 px-4 py-2 text-sm font-extrabold text-black" : "rounded-full bg-neutral-800 px-4 py-2 text-sm font-bold text-white"}>{e==="Todos" ? "Todos" : e==="Jazz" ? "🎷 Jazz" : e==="Pop" ? "🎤 Pop" : e==="Balada" ? "💛 Balada" : e==="Rock" ? "🎸 Rock" : e==="Blues" ? "🎺 Blues" : e==="Salsa" ? "💃 Salsa" : "⛪ Gospel"}</button>
+                  ))}
+                </div>
+                <p className="text-center text-xs text-white/50">Sustitutos de {famNombre} en estilo {famSustEstilo} — {sustitutosPorEstilo.length} opciones</p>
+
                 <p className="font-extrabold text-white">Sustitutos con la misma raíz — comparten 2+ notas</p>
-                {sustitutosBase.length===0 && <p className="text-sm text-white/60">Este acorde no tiene sustituto directo con la misma raíz, prueba con Compatibles.</p>}
-                {sustitutosBase.map((s,i)=>(
+                {sustitutosPorEstilo.length===0 && <p className="rounded-2xl bg-neutral-800 p-3 text-sm text-white/70">En {famSustEstilo} no hay sustituto directo de {famNombre} con la misma raíz. Prueba con Todos o con Compatibles.</p>}
+                {sustitutosPorEstilo.map((s,i)=>(
                   <div key={i} className="rounded-2xl bg-neutral-800 p-3 text-left">
                     <div className="flex items-center justify-between"><p className="font-extrabold text-white">{famNombre} → <span className="text-yellow-400">{s.nombre}</span></p><span className="rounded-full bg-yellow-400 px-2 py-0.5 text-xs font-extrabold text-black">{s.tipo.dificultad}</span></div>
                     <p className="mt-1 text-sm text-white/80">{s.notas.join(" - ")} • Comparte: {s.compartidas.join(", ")} • {s.tipo.sensacion}</p>
+                    <p className="mt-1 text-xs text-white/50">Estilos: {s.tipo.estilos.join(", ")}</p>
                     <div className="mt-2 flex gap-2"><button onClick={()=>playChord(midiFam(famRaiz, s.tipo.intervalos))} className="rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-black">🔊 Escuchar {s.nombre}</button><button onClick={()=>setFamTipo(s.tipo)} className="rounded-full bg-yellow-400 px-3 py-1.5 text-xs font-extrabold text-black">Ver su familia →</button></div>
                   </div>
                 ))}
-                {sustitutosExtra.length>0 && (
-                  <div className="rounded-2xl bg-yellow-400 p-3 text-left">
-                    <p className="font-extrabold text-black">⭐ Sustituto fácil especial para {famRaizNombre}</p>
-                    {sustitutosExtra.map((e,j)=>(<div key={j} className="mt-2"><p className="font-extrabold text-black">{famRaizNombre} → {e.nombre}</p><p className="text-sm font-bold text-black/70">{e.porQue}</p><button onClick={()=>{ localStorage.setItem("teoric-progresion", JSON.stringify([e.codigo])); localStorage.setItem("teoric-autoplay","1"); navigate('piano'); }} className="mt-1 rounded-full bg-black px-3 py-1.5 text-xs font-extrabold text-white">🎹 Probar {e.nombre} en Piano</button></div>))}
+
+                {/* NUEVO: Progresión con los sustitutos de ese estilo */}
+                <div className="rounded-2xl bg-yellow-400 p-3 text-left">
+                  <p className="font-extrabold text-black">🎵 Progresión con estos sustitutos — estilo {famSustEstilo}</p>
+                  <p className="mt-1 text-sm font-bold text-black/70">Hecha SOLO con los sustitutos de {famNombre} en {famSustEstilo}, por eso suena a ese estilo.</p>
+                  <p className="mt-2 text-center text-xl font-extrabold text-black">{progSustEstilo.join(" - ")}</p>
+                  <div className="mt-2 space-y-1.5">{progSustEstilo.map((c,i)=>(<div key={i} className="flex items-center gap-3"><span className="w-16 rounded-full bg-black py-1.5 text-center text-sm font-extrabold text-white">{c}</span><span className="text-sm font-bold text-black/70">{notasDeCodigo(c)}</span></div>))}</div>
+                  <div className="mt-3 flex justify-center gap-2">
+                    <button onClick={()=>{ localStorage.setItem("teoric-progresion", JSON.stringify(progSustEstilo)); localStorage.setItem("teoric-autoplay","1"); navigate('piano'); }} className="rounded-full bg-black px-4 py-2 text-sm font-extrabold text-white">🎹 Usar en Piano</button>
+                    <button onClick={()=>{ navigator.clipboard.writeText(progSustEstilo.join(" - ")); alert("Copiado: " + progSustEstilo.join(" - ")); }} className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-black">📋 Copiar</button>
                   </div>
-                )}
+                </div>
+
                 <div className="rounded-2xl bg-neutral-800 p-3 text-left text-sm text-white">
-                  <p className="font-extrabold text-yellow-400">Ejemplos que siempre funcionan:</p>
-                  <p className="mt-1 text-white/80">C → <b className="text-yellow-400">Cmaj7</b> suena más bonito, misma raíz</p>
+                  <p className="font-extrabold text-yellow-400">Ejemplos:</p>
+                  <p className="mt-1 text-white/80">C → <b className="text-yellow-400">Cmaj7</b> suena más bonito, estilo Jazz / Balada</p>
                   <p className="mt-1 text-white/80">F → <b className="text-yellow-400">Fmaj7</b> más fácil, sin cejilla</p>
-                  <p className="mt-1 text-white/80">Am → <b className="text-yellow-400">Am7</b> más suave, más chill</p>
-                  <p className="mt-1 text-white/80">G → <b className="text-yellow-400">G6</b> más dulce, más vintage</p>
+                  <p className="mt-1 text-white/80">Am → <b className="text-yellow-400">Am7</b> más suave, estilo Jazz / Pop</p>
                 </div>
               </div>
             )}
