@@ -7,9 +7,28 @@ const BLANCAS = ["C","D","E","F","G","A","B"]
 const NEGRAS: Record<string,string> = { "C":"C#", "D":"D#", "F":"F#", "G":"G#", "A":"A#" }
 const NOMBRE: Record<string,string> = { "C":"Do","C#":"Do#","D":"Re","D#":"Re#","E":"Mi","F":"Fa","F#":"Fa#","G":"Sol","G#":"Sol#","A":"La","A#":"La#","B":"Si" }
 
+const ACORDES_BASE: { nombre:string, notas:string[] }[] = [
+  { nombre:"Do mayor (C)", notas:["C","E","G"] },
+  { nombre:"Re mayor (D)", notas:["D","F#","A"] },
+  { nombre:"Mi mayor (E)", notas:["E","G#","B"] },
+  { nombre:"Fa mayor (F)", notas:["F","A","C"] },
+  { nombre:"Sol mayor (G)", notas:["G","B","D"] },
+  { nombre:"La mayor (A)", notas:["A","C#","E"] },
+  { nombre:"Si mayor (B)", notas:["B","D#","F#"] },
+  { nombre:"Do menor (Cm)", notas:["C","Eb","G"] },
+  { nombre:"Re menor (Dm)", notas:["D","F","A"] },
+  { nombre:"Mi menor (Em)", notas:["E","G","B"] },
+  { nombre:"Fa menor (Fm)", notas:["F","Ab","C"] },
+  { nombre:"Sol menor (Gm)", notas:["G","Bb","D"] },
+  { nombre:"La menor (Am)", notas:["A","C","E"] },
+  { nombre:"Si menor (Bm)", notas:["B","D","F#"] },
+]
+// Para comparar Eb= D#, Ab=G#, Bb=A#
+const aSostenido = (n:string) => ({ Eb:"D#", Ab:"G#", Bb:"A#" } as Record<string,string>)[n] || n
+
 function midiDeNota(nota:string, octava:number){
   const orden = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]
-  return 12 * (octava + 1) + orden.indexOf(nota)
+  return 12 * (octava + 1) + orden.indexOf(aSostenido(nota))
 }
 function midiDeAcorde(codigo:string){
   const c = codigo.trim()
@@ -18,23 +37,37 @@ function midiDeAcorde(codigo:string){
   for (const r of raices){ if (c.startsWith(r)){ const mapa: Record<string,number> = { C:0,"C#":1,D:2,Eb:3,E:4,F:5,"F#":6,G:7,Ab:8,A:9,Bb:10,B:11 }; idx = mapa[r] ?? 0; resto = c.slice(r.length); break; } }
   const esMenor = resto.startsWith("m") && !resto.startsWith("maj")
   const base = esMenor ? [0,3,7] : [0,4,7]
-  // Em = 64,67,71 | C = 60,64,67 | G = 67,71,74 | D = 62,66,69
   return base.map(s=> 60 + ((idx + s) % 12))
+}
+function notasDeCodigo(codigo:string): string[] {
+  const c = codigo.trim()
+  const encontrado = ACORDES_BASE.find(a=>{
+    const id = a.nombre.match(/\((.*)\)/)?.[1]
+    return id === c || a.nombre.startsWith(c + " ") || a.nombre === c
+  })
+  if (encontrado) return encontrado.notas.map(aSostenido)
+  // Si no está en la lista, usar midiDeAcorde y convertir a notas
+  const midis = midiDeAcorde(c)
+  const orden = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]
+  return midis.map(m=>orden[m % 12])
 }
 function detectarAcorde(notas:string[]){
   if (notas.length === 0) return "Ninguna"
-  if (notas.length === 1) return NOMBRE[notas[0]] || notas[0]
-  const set = new Set(notas)
-  if (set.has("C") && set.has("E") && set.has("G")) return "Do mayor (C)"
-  if (set.has("D") && set.has("F#") && set.has("A")) return "Re mayor (D)"
-  if (set.has("E") && set.has("G#") && set.has("B")) return "Mi mayor (E)"
-  if (set.has("F") && set.has("A") && set.has("C")) return "Fa mayor (F)"
-  if (set.has("G") && set.has("B") && set.has("D")) return "Sol mayor (G)"
-  if (set.has("A") && set.has("C#") && set.has("E")) return "La mayor (A)"
-  if (set.has("A") && set.has("C") && set.has("E")) return "La menor (Am)"
-  if (set.has("D") && set.has("F") && set.has("A")) return "Re menor (Dm)"
-  if (set.has("E") && set.has("G") && set.has("B")) return "Mi menor (Em)"
-  return notas.map(n=>NOMBRE[n]||n).join(" - ")
+  if (notas.length === 1) return NOMBRE[aSostenido(notas[0])] || notas[0]
+  const set = new Set(notas.map(aSostenido))
+  const exacto = ACORDES_BASE.find(a=> a.notas.length===set.size && a.notas.every(n=>set.has(aSostenido(n))))
+  if (exacto) return exacto.nombre
+  return notas.map(n=>NOMBRE[aSostenido(n)]||n).join(" - ")
+}
+function sugerencia(notas:string[]){
+  if (notas.length===0 || notas.length>=3) return null
+  const set = new Set(notas.map(aSostenido))
+  // Busca un acorde que contenga las que ya tienes
+  const candidato = ACORDES_BASE.find(a=> [...set].every(n=>a.notas.map(aSostenido).includes(n)))
+  if (!candidato) return null
+  const faltan = candidato.notas.filter(n=>!set.has(aSostenido(n)))
+  if (faltan.length===0) return null
+  return { faltan, nombre: candidato.nombre, notas: candidato.notas }
 }
 
 export function PianoHub({ tab, params }: { tab?: string; params?: any }){
@@ -46,6 +79,12 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
   const ultimaRef = useRef("")
   const sonandoRef = useRef(false)
   const timersRef = useRef<number[]>([])
+  // PRÁCTICA
+  const [practicando, setPracticando] = useState(false)
+  const [paso, setPaso] = useState(0)
+  const [bien, setBien] = useState(false)
+  const [terminado, setTerminado] = useState(false)
+  const yaAvanceRef = useRef(false)
 
   const tocarProgresionCompleta = (lista:string[]) => {
     timersRef.current.forEach(t=>clearTimeout(t))
@@ -70,7 +109,6 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
         setProgresion(p)
         if (localStorage.getItem("teoric-autoplay") === "1"){
           localStorage.removeItem("teoric-autoplay")
-          // ARREGLADO: toca TODA la progresión, no solo el primer acorde
           setTimeout(()=>tocarProgresionCompleta(p), 600)
         }
       }
@@ -79,12 +117,36 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
   },[])
 
   const claveDe = (nota:string, oct:number) => nota + "-" + oct
+  const notasSolo = seleccionadas.map(s=>s.split("-")[0]).map(aSostenido)
+
+  // Cuando practicas, si tocas el acorde correcto, avanzas
+  useEffect(()=>{
+    if (!practicando || yaAvanceRef.current) return
+    if (progresion.length===0) return
+    const esperado = notasDeCodigo(progresion[paso]).map(aSostenido).sort()
+    const tocado = [...notasSolo].sort()
+    if (tocado.length!==esperado.length) return
+    if (tocado.join(",")!==esperado.join(",")) return
+    yaAvanceRef.current = true
+    setBien(true)
+    setTimeout(()=>{
+      setBien(false)
+      yaAvanceRef.current = false
+      setSeleccionadas([])
+      if (paso + 1 >= progresion.length){
+        setTerminado(true)
+        setPracticando(false)
+      } else {
+        setPaso(paso + 1)
+      }
+    }, 1200)
+  },[seleccionadas, practicando, paso, progresion])
 
   const tocarSoloSonido = (nota:string, oct:number) => {
     const clave = claveDe(nota, oct)
     if (clave === ultimaRef.current) return
     ultimaRef.current = clave
-    setSonando(NOMBRE[nota] || nota)
+    setSonando(NOMBRE[aSostenido(nota)] || nota)
     try { playChord([midiDeNota(nota, oct)]) } catch {}
   }
   const sonarBajoDedo = (x:number, y:number) => {
@@ -100,27 +162,31 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
     const clave = claveDe(nota, oct)
     setSeleccionadas(prev => prev.includes(clave) ? prev.filter(n=>n!==clave) : [...prev, clave])
   }
-  const notasSolo = seleccionadas.map(s=>s.split("-")[0])
   const escucharSeleccion = () => {
     if (seleccionadas.length === 0) return
     try { playChord(seleccionadas.map(s=>{ const [n,o]=s.split("-"); return midiDeNota(n, Number(o)) })) } catch {}
   }
-  const escucharProgresion = () => {
-    tocarProgresionCompleta(progresion)
-  }
-  const practicarProgresion = () => {
-    tocarProgresionCompleta(progresion)
-  }
+  const escucharProgresion = () => { tocarProgresionCompleta(progresion) }
+  const empezarPractica = () => { setPracticando(true); setPaso(0); setTerminado(false); setBien(false); setSeleccionadas([]); yaAvanceRef.current=false }
   const quitarProgresion = () => {
     timersRef.current.forEach(t=>clearTimeout(t))
-    setProgresion([])
-    setSonando("")
+    setProgresion([]); setSonando(""); setPracticando(false); setTerminado(false)
     localStorage.removeItem("teoric-progresion")
+  }
+  const ponerFaltantes = () => {
+    const s = sugerencia(notasSolo)
+    if (!s) return
+    const faltanClaves = s.faltan.map(n=> claveDe(n, 4))
+    const next = [...new Set([...seleccionadas, ...faltanClaves])]
+    setSeleccionadas(next)
+    try{ playChord(next.map(x=>{ const [n,o]=x.split("-"); return midiDeNota(n, Number(o)) })) }catch{}
   }
 
   const teclasBlancas: { nota:string, oct:number }[] = []
   for (let o = 0; o < 2; o++){ for (const n of BLANCAS) teclasBlancas.push({ nota: n, oct: octava + o }) }
   const acorde = detectarAcorde(notasSolo)
+  const sug = !practicando ? sugerencia(notasSolo) : null
+  const actualPractica = practicando ? progresion[paso] : null
 
   return (
     <div className="bg-[#FFF6E5] -mx-4 -mt-4 px-4 pt-4 pb-4 min-h-full">
@@ -137,7 +203,7 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
           {sonando && <p className="mt-1 text-center text-xs font-bold text-black">Sonando: {sonando}...</p>}
           <div className="mt-2 flex gap-2">
             <button onClick={escucharProgresion} className="flex-1 rounded-full bg-black px-2 py-2 text-xs font-bold text-white">🔊 Escuchar de nuevo</button>
-            <button onClick={practicarProgresion} className="flex-1 rounded-full bg-black px-2 py-2 text-xs font-bold text-white">▶ Practicar progresión</button>
+            <button onClick={empezarPractica} className="flex-1 rounded-full bg-black px-2 py-2 text-xs font-bold text-white">▶ Practicar progresión</button>
             <button onClick={quitarProgresion} className="rounded-full bg-white border px-3 py-2 text-xs font-bold text-black">✕ Quitar</button>
           </div>
         </div>
@@ -150,14 +216,32 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
 
           <div className="mt-4 flex overflow-hidden rounded-[24px] border-[3px] border-black">
             <div className="flex-1 bg-yellow-400 p-4">
-              <p className="text-sm font-bold text-black">Toca</p>
-              <p className="text-[22px] leading-tight font-extrabold text-black">Toca 3 teclas</p>
-              <p className="mt-1 text-sm font-bold text-black">Prueba Do - Mi - Sol</p>
+              {practicando && actualPractica ? (
+                <>
+                  <p className="text-sm font-bold text-black">{paso + 1} de {progresion.length} • Toca</p>
+                  {bien ? <p className="text-[22px] leading-tight font-extrabold text-black">¡Bien! ✅</p> : <p className="text-[22px] leading-tight font-extrabold text-black">{actualPractica}</p>}
+                  <p className="mt-1 text-sm font-bold text-black">{notasDeCodigo(actualPractica).map(n=>NOMBRE[n]).join(" - ")}</p>
+                  <button onClick={()=>{ try{ playChord(midiDeAcorde(actualPractica)) }catch{} }} className="mt-2 rounded-full bg-white px-3 py-1 text-xs font-bold text-black border-2 border-black">🔊 Escuchar</button>
+                  <button onClick={()=>setPracticando(false)} className="mt-1 block text-xs font-bold underline">Salir</button>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm font-bold text-black">Toca</p>
+                  <p className="text-[22px] leading-tight font-extrabold text-black">Toca 3 teclas</p>
+                  <p className="mt-1 text-sm font-bold text-black">Prueba Do - Mi - Sol</p>
+                </>
+              )}
             </div>
             <div className="flex-1 bg-white p-4">
               <p className="text-sm font-bold text-black">Estás tocando</p>
               <p className="text-[22px] leading-tight font-extrabold text-black">{acorde}</p>
               <p className="mt-1 text-sm font-bold text-black">Teclas: {seleccionadas.length === 0 ? "ninguna" : notasSolo.map(n=>NOMBRE[n]).join(", ")}</p>
+              {sug && (
+                <>
+                  <p className="mt-2 text-xs font-bold text-black">Agrega <b>{sug.faltan.map(n=>NOMBRE[n]).join(" y ")}</b> y tendrás <b>{sug.nombre}</b></p>
+                  <button onClick={ponerFaltantes} className="mt-1 rounded-full bg-yellow-400 px-2 py-1 text-[11px] font-bold text-black border-2 border-black">+ Poner la nota</button>
+                </>
+              )}
             </div>
           </div>
 
@@ -206,6 +290,14 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
             <button onClick={escucharSeleccion} className="flex-1 rounded-[24px] border-[3px] border-black/20 bg-yellow-200 py-4 text-[20px] font-bold text-black/50 flex items-center justify-center gap-2">🔊 Escuchar</button>
             <button onClick={()=>setSeleccionadas([])} className="flex-1 rounded-[24px] bg-neutral-500 py-4 text-[20px] font-bold text-white flex items-center justify-center gap-2">◇ Limpiar</button>
           </div>
+
+          {terminado && (
+            <div className="mt-3 rounded-xl border-2 border-black bg-green-300 p-4 text-center">
+              <p className="text-lg font-extrabold text-black">¡Lo lograste! 🎉 ¡Muy bien!</p>
+              <p className="text-sm font-bold text-black">Tocaste: {progresion.join(" - ")}</p>
+              <button onClick={empezarPractica} className="mt-2 rounded-full bg-black px-4 py-2 text-xs font-bold text-white">🔁 Practicar otra vez</button>
+            </div>
+          )}
         </>
       )}
 
