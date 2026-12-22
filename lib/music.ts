@@ -362,7 +362,7 @@ export function keyChords(pc: number) {
 export function isBlack(midi: number) {
   return [1, 3, 6, 8, 10].includes(((midi % 12) + 12) % 12)
 }
-// NUEVO - Para examen interactivo con piano
+
 export type PlayTarget =
   | { kind: 'note'; pc: number }
   | { kind: 'chord'; rootPc: number; typeId: ChordTypeId }
@@ -433,37 +433,6 @@ export function checkPlay(target: string, midis: number[]): { ok: boolean; messa
 export function notesForTarget(target: string): number[] {
   const parsed = parsePlayTarget(target)
   if (!parsed) return []
-  if (parsed.kind === 'note') return [60 + parsed.pc]
-  if (parsed.kind === 'chord') return buildChord(parsed.rootPc, parsed.typeId).midis
-  if (parsed.kind === 'scale') return buildScale(parsed.rootPc, parsed.scaleId).midis
-  return []
-}
-export type PlayTarget = { kind: 'note'; pc: number } | { kind: 'chord'; rootPc: number; typeId: ChordTypeId } | { kind: 'scale'; rootPc: number; scaleId: ScaleId } | { kind: 'progression'; chords: { rootPc: number; typeId: ChordTypeId }[] }
-export function parsePlayTarget(target: string): PlayTarget | null {
-  const t = target.trim(); if (!t) return null
-  if (t.includes('-') && !t.startsWith('grupo')) {
-    const parts = t.split('-').map((s) => s.trim()).filter(Boolean)
-    if (parts.length > 1) {
-      const chords = parts.map((p) => { const f = findChord(p); return f ? { rootPc: f.rootPc, typeId: f.type.id } : null })
-      if (chords.every(Boolean)) return { kind: 'progression', chords: chords as any }
-    }
-  }
-  const chord = findChord(t); if (chord) return { kind: 'chord', rootPc: chord.rootPc, typeId: chord.type.id }
-  const noteMap: Record<string, number> = { Do: 0, 'Do#': 1, Reb: 1, Re: 2, 'Re#': 3, Mib: 3, Mi: 4, Fa: 5, 'Fa#': 6, Solb: 6, Sol: 7, 'Sol#': 8, Lab: 8, La: 9, 'La#': 10, Sib: 10, Si: 11, C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 }
-  if (noteMap[t] !== undefined) return { kind: 'note', pc: noteMap[t] }
-  return null
-}
-export function checkPlay(target: string, midis: number[]): { ok: boolean; message: string } {
-  const parsed = parsePlayTarget(target)
-  if (!parsed) { if (midis.length > 0) return { ok: true, message: 'Bien, tocaste.' }; return { ok: false, message: 'Toca una tecla.' } }
-  const pcs = [...new Set(midis.map((m) => ((m % 12) + 12) % 12))].sort((a, b) => a - b)
-  if (parsed.kind === 'note') { if (pcs.length === 1 && pcs[0] === parsed.pc) return { ok: true, message: 'Bien.' }; return { ok: false, message: `Busca ${SHARP_ES[parsed.pc]}.` } }
-  if (parsed.kind === 'chord') { const chord = buildChord(parsed.rootPc, parsed.typeId); const wanted = [...new Set(chord.notes.map((n) => n.pc))].sort((a, b) => a - b); const ok = wanted.length === pcs.length && wanted.every((p, i) => p === pcs[i]); if (ok) return { ok: true, message: `Bien, ese es ${chord.symbol}.` }; return { ok: false, message: `${chord.symbol} es ${notesEs(chord.notes)}.` } }
-  if (parsed.kind === 'progression') { if (midis.length >= 3) return { ok: true, message: 'Bien.' }; return { ok: false, message: 'Toca la progresion completa.' } }
-  return { ok: false, message: 'Toca de nuevo.' }
-}
-export function notesForTarget(target: string): number[] {
-  const parsed = parsePlayTarget(target); if (!parsed) return []
   if (parsed.kind === 'note') return [60 + parsed.pc]
   if (parsed.kind === 'chord') return buildChord(parsed.rootPc, parsed.typeId).midis
   if (parsed.kind === 'scale') return buildScale(parsed.rootPc, parsed.scaleId).midis
