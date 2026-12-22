@@ -33,7 +33,6 @@ const PATRONES: { sufijo:string, sufijoEs:string, intervalos:number[] }[] = [
   { sufijo:"maj9", sufijoEs:"maj9", intervalos:[0,4,7,11,2] },
   { sufijo:"m9", sufijoEs:"m9", intervalos:[0,3,7,10,2] },
 ]
-
 type AcordeDef = { nombre:string, codigo:string, notas:string[] }
 const TODOS_LOS_ACORDES: AcordeDef[] = []
 for (let r=0;r<12;r++){
@@ -46,10 +45,7 @@ for (let r=0;r<12;r++){
     TODOS_LOS_ACORDES.push({ nombre, codigo, notas })
   }
 }
-
-function midiDeNota(nota:string, octava:number){
-  return 12 * (octava + 1) + ORDEN.indexOf(aSostenido(nota))
-}
+function midiDeNota(nota:string, octava:number){ return 12 * (octava + 1) + ORDEN.indexOf(aSostenido(nota)) }
 function midiDeAcorde(codigo:string){
   const c = codigo.trim()
   const def = TODOS_LOS_ACORDES.find(a=>a.codigo.toLowerCase()===c.toLowerCase())
@@ -59,10 +55,7 @@ function midiDeAcorde(codigo:string){
     const intervalos = def.notas.map(n=> (ORDEN.indexOf(n) - rootPc + 12) % 12)
     let res:number[] = []
     const es9 = c.endsWith("9") && !c.endsWith("add9") && !c.endsWith("madd9")
-    intervalos.forEach((iv, i)=>{
-      if (es9 && i===intervalos.length-1) res.push(baseMidi + iv + 12)
-      else res.push(baseMidi + iv)
-    })
+    intervalos.forEach((iv, i)=>{ if (es9 && i===intervalos.length-1) res.push(baseMidi + iv + 12); else res.push(baseMidi + iv) })
     if (c.endsWith("add9") || c.endsWith("madd9")) res = res.map((m,i)=> i===res.length-1 ? m+12 : m)
     return res
   }
@@ -77,8 +70,7 @@ function notasDeCodigo(codigo:string): string[] {
   const c = codigo.trim()
   const def = TODOS_LOS_ACORDES.find(a=>a.codigo.toLowerCase()===c.toLowerCase())
   if (def) return def.notas
-  const midis = midiDeAcorde(c)
-  return midis.map(m=>ORDEN[m % 12])
+  return midiDeAcorde(c).map(m=>ORDEN[m % 12])
 }
 function detectarAcorde(notas:string[]){
   if (notas.length === 0) return "Ninguna"
@@ -113,33 +105,80 @@ function escalaDe(tono:string, tipo:string){
   const notas = intervalos.map(s=>ORDEN[(root+s)%12])
   return { notas, nombreTipo, pcs: [...new Set(notas)] }
 }
+// Convertir texto español a codigo: "Do", "Lam", "Fa#m7"
+function textoAacorde(txt:string){
+  let t = txt.trim()
+  if (!t) return ""
+  const mapa: Record<string,string> = { Do:"C","Do#":"C#","Re":"D","Re#":"D#","Mi":"E","Fa":"F","Fa#":"F#","Sol":"G","Sol#":"G#","La":"A","La#":"A#","Si":"B" }
+  // quitar espacios
+  t = t.replace(/\s+/g,"")
+  // Buscar raíz en español
+  const raicesEs = ["Do#","Re#","Fa#","Sol#","La#","Do","Re","Mi","Fa","Sol","La","Si"]
+  for (const r of raicesEs){
+    if (t.startsWith(r)){
+      const resto = t.slice(r.length)
+      let suf = resto
+      if (suf==="m" || suf==="") suf = suf
+      else if (suf.toLowerCase()==="m") suf="m"
+      // "Lam" -> resto "m", "Lammaj7" etc ya queda
+      return mapa[r] + suf
+    }
+  }
+  return t
+}
+function acordesDeTexto(texto:string){
+  return texto.split("-").map(s=>textoAacorde(s)).filter(Boolean)
+}
 
-// 10 progresiones base en grados (0=Do, 5=Fa, 7=Sol, 9=Lam, 3=Mib)
-const PROGRESIONES_BASE: number[][] = [
+// 10 progresiones variadas - MAYOR y MENOR
+const PROG_MAYOR: number[][] = [
   [0,7,9,5],
   [9,5,0,7],
   [0,5,9,7],
   [0,7,5,7],
   [9,7,5,7],
+  [0,2,5,7],
   [0,9,5,7],
   [5,7,9,7],
   [0,3,5,7],
-  [9,5,0,3],
   [0,7,9,5,7],
 ]
+const PROG_MENOR: number[][] = [
+  [9,5,0,7],
+  [9,7,5,7],
+  [9,5,7,9],
+  [9,0,5,7],
+  [9,7,5,0],
+  [9,5,0,3],
+  [9,7,0,5],
+  [9,5,7,5],
+  [9,0,7,5],
+  [9,7,5,7,9],
+]
+// Melodías por género - grados desde la tónica, en semitonos
+const MELODIAS: Record<string, number[]> = {
+  Merengue:[0,4,7,4,0,2,4,7,9,7,4,2],
+  Balada:[0,4,7,9,7,4,2,0],
+  Rock:[0,0,7,7,9,7,5,4],
+  Himnos:[0,2,4,5,4,2,0,4],
+  Corito:[0,4,7,7,9,7,4,0],
+  Alabanza:[0,4,7,9,7,4,2,4],
+  Contemporánea:[0,2,4,7,9,7,4,2],
+  Worship:[4,7,9,7,5,4,2,0],
+  Gospel:[0,4,7,9,10,9,7,4,2,0],
+}
 
-// Géneros - cada uno con su tiempo, NO toca Modos
 type Genero = { nombre:string, bpm:number, tiempos:number, desc:string, sufijos: Record<number,string> }
 const GENEROS: Genero[] = [
-  { nombre:"Merengue", bpm:128, tiempos:2, desc:"Alegre, rápido, para bailar", sufijos:{0:"",3:"",5:"",7:"",9:"m"} },
-  { nombre:"Balada", bpm:72, tiempos:4, desc:"Tranquila, lenta, acordes extendidos", sufijos:{0:"maj7",3:"maj7",5:"maj7",7:"",9:"m7"} },
-  { nombre:"Rock", bpm:120, tiempos:4, desc:"Fuerte, con guitarra", sufijos:{0:"",3:"",5:"",7:"",9:"m"} },
-  { nombre:"Himnos", bpm:80, tiempos:4, desc:"Solemne, como de himnario", sufijos:{0:"",3:"",5:"",7:"",9:"m"} },
-  { nombre:"Corito", bpm:110, tiempos:2, desc:"Movidito, para cantar todos", sufijos:{0:"",3:"",5:"",7:"",9:"m"} },
-  { nombre:"Alabanza", bpm:96, tiempos:4, desc:"Para cantar en grupo", sufijos:{0:"",3:"",5:"",7:"",9:"m"} },
-  { nombre:"Contemporánea", bpm:100, tiempos:4, desc:"Pop cristiano, con add9", sufijos:{0:"add9",3:"add9",5:"add9",7:"",9:"m"} },
-  { nombre:"Worship", bpm:60, tiempos:4, desc:"Bien lento, acordes extendidos, un acorde cada 4 tiempos", sufijos:{0:"maj9",3:"maj9",5:"add9",7:"sus4",9:"m9"} },
-  { nombre:"Gospel", bpm:85, tiempos:4, desc:"Con coro y sentimiento, con 7 y 9", sufijos:{0:"maj7",3:"maj7",5:"9",7:"9",9:"m7"} },
+  { nombre:"Merengue", bpm:128, tiempos:2, desc:"Alegre, rápido, para bailar", sufijos:{0:"",2:"m",3:"",5:"",7:"",9:"m"} },
+  { nombre:"Balada", bpm:72, tiempos:4, desc:"Tranquila, lenta, acordes extendidos", sufijos:{0:"maj7",2:"m7",3:"maj7",5:"maj7",7:"",9:"m7"} },
+  { nombre:"Rock", bpm:120, tiempos:4, desc:"Fuerte, con guitarra", sufijos:{0:"",2:"m",3:"",5:"",7:"",9:"m"} },
+  { nombre:"Himnos", bpm:80, tiempos:4, desc:"Solemne, como de himnario", sufijos:{0:"",2:"m",3:"",5:"",7:"",9:"m"} },
+  { nombre:"Corito", bpm:110, tiempos:2, desc:"Movidito, para cantar todos", sufijos:{0:"",2:"m",3:"",5:"",7:"",9:"m"} },
+  { nombre:"Alabanza", bpm:96, tiempos:4, desc:"Para cantar en grupo", sufijos:{0:"",2:"m",3:"",5:"",7:"",9:"m"} },
+  { nombre:"Contemporánea", bpm:100, tiempos:4, desc:"Pop cristiano, con add9", sufijos:{0:"add9",2:"m",3:"add9",5:"add9",7:"",9:"m"} },
+  { nombre:"Worship", bpm:60, tiempos:4, desc:"Bien lento, acordes extendidos, un acorde cada 4 tiempos", sufijos:{0:"maj9",2:"m9",3:"maj9",5:"add9",7:"sus4",9:"m9"} },
+  { nombre:"Gospel", bpm:85, tiempos:4, desc:"Con coro y sentimiento, con 7 y 9", sufijos:{0:"maj7",2:"m7",3:"maj7",5:"9",7:"9",9:"m7"} },
 ]
 function acordesDeProgresion(g:Genero, grados:number[], tono:string){
   const root = ORDEN.indexOf(tono)
@@ -172,8 +211,12 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
   const [terminadoEscala, setTerminadoEscala] = useState(false)
   const [generoAbierto, setGeneroAbierto] = useState<string | null>(null)
   const [tonoGenero, setTonoGenero] = useState("C")
-  const [generoPendiente, setGeneroPendiente] = useState<{ acordes:string[], bpm:number, tiempos:number, nombre:string } | null>(null)
+  const [modoGenero, setModoGenero] = useState<"Mayor"|"Menor">("Mayor")
+  const [generoPendiente, setGeneroPendiente] = useState<{ acordes:string[], bpm:number, tiempos:number, nombre:string, tipo?:string, melodia?:string[] } | null>(null)
   const [generoSonando, setGeneroSonando] = useState("")
+  const [editando, setEditando] = useState<string | null>(null)
+  const [textoEdit, setTextoEdit] = useState("")
+  const [customAcordes, setCustomAcordes] = useState<Record<string, string[]>>({})
 
   const claveDeMidi = (midi:number) => {
     const nota = ORDEN[midi % 12]
@@ -205,10 +248,27 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
     })
   }
 
-  const tocarGeneroEnPiano = (acordes:string[], bpm:number, tiempos:number, nombre:string) => {
+  const tocarGeneroEnPiano = (acordes:string[], bpm:number, tiempos:number, nombre:string, tipo:string="acordes", melodia?:string[]) => {
     timersRef.current.forEach(t=>clearTimeout(t))
     timersRef.current = []
     const msPorTiempo = 60000 / bpm
+    if (tipo==="melodia" && melodia){
+      setGeneroSonando(nombre + " - melodía")
+      melodia.forEach((n, i)=>{
+        const t = window.setTimeout(()=>{
+          setSonando(NOMBRE[aSostenido(n)] || n)
+          const m = midiDeNota(n, 4)
+          setSeleccionadas([claveDeMidi(m)])
+          try{ playChord([m]) }catch{}
+          if (i===melodia.length-1){
+            const t2 = window.setTimeout(()=>{ setSeleccionadas([]); setSonando(""); setGeneroSonando("") }, msPorTiempo * 2)
+            timersRef.current.push(t2)
+          }
+        }, i * msPorTiempo * 2)
+        timersRef.current.push(t)
+      })
+      return
+    }
     const msPorAcorde = msPorTiempo * tiempos
     setGeneroSonando(nombre)
     acordes.forEach((c, i)=>{
@@ -236,7 +296,7 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
     if (tabActiva==='detector' && generoPendiente){
       const pendiente = generoPendiente
       setGeneroPendiente(null)
-      const t = window.setTimeout(()=>tocarGeneroEnPiano(pendiente.acordes, pendiente.bpm, pendiente.tiempos, pendiente.nombre), 600)
+      const t = window.setTimeout(()=>tocarGeneroEnPiano(pendiente.acordes, pendiente.bpm, pendiente.tiempos, pendiente.nombre, pendiente.tipo, pendiente.melodia), 600)
       timersRef.current.push(t)
     }
   },[tabActiva, escalaPendiente, generoPendiente])
@@ -270,6 +330,8 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
           setTimeout(()=>tocarProgresionCompleta(p), 800)
         }
       }
+      const custom = JSON.parse(localStorage.getItem("teoric-custom-generos") || "{}")
+      if (custom && typeof custom==="object") setCustomAcordes(custom)
     }catch{}
     return ()=>{ timersRef.current.forEach(t=>clearTimeout(t)) }
   },[])
@@ -364,15 +426,14 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
   const actualPractica = practicando ? progresion[paso] : null
   const esc = escalaDe(tonoEscala, tipoEscala)
   const escHoja = escalaDe(tonoHoja, "Mayor")
-
-  const tocarEscala = (notas:string[]) => {
-    tocarEscalaEnPiano(notas, tonoEscala)
-  }
-
+  const tocarEscala = (notas:string[]) => { tocarEscalaEnPiano(notas, tonoEscala) }
   const todosTonos = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]
   const tonosHoja = ["C","D","E","F","G","A","B"]
-
   const notaActualEscala = practicaEscala ? practicaEscala.notas[practicaEscala.paso] : null
+
+  // Tono real para géneros: si es Menor, la tónica es 3 semitonos abajo del mayor relativo (ej: Do mayor -> Lam menor)
+  const tonoGeneroReal = modoGenero==="Mayor" ? tonoGenero : ORDEN[(ORDEN.indexOf(tonoGenero) + 9) % 12]
+  const listaProgresiones = modoGenero==="Mayor" ? PROG_MAYOR : PROG_MENOR
 
   return (
     <div className="bg-[#FFF6E5] -mx-4 -mt-4 px-4 pt-4 pb-4 min-h-full overflow-x-hidden">
@@ -396,14 +457,12 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
             </div>
           </div>
         )}
-
         {generoSonando && tabActiva==='detector' && (
           <div className="mt-3 rounded-[24px] border-[3px] border-black bg-purple-200 p-3 text-center">
             <p className="text-sm font-bold text-black">🎵 Tocando {generoSonando} solito, a su tiempo</p>
             {sonando && <p className="mt-1 text-[18px] font-extrabold text-black">Sonando: {sonando}</p>}
           </div>
         )}
-
         {practicaEscala && tabActiva==='detector' && (
           <div className="mt-3 rounded-[24px] border-[3px] border-black bg-blue-200 p-3 text-center">
             <p className="text-sm font-bold text-black">{practicaEscala.paso + 1} de {practicaEscala.notas.length} • Practicando escala de {NOMBRE[practicaEscala.tono]}</p>
@@ -412,7 +471,6 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
             <button onClick={()=>{ setPracticaEscala(null); setTeclaError(null); setMensajeError(""); setSeleccionadas([]) }} className="mt-2 text-xs font-bold underline">Salir de práctica</button>
           </div>
         )}
-
         {tabActiva === 'detector' && (
           <div>
             <h1 className="mt-4 text-[30px] leading-tight font-extrabold text-black">Piano detector de acordes</h1>
@@ -491,7 +549,6 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
             )}
           </div>
         )}
-
         {tabActiva === 'escalas' && (
           <div>
             <h1 className="mt-4 text-[30px] leading-tight font-extrabold text-black">Piano y escalas</h1>
@@ -515,7 +572,6 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
             <button onClick={()=>{ setTerminadoEscala(false); setPracticaEscala({ notas: esc.notas, tono: tonoEscala, paso: 0 }); setTabActiva('detector') }} className="mt-3 w-full rounded-[24px] bg-white border-[2px] border-black py-4 text-[18px] font-extrabold text-black flex items-center justify-center gap-2">✋ Practicar escala</button>
           </div>
         )}
-
         {tabActiva === 'hoja' && (
           <div>
             <h1 className="mt-4 text-[30px] leading-tight font-extrabold text-black">Truco: Hoja con puntos</h1>
@@ -536,20 +592,25 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
             <button onClick={()=>{ setTerminadoEscala(false); setPracticaEscala({ notas: escHoja.notas, tono: tonoHoja, paso: 0 }); setTabActiva('detector') }} className="mt-3 w-full rounded-[24px] bg-white border-[2px] border-black py-4 text-[18px] font-extrabold text-black flex items-center justify-center gap-2">✋ Practicar escala</button>
           </div>
         )}
-
         {tabActiva === 'generos' && (
           <div>
             <h1 className="mt-4 text-[30px] leading-tight font-extrabold text-black">Géneros cristianos</h1>
-            <p className="mt-1 text-[16px] text-black/60">Toca una cajita, se abre con sus 10 progresiones, y te lleva al piano para que lo toque solito a su tiempo.</p>
+            <p className="mt-1 text-[16px] text-black/60">Toca una cajita, se abre con sus 10 progresiones y su melodía. Tú puedes escribir tus propios acordes.</p>
             <p className="mt-4 text-[13px] font-bold text-black/60">TONO</p>
             <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
               {todosTonos.map(t=>(
                 <button key={t} onClick={()=>setTonoGenero(t)} className={tonoGenero===t ? "shrink-0 rounded-full bg-black px-4 py-2 text-[15px] font-bold text-white" : "shrink-0 rounded-full bg-white border-2 border-black px-4 py-2 text-[15px] font-bold text-black"}>{NOMBRE[t]}</button>
               ))}
             </div>
+            <div className="mt-3 flex gap-2">
+              <button onClick={()=>setModoGenero("Mayor")} className={modoGenero==="Mayor" ? "flex-1 rounded-full bg-black px-4 py-2 text-[15px] font-bold text-white" : "flex-1 rounded-full bg-white border-2 border-black px-4 py-2 text-[15px] font-bold text-black"}>Mayor ☀️</button>
+              <button onClick={()=>setModoGenero("Menor")} className={modoGenero==="Menor" ? "flex-1 rounded-full bg-black px-4 py-2 text-[15px] font-bold text-white" : "flex-1 rounded-full bg-white border-2 border-black px-4 py-2 text-[15px] font-bold text-black"}>Menor 🌙</button>
+            </div>
+            <p className="mt-2 text-[12px] text-black/60">En {modoGenero} de {NOMBRE[tonoGenero]} {modoGenero==="Menor" ? `suena como ${NOMBRE[tonoGeneroReal]} menor` : ""}</p>
             <div className="mt-4 flex flex-col gap-3">
               {GENEROS.map(g=>{
                 const abierto = generoAbierto===g.nombre
+                const melodiaNotas = (MELODIAS[g.nombre] || []).map(s=>ORDEN[(ORDEN.indexOf(tonoGeneroReal)+s)%12])
                 return (
                   <div key={g.nombre} className="rounded-[20px] border-[2px] border-black bg-white overflow-hidden">
                     <button onClick={()=>setGeneroAbierto(abierto ? null : g.nombre)} className="w-full flex justify-between items-center p-4 text-left">
@@ -561,14 +622,45 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
                     </button>
                     {abierto && (
                       <div className="px-4 pb-4 flex flex-col gap-3">
-                        <p className="text-[12px] font-bold text-black/60">10 progresiones en {NOMBRE[tonoGenero]} - a {g.bpm}, un acorde cada {g.tiempos} tiempos</p>
-                        {PROGRESIONES_BASE.map((grados, idx)=>{
-                          const acordes = acordesDeProgresion(g, grados, tonoGenero)
+                        <button onClick={()=>{
+                          setGeneroPendiente({ acordes:[], bpm:g.bpm, tiempos:2, nombre:g.nombre, tipo:"melodia", melodia:melodiaNotas })
+                          setTabActiva('detector')
+                        }} className="w-full rounded-[16px] bg-purple-500 py-3 text-[15px] font-extrabold text-white">🎶 Tocar melodía de {g.nombre} - a su tiempo</button>
+                        <p className="text-[12px] font-bold text-black/60">Melodía: {melodiaNotas.map(n=>NOMBRE[n]).join(" - ")}</p>
+                        <p className="text-[12px] font-bold text-black/60">10 progresiones en {modoGenero} de {NOMBRE[tonoGenero]} - a {g.bpm}, un acorde cada {g.tiempos} tiempos</p>
+                        {listaProgresiones.map((grados, idx)=>{
+                          const key = `${g.nombre}-${modoGenero}-${idx}`
+                          const acordes = customAcordes[key] || acordesDeProgresion(g, grados, tonoGeneroReal)
+                          const estaEditando = editando===key
                           return (
                             <div key={idx} className="rounded-[16px] border-2 border-black/10 bg-[#FFF6E5] p-3">
-                              <p className="text-[13px] font-bold text-black/60">Progresión {idx+1}</p>
+                              <p className="text-[13px] font-bold text-black/60">Progresión {idx+1} {modoGenero==="Menor" ? "• Menor" : "• Mayor"}</p>
                               <p className="mt-1 text-[17px] leading-tight font-extrabold text-black">{acordes.join(" - ")}</p>
-                              <button onClick={()=>{ setGeneroPendiente({ acordes, bpm:g.bpm, tiempos:g.tiempos, nombre:g.nombre }); setTabActiva('detector') }} className="mt-2 w-full rounded-[14px] bg-black py-2.5 text-[14px] font-extrabold text-white">🎹 Tocar esta en el piano</button>
+                              {estaEditando ? (
+                                <div className="mt-2">
+                                  <p className="text-[12px] font-bold text-black/70">Escribe así: Do - Sol - Lam - Fa</p>
+                                  <input value={textoEdit} onChange={e=>setTextoEdit(e.target.value)} placeholder="Do - Sol - Lam - Fa" className="mt-1 w-full rounded-[12px] border-2 border-black px-3 py-2 text-[15px] font-bold text-black bg-white" />
+                                  <div className="mt-2 flex gap-2">
+                                    <button onClick={()=>{
+                                      const nuevos = acordesDeTexto(textoEdit)
+                                      if (nuevos.length===0) return
+                                      const next = { ...customAcordes, [key]: nuevos }
+                                      setCustomAcordes(next)
+                                      try{ localStorage.setItem("teoric-custom-generos", JSON.stringify(next)) }catch{}
+                                      setEditando(null)
+                                    }} className="flex-1 rounded-full bg-black py-2 text-[13px] font-bold text-white">Guardar</button>
+                                    <button onClick={()=>setEditando(null)} className="flex-1 rounded-full bg-white border-2 border-black py-2 text-[13px] font-bold text-black">Cancelar</button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="mt-2 flex gap-2">
+                                  <button onClick={()=>{ setGeneroPendiente({ acordes, bpm:g.bpm, tiempos:g.tiempos, nombre:g.nombre, tipo:"acordes" }); setTabActiva('detector') }} className="flex-1 rounded-[14px] bg-black py-2.5 text-[14px] font-extrabold text-white">🎹 Tocar esta</button>
+                                  <button onClick={()=>{ setEditando(key); setTextoEdit(acordes.map(c=>{ const m = c.match(/^(C#|D#|F#|G#|A#|C|D|E|F|G|A|B)(.*)$/); if(!m) return c; const nota = m[1]; const suf = m[2] || ""; const es = NOMBRE[nota] || nota; return es + suf }).join(" - ")) }} className="rounded-[14px] bg-white border-2 border-black px-4 py-2.5 text-[14px] font-extrabold text-black">✏️ Escribir</button>
+                                </div>
+                              )}
+                              {customAcordes[key] && !estaEditando && (
+                                <button onClick={()=>{ const next={...customAcordes}; delete next[key]; setCustomAcordes(next); try{ localStorage.setItem("teoric-custom-generos", JSON.stringify(next)) }catch{} }} className="mt-1 text-[11px] font-bold underline">↩ Volver a la original</button>
+                              )}
                             </div>
                           )
                         })}
