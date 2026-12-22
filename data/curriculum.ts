@@ -1,535 +1,959 @@
-export type Topic = { id: string; title: string; text: string; example: string; play?: string }
-export type Module = { id: number; level: number; title: string; topics: Topic[] }
-export type Level = { id: number; title: string; subtitle: string }
+export type Concept = {
+  title: string
+  what: string
+  why: string
+  see: string
+  listen: string
+  play: string
+  mistake: string
+  practice: string
+  check: string
+  exam: string
+}
 
-export const LEVELS: Level[] = [
-  { id: 1, title: 'Principiante', subtitle: 'Tu primera nota, tus manos y tus primeros acordes' },
-  { id: 2, title: 'Básico Avanzado', subtitle: 'Escalas, armonía, acompañamiento y oído' },
-  { id: 3, title: 'Intermedio', subtitle: 'Acordes modernos, estilos, improvisación y lectura' },
-  { id: 4, title: 'Avanzado', subtitle: 'Armonía avanzada, tecnología, creación y escenario' },
-  { id: 5, title: 'Maestro', subtitle: 'Ritmo, escenario, grabación y tu propio estilo' },
+export type Module = {
+  id: number
+  level: number
+  title: string
+  subtitle: string
+  concepts: Concept[]
+}
+
+export const MODULES: Module[] = [
+  {
+    id: 1,
+    level: 1,
+    title: "El piano",
+    subtitle: "Blancas, negras, grave y agudo",
+    concepts: [
+      {
+        title: "Blancas y negras",
+        what: "El piano tiene teclas blancas y negras. Las negras estan en grupos: grupo de 2 juntas, grupo de 3 juntas, y se repite 2-3-2-3 en todo el piano.",
+        why: "Si sabes ver los grupos, ya sabes donde estas en el piano. Sin esto, todo se ve igual.",
+        see: "Te muestro el piano y te pinto el grupo de 2 negras de un color y el grupo de 3 de otro color.",
+        listen: "Tocas una blanca y una negra. Suenan diferente. La negra suena mas a entre notas.",
+        play: "Toca con tu dedo todos los grupos de 2 negras que encuentres, de izquierda a derecha. Despues todos los grupos de 3.",
+        mistake: "Pensar que todas las negras son iguales. No. Hay grupo de 2 y grupo de 3, y eso cambia todo.",
+        practice: "Encuentra 5 grupos de 2 y 5 grupos de 3, sin equivocarte.",
+        check: "Te muestro un piano sin colores y tocas un grupo de 2 y un grupo de 3.",
+        exam: "Te muestran un piano y te piden tocar el grupo de 2."
+      },
+      {
+        title: "Grave y agudo",
+        what: "Grave suena bajo, grueso. Agudo suena alto, finito.",
+        why: "Para saber para donde ir. Si quieres sonar bajo, vas a la izquierda. Si quieres sonar alto, vas a la derecha.",
+        see: "Izquierda es grave, derecha es agudo. Te lo marco en el piano.",
+        listen: "Suena un Do grave y un Do agudo. El grave suena como voz de hombre, el agudo como voz de nino. Es el mismo Do.",
+        play: "Toca el Do mas grave que encuentres y despues el Do mas agudo. Di en voz alta: grave y agudo.",
+        mistake: "Pensar que grave es a la derecha porque grave suena a grande. No. Grave es a la izquierda.",
+        practice: "Toca 3 notas graves y 3 notas agudas, y di cual es cual.",
+        check: "Suenan 2 notas. Tu eliges cual sono a la derecha, la grave o la aguda.",
+        exam: "Suenan 2 notas y tienes que decir cual es la aguda."
+      }
+    ]
+  },
+  {
+    id: 2,
+    level: 1,
+    title: "Las notas y Do y Fa",
+    subtitle: "Las 7 notas, donde esta Do y donde esta Fa",
+    concepts: [
+      {
+        title: "Las 7 notas",
+        what: "Solo hay 7 notas: Do Re Mi Fa Sol La Si. Despues se repiten otra vez Do Re Mi Fa Sol La Si.",
+        why: "Todo lo que vas a tocar en la app se hace con estas 7. No hay mas.",
+        see: "Te muestro las 7 blancas seguidas, de Do a Si.",
+        listen: "Suenan Do-Re-Mi-Fa-Sol-La-Si en orden, subiendo. Suena como una escalera.",
+        play: "Toca con la derecha Do-Re-Mi-Fa-Sol-La-Si, con un dedo cada tecla, lento.",
+        mistake: "Decir Do Re Mi Fa Sol La Si Do, y pensar que son 8 notas diferentes. No, el ultimo Do es el mismo Do pero mas agudo. Son 7.",
+        practice: "Di en voz alta Do Re Mi Fa Sol La Si, 3 veces, mientras tocas.",
+        check: "Te doy las notas desordenadas y las arrastras en orden: Do-Re-Mi-Fa-Sol-La-Si.",
+        exam: "Te dan notas desordenadas y las ordenas."
+      },
+      {
+        title: "Donde esta Do",
+        what: "Do esta justo antes del grupo de 2 negras. Siempre. En todo el piano.",
+        why: "Si encuentras Do, encuentras todo lo demas. Do es tu punto de partida.",
+        see: "Te pinto el grupo de 2 negras y la blanca que esta antes, esa es Do.",
+        listen: "Suena Do. Es la nota que suena como casa, como inicio.",
+        play: "Busca todos los Do del piano y tocalos, uno por uno.",
+        mistake: "Confundir Do con Fa. Fa tambien esta antes de un grupo, pero antes del grupo de 3, no del grupo de 2.",
+        practice: "Encuentra 5 Do en el piano en menos de 20 segundos.",
+        check: "Te muestro un piano sin letras y tocas donde esta Do.",
+        exam: "Te muestran un piano sin letras y tocas Do."
+      },
+      {
+        title: "Donde esta Fa",
+        what: "Fa esta justo antes del grupo de 3 negras. Siempre.",
+        why: "Con Do y Fa ya tienes 2 puntos. Ya no te pierdes en el piano.",
+        see: "Te pinto el grupo de 3 negras y la blanca que esta antes, esa es Fa.",
+        listen: "Suena Fa, suena un poquito mas alto que Mi.",
+        play: "Busca todos los Fa y tocalos.",
+        mistake: "Pensar que Fa esta despues del grupo de 3. No, esta ANTES del grupo de 3.",
+        practice: "Toca Do, despues Fa, despues Do, despues Fa. 3 veces.",
+        check: "Te muestro un piano y tocas un Do y un Fa, sin equivocarte.",
+        exam: "Te piden tocar Do y Fa en el piano, en orden."
+      }
+    ]
+  },
+  {
+    id: 3,
+    level: 1,
+    title: "Cifrado",
+    subtitle: "Como leer canciones de internet",
+    concepts: [
+      {
+        title: "Cifrado americano",
+        what: "Do es C, Re es D, Mi es E, Fa es F, Sol es G, La es A, Si es B. Es como leen las canciones en internet.",
+        why: "Sin cifrado no puedes tocar ninguna cancion que veas en Google o YouTube.",
+        see: "Te muestro Do es C, Re es D, etc. en el piano con letras.",
+        listen: "Suena Do y dices C. Suena La y dices A.",
+        play: "Toca Do y di C. Toca Sol y di G.",
+        mistake: "Pensar que C es Do porque C es la primera letra. No, C es Do porque asi lo inventaron, tienes que practicarlo.",
+        practice: "Di 7 veces: Do-C, Re-D, Mi-E, Fa-F, Sol-G, La-A, Si-B.",
+        check: "Te muestro una nota y eliges su letra. Te muestro una letra y tocas su nota.",
+        exam: "Te muestran G y tocas Sol en el piano."
+      },
+      {
+        title: "Cifrado al reves",
+        what: "C es Do, D es Re, E es Mi, F es Fa, G es Sol, A es La, B es Si. Lo mismo pero al reves.",
+        why: "En las canciones te ponen la letra, tu tienes que saber que nota es.",
+        see: "Tabla de letras a notas.",
+        listen: "Suena Mi y dices E.",
+        play: "Te digo E y tocas Mi. Te digo A y tocas La.",
+        mistake: "Confundir E con Mi y B con Si, porque E suena a i y B suena a bi. Toca y di en voz alta.",
+        practice: "Te digo 5 letras al azar y las tocas.",
+        check: "Interactivo: letra a tecla.",
+        exam: "Te dan una letra y tocas su tecla."
+      }
+    ]
+  },
+  {
+    id: 4,
+    level: 1,
+    title: "Dedos y postura",
+    subtitle: "Dedos 1 al 5, mano curva",
+    concepts: [
+      {
+        title: "Dedos 1 al 5",
+        what: "1 pulgar, 2 indice, 3 medio, 4 anular, 5 menique. Igual en las 2 manos.",
+        why: "Sin dedos correctos, no puedes tocar escalas ni acordes rapido.",
+        see: "Mano dibujada con numeros en cada dedo.",
+        listen: "Suena 1-2-3-4-5 en orden.",
+        play: "Toca Do con 1, Re con 2, Mi con 3, Fa con 4, Sol con 5. Derecha y despues izquierda.",
+        mistake: "Tocar todo con el indice. Asi nunca avanzas.",
+        practice: "1-2-3-4-5 y 5-4-3-2-1, 3 veces cada mano.",
+        check: "Te dice toca con 3 y tocas con el medio.",
+        exam: "Te dicen un numero de dedo y tocas con ese dedo."
+      },
+      {
+        title: "Postura",
+        what: "Dedos curvos como agarrando una pelota, muneca suelta, espalda recta, sin tension.",
+        why: "Si tocas tenso, te duele y suenas feo.",
+        see: "Dibujo mano curva vs mano plana.",
+        listen: "Suena una nota con mano curva y una con mano plana. La curva suena mas limpia.",
+        play: "Tocas Do con mano curva, despues con mano plana, y sientes la diferencia.",
+        mistake: "Hundir la muneca, tocar con la una.",
+        practice: "Toca 10 notas con mano curva, sin tension.",
+        check: "La app te pregunta: Tu mano esta curva? Tu te revisas y dices si o no.",
+        exam: "Te muestran 2 manos y eliges cual esta bien."
+      }
+    ]
+  },
+  {
+    id: 5,
+    level: 1,
+    title: "Pulso y primera melodia",
+    subtitle: "Tocar a tiempo, primera cancion de 5 notas",
+    concepts: [
+      {
+        title: "Pulso",
+        what: "El latido de la musica. 1-2-3-4, 1-2-3-4.",
+        why: "Si no tienes pulso, tocas a destiempo aunque te sepas las notas.",
+        see: "Metronomo marcando 1-2-3-4.",
+        listen: "Metronomo a 60. Suena tic-tic-tic-tic.",
+        play: "Das palmas en cada tic. Despues tocas Do en cada tic.",
+        mistake: "Acelerarte. Casi todos se aceleran sin darse cuenta.",
+        practice: "1 minuto con metronomo, palmas en cada tic, sin acelerar.",
+        check: "Metronomo suena y tu tocas Do en cada tic, 8 veces seguidas a tiempo.",
+        exam: "Suena metronomo y tocas a tiempo."
+      },
+      {
+        title: "Contar en voz alta",
+        what: "Decir 1-2-3-4 mientras tocas.",
+        why: "Te obliga a estar a tiempo.",
+        see: "Numeros 1-2-3-4 sobre las teclas.",
+        listen: "Suena contar 1-2-3-4 mientras tocas.",
+        play: "Tocas Do-Re-Mi-Re-Do contando 1-2-3-4-5.",
+        mistake: "Contar en la cabeza y perderte. Hay que contar en voz alta.",
+        practice: "Toca Do-Re-Mi contando 1-2-3, 5 veces.",
+        check: "Tocas y cuentas, la app te escucha si cuentas.",
+        exam: "Tocas contando en voz alta."
+      },
+      {
+        title: "Primera melodia",
+        what: "Do-Re-Mi-Re-Do, con dedos 1-2-3-2-1, contando.",
+        why: "Es tu primera cancion de 5 notas. Si puedes tocar 5 notas a tiempo, puedes tocar todo lo demas.",
+        see: "Melodia escrita con numeros de dedos.",
+        listen: "Suena la melodia completa.",
+        play: "Derecha, lento, a tiempo.",
+        mistake: "Querer tocar rapido. Primero lento, despues rapido.",
+        practice: "5 veces lento, sin fallar.",
+        check: "Tocas la melodia completa sin fallar, a tiempo.",
+        exam: "Tocas Do-Re-Mi-Re-Do sin fallar."
+      }
+    ]
+  },
+  {
+    id: 6,
+    level: 1,
+    title: "2 manos y oido",
+    subtitle: "Juntas lento, mayor alegre menor triste",
+    concepts: [
+      {
+        title: "2 manos juntas",
+        what: "Derecha toca melodia, izquierda toca Do grave cada 4 tiempos.",
+        why: "Asi empiezas a usar las 2 manos como en las canciones de verdad.",
+        see: "Derecha melodia, izquierda bajo.",
+        listen: "Suena derecha sola, izquierda sola, despues juntas.",
+        play: "Derecha Do-Re-Mi-Re-Do, izquierda Do grave en el 1.",
+        mistake: "Querer tocar las 2 manos rapido. Primero cada mano sola, despues juntas lento.",
+        practice: "3 veces: derecha sola, izquierda sola, juntas lento.",
+        check: "Tocas juntas, 1 vez sin parar.",
+        exam: "Tocas con 2 manos juntas."
+      },
+      {
+        title: "Mayor alegre, menor triste, solo escuchar",
+        what: "C suena alegre, Am suena triste. Todavia no los armas, solo los escuchas.",
+        why: "Tu oido tiene que aprender a sentir si es alegre o triste antes de armar acordes.",
+        see: "Dos acordes pintados, uno alegre, uno triste.",
+        listen: "Suena C, suena Am. Tu dices cual es alegre y cual triste.",
+        play: "Tocas C y Am y escuchas la diferencia.",
+        mistake: "Decir que suenan igual. No, escucha con calma.",
+        practice: "5 veces: suena un acorde, dices alegre o triste.",
+        check: "3 acordes, dices alegre o triste, sin ver.",
+        exam: "Escuchas un acorde y dices si es mayor o menor."
+      }
+    ]
+  },
+  {
+    id: 7,
+    level: 2,
+    title: "Tono y semitono",
+    subtitle: "Cuanto saltas entre notas",
+    concepts: [
+      {
+        title: "Tono y semitono",
+        what: "Tono es saltar 2 teclas. Semitono es saltar 1 tecla.",
+        why: "Con esto armas escalas y acordes. Sin esto, no entiendes por que la escala suena como suena.",
+        see: "Do a Re son 2 teclas, es tono. Mi a Fa es 1 tecla, es semitono.",
+        listen: "Suena Do-Re, es tono. Suena Mi-Fa, es semitono.",
+        play: "Toca Do-Re, es tono. Toca Mi-Fa, es semitono.",
+        mistake: "Pensar que todas las notas estan a la misma distancia. No, Mi-Fa y Si-Do son mas cerca.",
+        practice: "Toca todas las distancias: Do-Re, Re-Mi, Mi-Fa, Fa-Sol, Sol-La, La-Si, Si-Do, y di tono o semitono.",
+        check: "Te dan 2 notas y dices si es tono o semitono.",
+        exam: "Te dan 2 notas y dices tono o semitono."
+      }
+    ]
+  },
+  {
+    id: 8,
+    level: 2,
+    title: "Sostenidos y bemoles",
+    subtitle: "Subir y bajar medio tono",
+    concepts: [
+      {
+        title: "Sostenido",
+        what: "Sube 1 tecla, 1 semitono. Do pasa a Do sostenido.",
+        why: "Sin sostenido no puedes tocar Sol mayor, Re mayor, ni casi ninguna cancion.",
+        see: "Do blanca, Do sostenido es la negra que esta a su derecha.",
+        listen: "Suena Do, despues Do sostenido. Escuchas que subio poquito.",
+        play: "Toca Do, despues Do sostenido.",
+        mistake: "Pensar que sostenido sube 1 tono. No, sube 1 semitono.",
+        practice: "Toca Do-Do sostenido, Re-Re sostenido, Fa-Fa sostenido, Sol-Sol sostenido, La-La sostenido.",
+        check: "Te dicen Do sostenido y tocas la tecla correcta.",
+        exam: "Te dicen una nota con sostenido y la tocas."
+      },
+      {
+        title: "Bemol",
+        what: "Baja 1 tecla, 1 semitono. Mi pasa a Mi bemol.",
+        why: "Sin bemol no puedes tocar Fa mayor, ni blues, ni worship con Sib.",
+        see: "Mi blanca, Mi bemol es la negra a su izquierda.",
+        listen: "Suena Mi, despues Mi bemol. Escuchas que bajo poquito.",
+        play: "Toca Mi, despues Mi bemol.",
+        mistake: "Pensar que bemol sube. No, bemol baja.",
+        practice: "Toca Mi-Mi bemol, Si-Si bemol, Re-Re bemol, Sol-Sol bemol, La-La bemol.",
+        check: "Te dicen Si bemol y tocas la tecla.",
+        exam: "Te dicen una nota con bemol y la tocas."
+      },
+      {
+        title: "Becuadro",
+        what: "Cancela el sostenido o el bemol y vuelve a la nota blanca. Do sostenido con becuadro vuelve a ser Do.",
+        why: "Si en una cancion ves Do sostenido y despues Do con becuadro, sabes que ya no es sostenido.",
+        see: "Do sostenido tachado, vuelve a Do.",
+        listen: "Suena Do sostenido, despues Do natural.",
+        play: "Toca Do sostenido, despues Do natural.",
+        mistake: "Seguir tocando sostenido despues del becuadro.",
+        practice: "Toca Do sostenido, despues Do natural, 3 veces.",
+        check: "Te muestran Do sostenido y despues Do con becuadro, tocas las 2.",
+        exam: "Te muestran becuadro y tocas la nota natural."
+      }
+    ]
+  },
+  {
+    id: 9,
+    level: 2,
+    title: "Enarmonia",
+    subtitle: "Misma tecla, dos nombres",
+    concepts: [
+      {
+        title: "Misma tecla, dos nombres",
+        what: "Do sostenido es igual a Re bemol, Re sostenido es igual a Mi bemol, Fa sostenido es igual a Sol bemol, Sol sostenido es igual a La bemol, La sostenido es igual a Si bemol. Son 5 negras, 10 nombres.",
+        why: "En unas canciones te ponen Do sostenido, en otras Re bemol. Es la misma tecla. Si no lo sabes, te confundes.",
+        see: "Te muestro la negra entre Do y Re, tiene 2 nombres.",
+        listen: "Suena Do sostenido y despues Re bemol, es el mismo sonido.",
+        play: "Toca Do sostenido y despues Re bemol, es la misma tecla.",
+        mistake: "Pensar que son 2 teclas diferentes. No, es 1 tecla.",
+        practice: "Toca las 5 negras y di sus 2 nombres.",
+        check: "Te senalan una negra y dices sus 2 nombres.",
+        exam: "Te senalan una negra y dices sus 2 nombres."
+      },
+      {
+        title: "Casos raros",
+        what: "Mi sostenido es Fa, Si sostenido es Do, Fa bemol es Mi, Do bemol es Si. Son blancas, no negras.",
+        why: "En el examen te van a poner Mi sostenido y si no lo sabes, te confundes.",
+        see: "Mi sostenido es la tecla de Fa.",
+        listen: "Suena Mi sostenido, suena igual que Fa.",
+        play: "Toca Mi sostenido, es Fa. Toca Fa bemol, es Mi.",
+        mistake: "Buscar una negra para Mi sostenido. No hay, es blanca.",
+        practice: "Toca Mi sostenido, Si sostenido, Fa bemol, Do bemol.",
+        check: "Te dicen Mi sostenido y tocas Fa.",
+        exam: "Te dicen Mi sostenido y tocas la tecla correcta."
+      }
+    ]
+  },
+  {
+    id: 10,
+    level: 2,
+    title: "Escala mayor de Do",
+    subtitle: "La escala base, con dedos correctos",
+    concepts: [
+      {
+        title: "Escala mayor de Do",
+        what: "Do-Re-Mi-Fa-Sol-La-Si-Do. Formula: Tono-Tono-Semitono-Tono-Tono-Tono-Semitono.",
+        why: "Es la base de todo. Con esta formula armas cualquier escala mayor.",
+        see: "Te muestro las 7 blancas seguidas.",
+        listen: "Suena la escala subiendo y bajando.",
+        play: "Toca Do a Do, subiendo y bajando.",
+        mistake: "Olvidar que Mi-Fa y Si-Do son semitonos. Si los tocas como tonos, suena mal.",
+        practice: "5 veces subiendo y bajando, lento.",
+        check: "Tocas la escala completa sin fallar.",
+        exam: "Tocas la escala de Do completa."
+      },
+      {
+        title: "Digitacion escala de Do",
+        what: "Derecha 1-2-3-1-2-3-4-5, pulgar pasa por debajo despues del 3. Izquierda 5-4-3-2-1-3-2-1.",
+        why: "Sin digitacion correcta, te quedas sin dedos a la mitad de la escala.",
+        see: "Numeros sobre cada nota.",
+        listen: "Suena escala con digitacion correcta.",
+        play: "Derecha lento, pulgar pasa por debajo. Izquierda lento.",
+        mistake: "No pasar el pulgar y quedarte sin dedos.",
+        practice: "Derecha 3 veces, izquierda 3 veces, lento.",
+        check: "Tocas escala derecha con digitacion correcta.",
+        exam: "Tocas escala con digitacion correcta."
+      }
+    ]
+  },
+  {
+    id: 11,
+    level: 2,
+    title: "Otras escalas mayores",
+    subtitle: "Sol, Fa y Re con sostenidos y bemoles",
+    concepts: [
+      {
+        title: "Sol mayor con Fa sostenido",
+        what: "Sol-La-Si-Do-Re-Mi-Fa sostenido-Sol. Tiene Fa sostenido porque de Mi a Fa sostenido tiene que ser tono.",
+        why: "Asi aprendes a usar sostenido en una escala de verdad.",
+        see: "Escala de Sol con Fa sostenido marcado.",
+        listen: "Suena Sol mayor.",
+        play: "Toca Sol mayor, siente el Fa sostenido.",
+        mistake: "Tocar Fa natural. Suena mal, porque rompe la formula.",
+        practice: "Toca Sol mayor 3 veces.",
+        check: "Tocas Sol mayor y tocas Fa sostenido donde va.",
+        exam: "Tocas Sol mayor completa."
+      },
+      {
+        title: "Fa mayor con Si bemol",
+        what: "Fa-Sol-La-Si bemol-Do-Re-Mi-Fa. Tiene Si bemol porque de La a Si bemol tiene que ser semitono.",
+        why: "Asi aprendes a usar bemol en una escala de verdad.",
+        see: "Escala de Fa con Si bemol marcado.",
+        listen: "Suena Fa mayor.",
+        play: "Toca Fa mayor.",
+        mistake: "Tocar Si natural.",
+        practice: "Toca Fa mayor 3 veces.",
+        check: "Tocas Fa mayor con Si bemol.",
+        exam: "Tocas Fa mayor completa."
+      },
+      {
+        title: "Re mayor con 2 sostenidos",
+        what: "Re-Mi-Fa sostenido-Sol-La-Si-Do sostenido-Re. Tiene Fa sostenido y Do sostenido.",
+        why: "Asi ves que mientras mas sostenidos, mas cambia la escala.",
+        see: "Escala de Re con 2 sostenidos.",
+        listen: "Suena Re mayor.",
+        play: "Toca Re mayor.",
+        mistake: "Olvidar uno de los 2 sostenidos.",
+        practice: "Toca Re mayor 3 veces.",
+        check: "Tocas Re mayor con los 2 sostenidos.",
+        exam: "Tocas Re mayor completa."
+      }
+    ]
+  },
+  {
+    id: 12,
+    level: 2,
+    title: "Acordes mayor y menor",
+    subtitle: "4 mas 3 y 3 mas 4",
+    concepts: [
+      {
+        title: "Que es acorde",
+        what: "3 notas juntas que suenan bien. Raiz mas 3ra mas 5ta.",
+        why: "Con acordes acompanas canciones. Sin acordes, solo tocas notas sueltas.",
+        see: "Do-Mi-Sol juntas en el piano.",
+        listen: "Suena Do-Mi-Sol juntas. Suena lleno.",
+        play: "Toca Do-Mi-Sol juntas.",
+        mistake: "Tocar 3 notas al azar. No, tienen que ser con regla.",
+        practice: "Toca C 5 veces.",
+        check: "Armas un acorde de 3 notas.",
+        exam: "Armas C mayor."
+      },
+      {
+        title: "Mayor 4 mas 3",
+        what: "4 semitonos mas 3 semitonos. C es Do-Mi-Sol. Suena alegre.",
+        why: "Con esta regla armas cualquier acorde mayor.",
+        see: "Cuenta 4 teclas de Do a Mi, 3 de Mi a Sol.",
+        listen: "Suena C mayor, alegre.",
+        play: "Cuenta 4 de Do a Mi, 3 de Mi a Sol. Toca C.",
+        mistake: "Contar mal los semitonos y que suene raro.",
+        practice: "Arma C, F, G con regla 4 mas 3.",
+        check: "Te dicen arma C mayor y lo tocas.",
+        exam: "Armas un acorde mayor con regla 4 mas 3."
+      },
+      {
+        title: "Menor 3 mas 4",
+        what: "3 semitonos mas 4 semitonos. Am es La-Do-Mi. Suena triste.",
+        why: "Con esta regla armas cualquier acorde menor.",
+        see: "Cuenta 3 de La a Do, 4 de Do a Mi.",
+        listen: "Suena Am, triste.",
+        play: "Cuenta 3 de La a Do, 4 de Do a Mi.",
+        mistake: "Confundir mayor con menor. Mayor es 4 mas 3, menor es 3 mas 4.",
+        practice: "Arma Am, Dm, Em.",
+        check: "Escuchas un acorde y dices si es mayor o menor.",
+        exam: "Escuchas y dices si es mayor o menor, y lo armas."
+      }
+    ]
+  },
+  {
+    id: 13,
+    level: 2,
+    title: "Disminuido, aumentado y todos",
+    subtitle: "Todos los acordes con 1 regla",
+    concepts: [
+      {
+        title: "Disminuido 3 mas 3",
+        what: "Bdim es Si-Re-Fa. Suena tenso, inestable.",
+        why: "Si en el examen te sale Bdim y nunca lo viste, se te hace hiper dificil.",
+        see: "Cuenta 3 mas 3.",
+        listen: "Suena Bdim, tenso.",
+        play: "Cuenta 3 mas 3 y toca Bdim.",
+        mistake: "Pensar que disminuido es menor. No, es mas tenso.",
+        practice: "Arma Bdim 3 veces.",
+        check: "Armas Bdim.",
+        exam: "Armas un acorde disminuido."
+      },
+      {
+        title: "Aumentado 4 mas 4",
+        what: "C aumentado es Do-Mi-Sol sostenido. Suena misterioso.",
+        why: "Es el otro acorde basico que falta para tener todos.",
+        see: "Cuenta 4 mas 4.",
+        listen: "Suena C aumentado, misterioso.",
+        play: "Cuenta 4 mas 4 y toca C aumentado.",
+        mistake: "Confundir aumentado con mayor. Aumentado tiene Sol sostenido, no Sol.",
+        practice: "Arma C aumentado 3 veces.",
+        check: "Armas C aumentado.",
+        exam: "Armas un acorde aumentado."
+      },
+      {
+        title: "Todos los mayores y menores",
+        what: "Con la misma regla 4 mas 3 y 3 mas 4 sacas C, D, E, F, G, A, B y Cm, Dm, Em, Fm, Gm, Am, Bm. No memorizas, armas.",
+        why: "No memorizas 14 acordes, armas 1 regla y sacas los 14.",
+        see: "Tabla de todos los acordes.",
+        listen: "Suenan todos los mayores y menores.",
+        play: "Arma D mayor y Dm, E mayor y Em.",
+        mistake: "Memorizar sin entender la regla. Si te cambian de tono, te pierdes.",
+        practice: "Arma 4 acordes al azar.",
+        check: "Te dicen un acorde al azar y lo armas.",
+        exam: "Armas 2 acordes al azar."
+      }
+    ]
+  },
+  {
+    id: 14,
+    level: 3,
+    title: "Acordes con 2 manos",
+    subtitle: "Izquierda bajo, derecha acorde",
+    concepts: [
+      {
+        title: "Izquierda base, derecha acorde",
+        what: "Izquierda toca Do, derecha toca Do-Mi-Sol.",
+        why: "Asi acompanas de verdad, no solo con una mano.",
+        see: "Izquierda una nota, derecha 3 notas.",
+        listen: "Suena C con 2 manos, suena lleno.",
+        play: "Toca C con 2 manos.",
+        mistake: "Tocar todo con la derecha y dejar la izquierda sin hacer nada.",
+        practice: "Toca C, F, G con 2 manos.",
+        check: "Tocas C con 2 manos sin fallar.",
+        exam: "Tocas un acorde con 2 manos."
+      },
+      {
+        title: "Bajo en octava",
+        what: "Izquierda toca Do grave y Do agudo con 5 y 1. Suena lleno.",
+        why: "Da sonido lleno sin tocar mas notas.",
+        see: "Izquierda 5 y 1 juntas, misma nota en 2 octavas.",
+        listen: "Suena bajo en octava, mas lleno.",
+        play: "Izquierda 5 y 1 juntas.",
+        mistake: "Tocar 2 notas diferentes. No, es la misma nota en 2 octavas.",
+        practice: "Toca C con bajo en octava, 3 veces.",
+        check: "Tocas C con bajo en octava.",
+        exam: "Tocas bajo en octava."
+      },
+      {
+        title: "Arpegio",
+        what: "Tocar Do-Mi-Sol una por una, no juntas.",
+        why: "Asi suena a balada, a acompanamiento suave.",
+        see: "Notas una por una.",
+        listen: "Suena C en arpegio.",
+        play: "Toca C en arpegio, lento.",
+        mistake: "Tocar todo junto cuando te piden arpegio.",
+        practice: "Toca C en arpegio 3 veces.",
+        check: "Tocas C en arpegio sin fallar.",
+        exam: "Tocas un acorde en arpegio."
+      }
+    ]
+  },
+  {
+    id: 15,
+    level: 3,
+    title: "Numeros",
+    subtitle: "Tocar en cualquier tono",
+    concepts: [
+      {
+        title: "Numeros en Do",
+        what: "En Do: 1 es Do, 2 es Re menor, 3 es Mi menor, 4 es Fa, 5 es Sol, 6 es La menor, 7 es Si disminuido.",
+        why: "Con numeros tocas en cualquier tono sin memorizar letras.",
+        see: "Tabla 1 a 7 en Do.",
+        listen: "Suenan 1, 4, 5 en orden.",
+        play: "Toca 1, despues 4, despues 5. Es C-F-G.",
+        mistake: "Pensar que 2 es Re mayor. No, 2 es Re menor en Do mayor.",
+        practice: "Toca 1-4-5, 1-5-6-4, 1-6-4-5 con numeros.",
+        check: "Te dicen toca el 4 en Do y tocas F.",
+        exam: "Te dicen un numero y tocas su acorde."
+      }
+    ]
+  },
+  {
+    id: 16,
+    level: 3,
+    title: "Progresiones",
+    subtitle: "1-4-5, 1-5-6-4, 1-6-4-5, 2-5-1",
+    concepts: [
+      {
+        title: "1-4-5",
+        what: "En Do: C-F-G. En Sol: G-C-D.",
+        why: "Es la progresion mas simple. Con 3 acordes tocas muchas canciones.",
+        see: "Progresion 1-4-5.",
+        listen: "Suena 1-4-5.",
+        play: "Toca 1-4-5 en Do y en Sol.",
+        mistake: "Tocar 1-4-5 en Do cuando te piden en Sol.",
+        practice: "Toca 1-4-5 en Do y en Sol, 2 veces cada uno.",
+        check: "Tocas 1-4-5 en Sol sin ver.",
+        exam: "Tocas 1-4-5 en un tono que te digan."
+      },
+      {
+        title: "1-5-6-4 pop",
+        what: "En Do: C-G-Am-F. La de casi todo el pop.",
+        why: "Con esta progresion tocas cientos de canciones pop.",
+        see: "C-G-Am-F.",
+        listen: "Suena pop.",
+        play: "Toca la progresion completa, 2 veces.",
+        mistake: "Cambiar el orden. Es 1-5-6-4, no 1-6-4-5.",
+        practice: "Toca 1-5-6-4, 3 veces.",
+        check: "Tocas 1-5-6-4 en Do.",
+        exam: "Tocas 1-5-6-4."
+      },
+      {
+        title: "1-6-4-5 balada",
+        what: "En Do: C-Am-F-G.",
+        why: "Es la progresion de balada.",
+        see: "C-Am-F-G.",
+        listen: "Suena balada.",
+        play: "Toca la progresion.",
+        mistake: "Confundirla con 1-5-6-4.",
+        practice: "Toca 1-6-4-5, 3 veces.",
+        check: "Tocas 1-6-4-5.",
+        exam: "Escuchas una progresion y dices si es 1-5-6-4 o 1-6-4-5."
+      },
+      {
+        title: "2-5-1 jazz",
+        what: "En Do: Dm-G-C. Empieza en 2 menor, va a 5, termina en 1.",
+        why: "Es la base del jazz.",
+        see: "Dm-G-C.",
+        listen: "Suena jazz.",
+        play: "Toca 2-5-1.",
+        mistake: "Tocar 2 mayor. No, 2 es menor.",
+        practice: "Toca 2-5-1, 3 veces.",
+        check: "Tocas 2-5-1.",
+        exam: "Tocas 2-5-1."
+      }
+    ]
+  },
+  {
+    id: 17,
+    level: 3,
+    title: "Escala menor",
+    subtitle: "Natural, relativo y armonica",
+    concepts: [
+      {
+        title: "Menor natural",
+        what: "La menor: La-Si-Do-Re-Mi-Fa-Sol-La. Formula: Tono-Semitono-Tono-Tono-Semitono-Tono-Tono.",
+        why: "Sin menor no puedes tocar canciones tristes.",
+        see: "Escala de La menor.",
+        listen: "Suena La menor, triste.",
+        play: "Toca La menor subiendo y bajando.",
+        mistake: "Tocar La mayor. No, menor tiene Do y Fa y Sol naturales, no sostenidos.",
+        practice: "Toca La menor 3 veces.",
+        check: "Tocas La menor.",
+        exam: "Tocas La menor."
+      },
+      {
+        title: "Relativo menor",
+        what: "Do mayor y La menor tienen las mismas notas. Bajas 3 semitonos de Do y llegas a La.",
+        why: "Asi entiendes por que Do mayor y La menor suenan juntas.",
+        see: "Do mayor y La menor con mismas notas.",
+        listen: "Suena Do mayor y despues La menor, comparten notas.",
+        play: "Toca Do mayor y despues La menor.",
+        mistake: "Pensar que relativo menor es otro tono. No, son las mismas notas.",
+        practice: "Toca Do mayor y La menor, 2 veces.",
+        check: "Te dicen relativo menor de Do y dices La menor.",
+        exam: "Te dicen una mayor y dices su relativo menor."
+      },
+      {
+        title: "Menor armonica",
+        what: "La menor armonica: Sol sube a Sol sostenido. Solo cambia la 7ma.",
+        why: "Suena mas a final, mas a flamenco, mas a clasico.",
+        see: "La menor con Sol sostenido.",
+        listen: "Suena La menor armonica.",
+        play: "Toca La menor natural y despues armonica, siente el Sol sostenido.",
+        mistake: "Subir otra nota. Solo sube la 7ma.",
+        practice: "Toca La menor armonica 3 veces.",
+        check: "Tocas La menor armonica.",
+        exam: "Tocas menor armonica."
+      }
+    ]
+  },
+  {
+    id: 18,
+    level: 3,
+    title: "Pentatonica y blues",
+    subtitle: "5 notas para improvisar",
+    concepts: [
+      {
+        title: "Pentatonica mayor",
+        what: "Do mayor sin 4ta ni 7ma: Do-Re-Mi-Sol-La. 5 notas.",
+        why: "Con 5 notas puedes improvisar sin equivocarte.",
+        see: "Do mayor sin Fa ni Si.",
+        listen: "Suena pentatonica mayor.",
+        play: "Toca la pentatonica, improvisa con esas 5, no suena mal.",
+        mistake: "Meter Fa o Si. No, pentatonica no tiene Fa ni Si.",
+        practice: "Improvisa 4 notas con pentatonica.",
+        check: "Improvisas 4 notas con pentatonica.",
+        exam: "Tocas pentatonica mayor."
+      },
+      {
+        title: "Pentatonica menor",
+        what: "La-Do-Re-Mi-Sol.",
+        why: "Es la que mas se usa para improvisar en pop y rock.",
+        see: "Pentatonica menor.",
+        listen: "Suena pentatonica menor.",
+        play: "Improvisas con esas 5.",
+        mistake: "Meter Fa. No, pentatonica menor no tiene Fa.",
+        practice: "Improvisa con pentatonica menor.",
+        check: "Tocas pentatonica menor.",
+        exam: "Tocas pentatonica menor."
+      },
+      {
+        title: "Blues",
+        what: "Pentatonica menor mas Mi bemol. La blues: La-Do-Re-Mi bemol-Mi-Sol. Mi bemol es la nota blues.",
+        why: "Con la nota blues suena a blues de verdad.",
+        see: "Pentatonica menor mas Mi bemol.",
+        listen: "Suena blues.",
+        play: "Toca La blues.",
+        mistake: "Olvidar el Mi bemol.",
+        practice: "Toca La blues 3 veces.",
+        check: "Te dicen toca la nota blues de La y tocas Mi bemol.",
+        exam: "Tocas escala de blues."
+      }
+    ]
+  },
+  {
+    id: 19,
+    level: 4,
+    title: "Inversiones y voicings",
+    subtitle: "No saltar con la mano",
+    concepts: [
+      {
+        title: "Inversiones",
+        what: "Mismo acorde, otra posicion. 1ra: Mi-Sol-Do. 2da: Sol-Do-Mi.",
+        why: "Para no saltar con la mano cuando cambias de acorde.",
+        see: "C en posicion normal, 1ra y 2da.",
+        listen: "Suena C en 3 posiciones, mismo acorde.",
+        play: "Toca C en posicion normal, 1ra y 2da.",
+        mistake: "Pensar que es otro acorde. No, es el mismo C.",
+        practice: "Toca C en 3 posiciones.",
+        check: "Te dicen 1ra inversion de C y tocas Mi-Sol-Do.",
+        exam: "Te dicen inversion y la tocas."
+      },
+      {
+        title: "Voicings",
+        what: "Usar la inversion mas cercana para no saltar. De C a F, no saltas, usas F en inversion cercana.",
+        why: "Asi suenas profesional, no saltando.",
+        see: "C a F sin saltar.",
+        listen: "Suena C-F sin salto.",
+        play: "Toca C-F-G sin saltar, usando inversiones.",
+        mistake: "Saltar de C a F en posicion normal. Suena a principiante.",
+        practice: "Toca C-F sin saltar.",
+        check: "Tocas C-F sin saltar.",
+        exam: "Tocas 2 acordes sin saltar."
+      }
+    ]
+  },
+  {
+    id: 20,
+    level: 4,
+    title: "Acordes con color",
+    subtitle: "7ma, sus, add9",
+    concepts: [
+      {
+        title: "7ma",
+        what: "Cmaj7 es Do-Mi-Sol-Si. C7 es Do-Mi-Sol-Si bemol. Cm7 es Do-Mi bemol-Sol-Si bemol. Es triada mas 1 nota.",
+        why: "Con 7ma suenas a jazz, a worship, a profesional.",
+        see: "Triada mas 7ma.",
+        listen: "Suena Cmaj7, C7, Cm7.",
+        play: "Arma los 3.",
+        mistake: "Confundir maj7 con 7. Maj7 tiene Si, 7 tiene Si bemol.",
+        practice: "Arma Cmaj7, C7, Cm7.",
+        check: "Armas C7.",
+        exam: "Armas un acorde con 7ma."
+      },
+      {
+        title: "Sus4 y sus2",
+        what: "Csus4 es Do-Fa-Sol, cambias 3ra por 4ta. Csus2 es Do-Re-Sol, cambias 3ra por 2da.",
+        why: "Sus suena abierto, a worship, a esperar.",
+        see: "C, Csus4, C.",
+        listen: "Suena C, despues Csus4, despues C. Escuchas el cambio.",
+        play: "Toca C, despues Csus4, despues C.",
+        mistake: "Dejar la 3ra. No, sus quita la 3ra.",
+        practice: "Toca C, Csus4, C.",
+        check: "Armas Csus4.",
+        exam: "Armas sus4 o sus2."
+      },
+      {
+        title: "Add9",
+        what: "Cadd9 es Do-Mi-Sol-Re. Suena abierto, a worship.",
+        why: "Es el color de worship.",
+        see: "C mas Re.",
+        listen: "Suena Cadd9.",
+        play: "Arma Cadd9.",
+        mistake: "Confundir add9 con sus2. Add9 tiene 3ra, sus2 no.",
+        practice: "Arma Cadd9 3 veces.",
+        check: "Armas Cadd9 y dices donde suena: worship.",
+        exam: "Armas add9."
+      }
+    ]
+  },
+  {
+    id: 21,
+    level: 4,
+    title: "Notas guia y cadencias",
+    subtitle: "3ra y 7ma, como terminar",
+    concepts: [
+      {
+        title: "Notas guia",
+        what: "La 3ra dice si es mayor o menor, la 7ma dice si es maj7 o 7.",
+        why: "Con solo 2 notas sabes que acorde es.",
+        see: "3ra y 7ma marcadas.",
+        listen: "Suena C y Cm, solo cambia la 3ra.",
+        play: "Toca C y Cm, siente que solo cambia la 3ra. Toca Cmaj7 y C7, siente que solo cambia la 7ma.",
+        mistake: "Fijarte en la raiz. La raiz no te dice si es mayor o menor.",
+        practice: "Toca C, Cm, Cmaj7, C7 y di su 3ra y 7ma.",
+        check: "Te dan un acorde y dices cual es su 3ra y 7ma.",
+        exam: "Te dan un acorde y dices sus notas guia."
+      },
+      {
+        title: "Cadencias",
+        what: "5-1 perfecta: G-C, suena a final. 4-1 amen: F-C, suena a iglesia. 2-5-1: Dm-G-C.",
+        why: "Con cadencias sabes como terminar una cancion.",
+        see: "3 cadencias.",
+        listen: "Suenan las 3 cadencias.",
+        play: "Toca las 3 cadencias.",
+        mistake: "Terminar en 5. No, 5 suena a que falta algo, tienes que terminar en 1.",
+        practice: "Toca 5-1, 4-1, 2-5-1.",
+        check: "Escuchas una cadencia y dices cual es.",
+        exam: "Escuchas y dices que cadencia es."
+      }
+    ]
+  },
+  {
+    id: 22,
+    level: 4,
+    title: "Acompanar y estructura",
+    subtitle: "No tapar la voz, intro verso coro",
+    concepts: [
+      {
+        title: "Acompanar a un cantante",
+        what: "Izquierda bajo suave, derecha acorde suave, no tapas la voz, dejas espacios.",
+        why: "Tu trabajo es que el cantante suene bien, no tu.",
+        see: "Piano suave, voz fuerte.",
+        listen: "Suena acompanamiento suave y voz.",
+        play: "Acompanas una melodia simple sin taparla.",
+        mistake: "Tocar mas fuerte que la voz.",
+        practice: "Acompanas y dejas espacios.",
+        check: "Acompanas y dejas espacios.",
+        exam: "Acompanas sin tapar."
+      },
+      {
+        title: "Intro, verso, coro, puente, final",
+        what: "Intro es progresion del coro suave. Verso suave, coro fuerte. Puente es algo diferente. Final dejas sonar.",
+        why: "Asi armas una cancion completa, no solo acordes sueltos.",
+        see: "Estructura de cancion.",
+        listen: "Suena intro, verso, coro, final.",
+        play: "Tocas una cancion con intro-verso-coro-final.",
+        mistake: "Tocar todo igual. Verso suave, coro fuerte.",
+        practice: "Armas una estructura con progresion.",
+        check: "Armas una estructura con progresion.",
+        exam: "Armas intro, verso, coro, final."
+      },
+      {
+        title: "Rellenos",
+        what: "Notas en los huecos donde no canta la voz. Nunca encima.",
+        why: "Asi suenas profesional, no tapas.",
+        see: "Huecos marcados.",
+        listen: "Suena relleno en el hueco.",
+        play: "Acompanas y en el hueco tocas 2 notas de relleno.",
+        mistake: "Tocar encima de la voz.",
+        practice: "Tocas relleno en el hueco, no encima.",
+        check: "Tocas relleno en el hueco.",
+        exam: "Tocas relleno en el hueco."
+      }
+    ]
+  },
+  {
+    id: 23,
+    level: 5,
+    title: "Trucos avanzados",
+    subtitle: "Sincopa, dominante secundario, tritonal, modal",
+    concepts: [
+      {
+        title: "Sincopa y contratiempo",
+        what: "Acentuar entre los tiempos. Suena a latin, gospel, funk.",
+        why: "Asi dejas de sonar cuadrado.",
+        see: "Acento entre tiempos.",
+        listen: "Suena a tiempo y despues en contratiempo.",
+        play: "Tocas a tiempo y despues en contratiempo.",
+        mistake: "Tocar siempre en el tiempo y sonar cuadrado.",
+        practice: "Tocas un patron sincopado.",
+        check: "Tocas un patron sincopado.",
+        exam: "Tocas sincopa."
+      },
+      {
+        title: "Dominante secundario",
+        what: "A7 te lleva a Dm, porque A7 es el 5 de Dm.",
+        why: "Asi le das mas fuerza a llegar a un acorde.",
+        see: "A7 a Dm.",
+        listen: "Suena A7-Dm.",
+        play: "Toca A7-Dm.",
+        mistake: "Usar A mayor. No, es A7.",
+        practice: "Toca A7-Dm 3 veces.",
+        check: "Te dicen dominante de Dm y dices A7.",
+        exam: "Te dicen a que acorde lleva un dominante."
+      },
+      {
+        title: "Sustituto tritonal",
+        what: "Db7 suena parecido a G7, esta a 6 semitonos. Los puedes cambiar.",
+        why: "Es un truco de jazz para sonar pro.",
+        see: "G7 y Db7 a 6 semitonos.",
+        listen: "Suena G7-C y despues Db7-C, suenan parecido.",
+        play: "Toca G7-C y despues Db7-C.",
+        mistake: "Pensar que son acordes diferentes. Suenan parecido.",
+        practice: "Toca Db7-C.",
+        check: "Sustituto de G7 es Db7.",
+        exam: "Dices el sustituto tritonal."
+      },
+      {
+        title: "Intercambio modal",
+        what: "En Do mayor, tomas Fm del Do menor. Suena triste en medio de algo alegre.",
+        why: "Asi le das color triste a una cancion alegre.",
+        see: "Fm prestado en Do mayor.",
+        listen: "Suena C-F-Fm-C.",
+        play: "Toca C-F-Fm-C.",
+        mistake: "Tocar F mayor siempre. A veces Fm suena mejor.",
+        practice: "Toca C-F-Fm-C.",
+        check: "Te dicen prestado en Do y tocas Fm.",
+        exam: "Tocas intercambio modal."
+      }
+    ]
+  },
+  {
+    id: 24,
+    level: 5,
+    title: "Estilos, en vivo y crear",
+    subtitle: "Blues, worship, balada, gospel, latin, grabar",
+    concepts: [
+      {
+        title: "Estilos",
+        what: "Blues 12 compases: C7-F7-G7. Worship: add9 y sus. Balada: arpegio. Gospel: color y bajos que caminan. Latin: montuno sincopado.",
+        why: "Con lo que ya sabes, puedes tocar 5 estilos.",
+        see: "Tabla de estilos con sus acordes.",
+        listen: "Suena 1 ejemplo de cada estilo.",
+        play: "Tocas 1 ejemplo de cada estilo, con lo que ya sabes.",
+        mistake: "Querer tocar gospel sin saber 7ma y sus. Primero 7ma y sus, despues gospel.",
+        practice: "Tocas blues de 12 compases.",
+        check: "Escuchas un estilo y dices cual es.",
+        exam: "Escuchas y dices que estilo es."
+      },
+      {
+        title: "En vivo",
+        what: "Si fallas, sigues sin parar. Si te pierdes, bajo con izquierda. Tocas al 70 por ciento, no al 100 por ciento.",
+        why: "En vivo no puedes parar y empezar de nuevo.",
+        see: "Lista de que hacer si fallas.",
+        listen: "Suena un error y como se sigue.",
+        play: "Practicas fallar a proposito y seguir.",
+        mistake: "Parar cuando fallas. Nadie lo nota si sigues.",
+        practice: "Te pierdes y te quedas en el bajo.",
+        check: "Te pierdes y te quedas en el bajo.",
+        exam: "Te dicen que hacer si fallas en vivo."
+      },
+      {
+        title: "Crear y grabar",
+        what: "Componer con 4 acordes y una melodia. Grabar con celular en silencio. MIDI es informacion que puedes cambiar, audio es sonido que ya no puedes cambiar.",
+        why: "Asi dejas de solo tocar canciones de otros y creas las tuyas.",
+        see: "4 acordes mas melodia.",
+        listen: "Suena cancion creada con 4 acordes.",
+        play: "Creas 4 acordes mas melodia y lo grabas.",
+        mistake: "Querer componer con 20 acordes. Con 4 es mejor.",
+        practice: "Creas tu cancion de 4 acordes.",
+        check: "Creas tu cancion de 4 acordes.",
+        exam: "Creas una cancion de 4 acordes."
+      }
+    ]
+  }
 ]
-
-type Raw = [string, string, string, string?]
-
-const RAW: { title: string; topics: Raw[] }[] = [
-  {
-    title: 'Conociendo el piano',
-    topics: [
-      ['Qué es el piano digital', 'Es un piano electrónico que imita el sonido de un piano real. No se desafina nunca y puedes practicar con audífonos. Por eso es el ideal para empezar, porque puedes practicar a cualquier hora sin molestar.', 'Enciéndelo, pon el volumen a la mitad y toca una tecla blanca.'],
-      ['Partes del piano', 'Tiene 3 partes importantes: el teclado donde tocas, el botón de volumen y el botón de sonidos. También tiene entrada de pedal y de audífonos atrás. Si conoces esto no te vas a perder cuando toques.', 'Busca en tu piano el volumen, el botón de sonidos y la entrada de pedal.'],
-      ['Postura correcta', 'Siéntate derecho pero relajado, al borde de la banca, pies apoyados y codos a la altura de las teclas. Si te sientas mal te va a doler la espalda y te vas a cansar rápido. La postura es lo primero, antes de tocar una nota.', 'Siéntate y fíjate si tus codos quedan a la altura de las teclas.'],
-      ['Error común: sentarse muy pegado', 'El error más común es sentarse muy pegado al piano o muy lejos. Si estás muy pegado tus codos se doblan mucho y no puedes moverte. Si estás muy lejos tienes que estirarte. La distancia correcta es que con los brazos estirados puedas tocar el centro.', 'Estira tus brazos, debes llegar al centro del piano con las palmas.'],
-      ['Teclas blancas y negras', 'Las blancas son las notas principales y las negras van en grupos de 2 y de 3 que se repiten en todo el piano. Esos grupos son tu mapa. Sin ellos sería imposible ubicarse en 88 teclas.', 'Cuenta los grupos de 2 y de 3 en tu piano de izquierda a derecha.'],
-      ['El Do central', 'Es el Do del centro, frente a tu ombligo. Es tu punto de partida para casi todo. Para encontrarlo busca el grupo de 2 negras del centro y toca la blanca de su izquierda. Ese es tu Do.', 'Busca el Do central y márcalo con un sticker si quieres.'],
-      ['Las 7 notas', 'Solo existen 7 notas: Do, Re, Mi, Fa, Sol, La y Si. Después de Si vuelve a empezar Do. Es como los días de la semana, se repiten. Si te aprendes estas 7 ya te aprendiste todo el piano.', 'Toca Do-Re-Mi-Fa-Sol-La-Si-Do diciendo cada nombre en voz alta.'],
-      ['Práctica: encontrar notas', 'No basta con saber las notas, tienes que encontrarlas rápido. Te digo una nota y la tienes que tocar en menos de 2 segundos. Esto es lo que hace que después puedas leer canciones.', 'Te digo "Mi", tú tocas Mi. Te digo "Sol", tocas Sol. Hazlo 10 veces.'],
-      ['Octavas', 'Una octava es de una nota a la misma nota pero más aguda o más grave. De Do a Do hay 8 blancas. Por eso se llama octava. Es la misma nota pero suena más alta o más baja.', 'Toca un Do y cuenta 8 blancas hasta el siguiente Do.'],
-      ['Registros: grave, medio y agudo', 'A la izquierda suena grave como voz de hombre, al centro medio como cuando hablas, a la derecha agudo como voz de niño. Cada zona tiene su uso. Por ahora vas a tocar casi todo en el centro.', 'Toca un Do grave, uno central y uno agudo. Escucha la diferencia.'],
-      ['Cómo suena el piano', 'El piano suena según cómo lo tocas. Si tocas suave suena suave, si tocas fuerte suena fuerte. No es como un botón que suena siempre igual. Tu toque controla el sonido.', 'Toca el mismo Do primero muy suave y luego fuerte. Escucha el cambio.'],
-      ['El pedal', 'El pedal de la derecha se llama sustain y hace que el sonido dure más aunque ya soltaste la tecla. No lo uses todavía para tocar, solo conócelo. Más adelante lo vas a usar en cada acorde.', 'Toca un Do, pisa el pedal y suelta la tecla. El sonido sigue.'],
-      ['Acústico vs digital', 'El acústico es de madera, usa cuerdas y martillos y hay que afinarlo. El digital usa sonidos grabados, no se desafina y puedes usar audífonos. Para aprender el digital es perfecto.', 'Si tu piano tiene "touch", déjalo en normal.'],
-      ['Cuidar tu piano', 'No pongas vasos encima, no lo pongas al sol y límpialo con un trapo seco. El polvo en las teclas hace que se pongan duras. Cuidarlo hace que te dure años.', 'Limpia tus teclas con un trapo seco, sin agua.'],
-      ['Reto del M1', 'Tu reto es: sin mirar, encuentra el Do central, luego toca las 7 notas en orden y luego vuelve bajando. Si lo haces 3 veces sin equivocarte, ya dominaste el M1.', 'Do-Re-Mi-Fa-Sol-La-Si-Do-Si-La-Sol-Fa-Mi-Re-Do.'],
-      ['Repaso del M1', 'Vamos a repasar todo: ¿dónde está el Do central? ¿cuáles son las 7 notas? ¿cómo te sientas? Si puedes responder eso sin mirar, estás listo para el M2. Si no, vuelve a los temas de arriba, no hay apuro.', 'Di en voz alta: Do central, 7 notas y postura correcta.'],
-    ],
-  },
-  {
-    title: 'Manos y dedos',
-    topics: [
-      ['Mano derecha e izquierda', 'La mano derecha normalmente toca la melodía, lo que se canta. La mano izquierda toca el bajo, lo que le da peso. Por ahora vamos a aprender cada mano por separado, sin mezclarlas, para no confundirnos. Primero una, luego la otra, y al final juntas.', 'Toca un Do con la derecha y luego un Do grave con la izquierda. Una mano y después la otra, no juntas todavía.'],
-      ['Números de los dedos', 'En piano no decimos "este dedo", usamos números. El 1 es pulgar, 2 índice, 3 medio, 4 anular y 5 meñique. Es igual en las dos manos. Esto te va a servir para leer cualquier ejercicio sin perderte.', 'Pon tu mano derecha en Do-Re-Mi-Fa-Sol y toca con 1-2-3-4-5, uno por uno, despacio.'],
-      ['Práctica: números', 'No basta con saber los números, tienes que sentirlos rápido. Te digo un número y tú mueves ese dedo sin mirar. Esto hace que después no tengas que pensar qué dedo usar.', 'Te digo "3", mueves el dedo 3. Te digo "1", mueves el 1. Hazlo 10 veces con cada mano.'],
-      ['Dedos curvos', 'Los dedos no van planos ni estirados, van curvos como si agarraras una pelota pequeña. Se toca con la yema, la parte blandita, no con la uña. Así el sonido sale limpio y no te cansas.', 'Agarra una naranja imaginaria, mantén esa forma y pon tu mano sobre Do-Sol. Toca así.'],
-      ['Error común: dedos planos', 'El error más común es tocar con los dedos planos, como si aplastaras las teclas. Así suenas duro, te cansas y te duelen los dedos. Si te ves los dedos planos, corrígelos, vuelve a la forma de pelota.', 'Mira tu mano mientras tocas, ¿está curva o plana? Si está plana, corrígela.'],
-      ['Muñeca relajada', 'La muñeca no va ni caída ni tiesa, va suelta y a la altura del teclado. Si la aprietas te va a doler y vas a sonar duro. Piensa que tu mano flota sobre las teclas, no que está pegada.', 'Toca Do-Mi-Sol y en cada nota deja caer tu muñeca un poquito, como si estuviera cansada.'],
-      ['Pulgar por debajo', 'Con 5 dedos solo puedes tocar 5 notas seguidas. Para tocar más tienes que pasar el pulgar por debajo de la mano. Es un movimiento raro al principio, pero es el secreto para tocar escalas largas sin cortar el sonido.', 'Toca Do-Re-Mi con 1-2-3. Ahora pasa tu pulgar por debajo y toca Fa. Hazlo muy lento 5 veces.'],
-      ['Práctica: pulgar', 'El pulgar por debajo se aprende lento, no rápido. Si lo haces rápido te vas a trabar. Hazlo 5 veces lento, descansa, y otras 5 veces. Mañana te va a salir más fácil que hoy.', 'Toca Do-Re-Mi-Fa con 1-2-3-1, 10 veces muy lento.'],
-      ['Peso del brazo', 'El sonido bonito no sale de golpear con los dedos, sale del peso de tu brazo. Es como dejar caer el brazo sobre la tecla, no pegarle. Si golpeas suena duro, si dejas caer el peso suena bonito y redondo.', 'Deja caer tu brazo sobre el Do central con el dedo 3 y escucha. No golpees, solo deja caer.'],
-      ['Coordinación', 'Coordinación es lograr que las dos manos toquen al mismo tiempo y a tiempo. No se aprende en un día. Se empieza con algo muy simple: las dos manos tocando lo mismo, juntas, sin que una se adelante.', 'Toca un Do con las dos manos al mismo tiempo, 4 veces. Si una se adelanta, hazlo más lento.'],
-      ['Error común: una mano más rápida', 'Casi siempre una mano va más rápido que la otra, normalmente la derecha. No es que seas malo, es normal. La solución es tocar más lento hasta que las dos vayan parejas. Lento y parejo es mejor que rápido y desordenado.', 'Toca con las dos manos contando 1-2-3-4 en voz alta. Que las dos caigan en el número.'],
-      ['Independencia básica', 'Independencia es que cada mano haga algo distinto sin confundirse. Por ahora lo hacemos muy simple: una mano sostiene una nota mientras la otra se mueve. Así tu cerebro aprende a dividir el trabajo.', 'Con la izquierda deja presionado un Do grave mientras con la derecha tocas Do-Re-Mi, lento.'],
-      ['Calentamiento', 'Antes de tocar siempre hay que calentar, igual que en el deporte. Si no calientas te duelen los dedos y tocas tieso. Son solo 30 segundos y te ayudan un montón.', 'Abre y cierra tus manos 10 veces, sacúdelas, y luego toca 5 notas muy lentas.'],
-      ['Agilidad', 'Agilidad es mover los dedos rápido pero parejo, sin que uno suene más fuerte que otro. No se logra tocando rápido, se logra tocando lento y parejo todos los días un poquito.', 'Toca 1-2-3-4-5-4-3-2-1 en Do-Sol, muy lento, 5 veces. Que todos suenen igual.'],
-      ['Reto del M2', 'Tu reto es tocar con la derecha 1-2-3-4-5 y con la izquierda 5-4-3-2-1 al mismo tiempo, lento. Si lo haces 3 veces sin trabarte, ya dominaste la coordinación básica.', 'Derecha 1-2-3-4-5, izquierda 5-4-3-2-1, juntas y lento.'],
-      ['Repaso del M2', 'Vamos a repasar: ¿cuáles son los números de los dedos? ¿cómo va la mano, curva o plana? ¿cómo se pasa el pulgar? Si puedes responder eso y tocarlo sin mirar, estás listo para el M3.', 'Di en voz alta: 1 pulgar, 2 índice, 3 medio, 4 anular, 5 meñique.'],
-    ],
-  },
-  {
-    title: 'Fundamentos',
-    topics: [
-      ['Pulso y ritmo', 'El pulso es el latido constante de la música, como el corazón. El ritmo es cómo repartes las notas sobre ese latido. Si no sientes el pulso, todo va a sonar desordenado aunque toques las notas correctas. Por eso primero se aprende a sentir el tiempo.', 'Toca Do 4 veces contando en voz alta 1-2-3-4, todos con la misma separación.'],
-      ['Figuras de duración', 'Las figuras te dicen cuánto dura cada nota. La redonda dura 4 tiempos, la blanca 2, la negra 1 y la corchea medio tiempo. No tienes que memorizarlas de golpe, solo entender que unas notas duran más que otras.', 'Toca un Do y déjalo sonar 4 tiempos, luego toca dos Do de 2 tiempos cada uno.'],
-      ['Práctica: contar', 'Contar en voz alta te obliga a estar a tiempo. Los profesionales lo hacen siempre, aunque ya saben tocar. Si no cuentas, te aceleras sin darte cuenta.', 'Toca C-G-Am-F contando 1-2-3-4 en cada acorde.'],
-      ['Tono', 'Un tono es la distancia de dos teclas saltando una en medio. De Do a Re hay un tono porque en medio está Do#, la tecla negra. Entender el tono te sirve para después entender cómo se forman las escalas.', 'Toca Do y luego Re. Fíjate que entre ellas hay una tecla negra en medio.'],
-      ['Semitono', 'El semitono es la distancia más pequeña: de una tecla a la de al lado, sin saltar ninguna. De Mi a Fa no hay negra en medio, por eso es semitono. Lo mismo de Si a Do. Cuando entiendes esto, ya entiendes por qué el piano está hecho así.', 'Toca Mi y luego Fa. No hay negra en medio. Eso es semitono. Haz lo mismo con Si y Do.'],
-      ['Error común: confundir tono y semitono', 'Muchos creen que de Mi a Fa hay un tono porque son notas seguidas. Pero no, es semitono porque no hay negra en medio. Fíjate siempre si hay negra en medio o no, esa es la clave.', 'Toca Mi-Fa y luego Do-Re. ¿Cuál tiene negra en medio? Solo Do-Re.'],
-      ['Sostenidos y bemoles', 'El sostenido (#) sube una nota medio tono, a la tecla de la derecha. El bemol (b) la baja medio tono, a la tecla de la izquierda. Por eso una misma tecla negra tiene dos nombres: si subes de Do es Do#, si bajas de Re es Reb.', 'Toca Do y luego la negra de su derecha. Esa es Do#. Ahora toca Re y luego la negra de su izquierda. Es la misma tecla.'],
-      ['La escala', 'Una escala es una serie de notas en orden que suenan bien juntas. Es como el abecedario de la música. De las escalas salen las melodías y los acordes. Si te aprendes una escala, ya sabes qué notas puedes usar.', 'Toca Do-Re-Mi-Fa-Sol-La-Si-Do subiendo, despacio, diciendo cada nombre.'],
-      ['Escala mayor', 'La escala mayor sigue la fórmula Tono-Tono-Semitono-Tono-Tono-Tono-Semitono. Suena alegre, como de cumpleaños. La de Do mayor es la más fácil porque usa solo teclas blancas.', 'Toca de Do a Do solo con teclas blancas. Esa es Do mayor.'],
-      ['Escala menor', 'La escala menor suena más triste, más melancólica. Su fórmula es Tono-Semitono-Tono-Tono-Semitono-Tono-Tono. La menor también usa solo blancas si empiezas en La. Por eso Do mayor y La menor son como hermanos.', 'Toca de La a La solo con teclas blancas. Escucha que suena más triste que la de Do.'],
-      ['Cifrado americano', 'En las canciones los acordes vienen con letras: C es Do, D es Re, E es Mi, F es Fa, G es Sol, A es La y B es Si. Si no te aprendes esto, no vas a poder leer ninguna canción en internet.', 'Toca C, luego G, luego A, diciendo en voz alta: Do, Sol, La.'],
-      ['Práctica: cifrado', 'Tienes que ver una letra y saber de inmediato qué nota es, sin pensar. Esto se logra con repetición, no con memorizar una vez.', 'Te digo "F", tú tocas Fa. Te digo "E", tocas Mi. Hazlo 10 veces.'],
-      ['Tonalidades', 'La tonalidad es la escala principal de una canción. Si una canción está en Do, casi todos sus acordes van a salir de la escala de Do. Entender esto te ayuda a saber qué acordes usar sin adivinar.', 'Toca C-F-G-C. Todos esos acordes son de la tonalidad de Do.'],
-      ['Intervalos', 'Un intervalo es la distancia entre dos notas. De Do a Mi es una tercera y de Do a Sol es una quinta. No tienes que memorizar todos ahora, solo entender que las notas tienen distancia entre ellas.', 'Toca Do-Mi (3ra) y luego Do-Sol (5ta). Escucha la diferencia.'],
-      ['Reto del M3', 'Tu reto es tocar la escala de Do mayor subiendo y bajando sin mirar, diciendo cada nota. Si lo haces 2 veces sin equivocarte, ya dominaste los fundamentos.', 'Do-Re-Mi-Fa-Sol-La-Si-Do-Si-La-Sol-Fa-Mi-Re-Do.'],
-      ['Repaso del M3', 'Repasemos: ¿qué es un tono? ¿qué es un semitono? ¿qué es una escala mayor? Si puedes explicarlo con tus palabras, estás listo para los acordes.', 'Explica con tus palabras qué es tono y semitono.'],
-    ],
-  },
-  {
-    title: 'Primeros acordes',
-    topics: [
-      ['Qué es un acorde', 'Un acorde es tocar 3 o más notas al mismo tiempo. Una sola nota suena vacía, pero 3 notas juntas le dan color y fondo a la canción. Es como la diferencia entre decir una palabra y decir una frase completa.', 'Toca Do-Mi-Sol juntas al mismo tiempo. Ese es tu primer acorde, Do mayor.'],
-      ['Formación saltando una', 'Para formar un acorde hay un truco: eliges una nota, saltas una blanca, tocas la siguiente, saltas otra y tocas la siguiente. Así se forman casi todos los acordes de principiante. No tienes que memorizar cada acorde, solo este patrón.', 'Empieza en Re: Re, saltas Mi, tocas Fa, saltas Sol, tocas La. Ese es Re menor.'],
-      ['Acordes mayores', 'Los acordes mayores suenan alegres y se forman con 4 semitonos + 3 semitonos. El más famoso es Do mayor: Do-Mi-Sol. Cuando tocas un mayor, la canción suena feliz, con luz.', 'Toca C con Do-Mi-Sol y luego G con Sol-Si-Re. Los dos suenan alegres.'],
-      ['Acordes menores', 'Los acordes menores suenan tristes y se forman con 3 semitonos + 4 semitonos. Por ejemplo, La menor es La-Do-Mi. Si comparas un mayor con un menor, vas a sentir la diferencia en el ánimo de inmediato.', 'Toca Am con La-Do-Mi y luego Dm con Re-Fa-La. Los dos suenan tristes.'],
-      ['Mayor vs menor', 'La única diferencia entre mayor y menor es la nota del medio, la tercera. Si bajas esa nota medio tono, el acorde alegre se vuelve triste. Es un cambio muy pequeño pero cambia toda la emoción.', 'Toca C con Do-Mi-Sol y luego Cm con Do-Mib-Sol. Solo cambió la nota del medio.'],
-      ['Error común: tocar con la mano tiesa', 'Muchos tocan los acordes con la mano tiesa y les duele. La mano debe estar relajada, con los dedos curvos, y el peso viene del brazo, no de apretar. Si te duele, para y relaja la mano.', 'Toca C y fíjate si tu mano está relajada o tiesa. Relájala y vuelve a tocar.'],
-      ['Acordes naturales', 'Los acordes naturales son los que salen solo con blancas: C, Dm, Em, F, G y Am. Con solo estos 6 puedes tocar cientos de canciones. Por eso son los primeros que tienes que dominar.', 'Toca C-Dm-Em-F-G-Am, un acorde por cada 4 tiempos.'],
-      ['Cambiar de acorde', 'Cambiar de acorde es mover la mano completa de un acorde a otro sin pausa. Al principio es normal que te demores y suene cortado. El secreto es practicar el cambio muy lento, sin apuro, hasta que tu mano lo haga sola.', 'Cambia de C a F contando 4 tiempos en cada uno. Hazlo lento, sin silencio entre uno y otro.'],
-      ['Práctica: cambios', 'Los cambios no se aprenden tocando rápido, se aprenden repitiendo lento. Haz 10 cambios de C a G, luego 10 de G a Am, luego 10 de Am a F. Todos lentos.', 'Cambia C-G 10 veces lento, luego G-Am 10 veces, luego Am-F 10 veces.'],
-      ['Acordes con sostenidos', 'Algunos acordes necesitan negras, como Re mayor que es Re-Fa#-La. No te asustes, se forman con la misma regla 4+3, solo que una nota cae en negra. Cuando dominas los naturales, estos son el siguiente paso.', 'Toca D con Re-Fa#-La. Fíjate que la nota del medio es negra.'],
-      ['Acordes con bemoles', 'Otros se escriben con bemol, como Sib mayor que es Sib-Re-Fa. Es lo mismo que los de sostenido, solo que se escriben distinto porque empiezan en negra. No son más difíciles, solo otro nombre.', 'Toca Bb con Sib-Re-Fa. Hazlo lento y fíjate en tu mano.'],
-      ['Posición de la mano en acordes', 'Cuando tocas acordes, tu mano debe estar en forma de arco, con los dedos curvos y la muñeca suelta. No aplastes las teclas, deja caer el peso. Así suena bonito y no te cansas.', 'Toca C con la mano en forma de arco, deja caer el peso y escucha.'],
-      ['Tocando con las dos manos', 'Ahora vamos a juntar las manos: la izquierda toca el bajo y la derecha toca el acorde. Es lo primero que vas a hacer con las dos manos juntas en acordes. Empieza lento.', 'Izquierda toca Do grave, derecha toca Do-Mi-Sol. Juntas, 4 veces.'],
-      ['Error común: mirar cada dedo', 'Al principio miras cada dedo para ver si está bien. Eso te hace lento. Tienes que aprender a sentir el acorde con la mano, sin mirar. Practica mirando al frente, no a tus dedos.', 'Toca C sin mirar tus dedos, solo sintiendo la posición.'],
-      ['Reto del M4', 'Tu reto es tocar C-G-Am-F en bucle 4 veces sin parar y sin equivocarte. Cada acorde 4 tiempos. Si lo logras, ya puedes acompañar canciones.', 'Toca C-G-Am-F 4 veces seguidas, 4 tiempos cada acorde.'],
-      ['Repaso del M4', 'Repasemos: ¿qué es un acorde? ¿cómo se forma un mayor? ¿cómo se forma un menor? ¿cuáles son los 6 acordes naturales? Si lo sabes, pasas al Nivel 2.', 'Di en voz alta: C, Dm, Em, F, G, Am son los naturales.'],
-    ],
-  },
-  {
-    title: 'Ritmo básico y pulso',
-    topics: [
-      ['Qué es el pulso', 'El pulso es el latido que nunca para en la música. Aunque tú pares de tocar, el pulso sigue. Aprender a sentirlo es más importante que tocar rápido. Sin pulso, todo suena desordenado.', 'Pon un metrónomo a 60 y da palmas en cada click, 20 veces.'],
-      ['Metrónomo', 'El metrónomo es tu entrenador de tiempo. Te marca el pulso exacto para que no te aceleres ni te atrases. Al principio molesta, pero después no puedes tocar sin él.', 'Ponlo a 60 BPM y toca Do en cada click, 4 veces.'],
-      ['Negras', 'La negra dura 1 tiempo. Es la figura más usada. Cuando tocas negras, tocas una nota por cada click. Es la base de todo el ritmo.', 'Toca Do en negras a 60 BPM, una por click.'],
-      ['Blancas y redondas', 'La blanca dura 2 tiempos y la redonda 4. Sirven para notas largas, para que la música respire. No siempre hay que tocar muchas notas, a veces hay que dejar sonar.', 'Toca un Do y déjalo sonar 4 tiempos. Luego dos Do de 2 tiempos.'],
-      ['Corcheas', 'La corchea dura medio tiempo. En un tiempo caben 2 corcheas. Son las que hacen que la música suene con movimiento, como en el pop.', 'Toca Do en corcheas: dos notas por cada click, parejas.'],
-      ['Error común: acelerar', 'Casi todos se aceleran cuando tocan algo fácil y se atrasan cuando tocan algo difícil. El metrónomo te corrige eso. Si te aceleras, baja la velocidad, no la subas.', 'Toca a 60 BPM. Si te aceleras, baja a 50 BPM hasta que vayas parejo.'],
-      ['Contar en voz alta', 'Contar 1-2-3-4 mientras tocas te obliga a estar a tiempo. Los profesionales lo hacen siempre. Si no cuentas, tu cerebro se pierde.', 'Toca C-G-Am-F contando 1-2-3-4 en cada acorde.'],
-      ['Acentos', 'No todos los golpes suenan igual. Acentuar el 2 y el 4 le da groove al pop y al worship. Es lo que hace que la gente mueva el pie.', 'Toca C-C-C-C acentuando el 2do y 4to golpe.'],
-      ['Silencios', 'El silencio también es música. Dejar un espacio hace que lo siguiente suene más fuerte. No tengas miedo de hacer silencio.', 'Toca C, silencio de 2 tiempos, y entra con G fuerte.'],
-      ['Práctica: ritmo con acordes', 'Ahora junta ritmo y acordes. Toca C en negras, luego en corcheas, luego en blancas. El mismo acorde, 3 ritmos distintos.', 'Toca C 4 veces en negras, 8 veces en corcheas, 2 veces en blancas.'],
-      ['Tresillo básico', 'El tresillo son 3 notas en el tiempo de 2. Suena a swing y a balada con feeling. Al principio cuesta, por eso se practica lento.', 'Toca Do-Re-Mi en tresillo sobre un C, lento.'],
-      ['Síncopa básica', 'La síncopa es acentuar donde no se espera, entre los tiempos. Así suena el pop, el latin y el gospel. Es lo que hace que suene con sabor.', 'Toca C, deja un silencio, y entra el acorde justo después del tiempo 2.'],
-      ['Cambiar de tempo', 'Saber tocar la misma canción lento y rápido sin perderte es de maestro. Empieza lento y sube poco a poco.', 'Toca C-G-Am-F a 60, luego a 80, luego a 100 BPM.'],
-      ['Ritmo con la izquierda', 'La izquierda marca el groove. Si ella va a tiempo, toda la canción va a tiempo. Por eso hay que entrenarla sola.', 'Izquierda toca Do-Sol-Do-Sol en corcheas sin parar.'],
-      ['Reto del M5', 'Tu reto es tocar C-G-Am-F a 70 BPM con metrónomo sin pararte y sin acelerarte. Si lo logras 2 veces seguidas, dominaste el ritmo básico.', 'Toca C-G-Am-F a 70 BPM con metrónomo, 2 veces seguidas.'],
-      ['Repaso del M5', 'Repasemos: ¿qué es pulso? ¿cuánto dura una negra, una blanca, una redonda y una corchea? Si lo sabes, estás listo para el Nivel 2.', 'Di en voz alta: redonda 4, blanca 2, negra 1, corchea medio.'],
-    ],
-  },
-  {
-    title: 'Tocando con acordes y bajo',
-    topics: [
-      ['El bajo', 'La izquierda toca la raíz del acorde, la nota principal. Le da peso y define qué acorde es. Sin bajo, el acompañamiento suena vacío.', 'Izquierda toca Do, derecha toca Do-Mi-Sol.'],
-      ['Patrón bajo-acorde', 'Este es el patrón más fácil: izquierda toca el bajo, derecha toca el acorde. Es la base del vals y del pop lento. Si lo dominas, ya puedes acompañar.', 'Toca Do con izquierda, luego Do-Mi-Sol con derecha. Repite.'],
-      ['Patrón bajo-acorde-acorde', 'Ahora la derecha toca el acorde dos veces por cada bajo. Suena más lleno. Es el patrón que se usa en muchas baladas.', 'Do (izq) - Do-Mi-Sol - Do-Mi-Sol (der). Repite.'],
-      ['Arpegios', 'Un arpegio es tocar las notas del acorde una por una, en vez de juntas. Suena suave y fluido, como agua. Se usa mucho en baladas.', 'Toca Do-Mi-Sol-Mi en bucle, una nota a la vez.'],
-      ['Error común: tocar todo fuerte', 'Cuando acompañas, no todo suena igual. El bajo un poco más fuerte, el acorde más suave. Si tocas todo fuerte, tapas al cantante.', 'Toca el bajo fuerte y el acorde suave. Que se note la diferencia.'],
-      ['Acompañar', 'Acompañar es tocar para que alguien más cante. Tu trabajo es hacer que el cantante suene bien, no lucirte tú. Por eso se toca más suave y con menos notas.', 'Toca C en negras mientras cantas una canción suave.'],
-      ['Intros', 'La intro es lo que tocas antes de que entre la voz. Sirve para preparar el ambiente. Puede ser la misma progresión del coro, tocada suave.', 'Toca C-G-Am-F dos veces suave, como intro.'],
-      ['Finales', 'Un final tiene que cerrar la canción con claridad. Uno clásico es C-G-C, tocado lento. Lo importante es dejar sonar el último acorde.', 'Toca C-G-C y deja sonar el último.'],
-      ['Uso del pedal', 'El pedal deja sonar las notas aunque ya soltaste las teclas. Se pisa justo después del acorde y se cambia en cada acorde nuevo. Si lo dejas pisado todo el tiempo, todo se mezcla y suena sucio.', 'Toca C, pisa. Cambia a F: suelta y pisa de nuevo.'],
-      ['Octavas en la izquierda', 'La izquierda puede tocar la raíz en octava, con meñique y pulgar. Da un sonido más lleno, sin tocar más notas. Se usa en coros.', 'Toca dos Do en octava con dedos 5 y 1 en la izquierda.'],
-      ['Práctica: acompañar 4 acordes', 'Ahora junta todo: bajo, acorde, pedal y ritmo. Toca C-G-Am-F con patrón bajo-acorde-acorde y pedal en cada cambio.', 'Toca C-G-Am-F con bajo-acorde-acorde y cambiando el pedal en cada acorde.'],
-      ['Dinámica suave y fuerte', 'Verso suave, coro fuerte. Si tocas todo al mismo volumen, suena plano. Las dinámicas le dan vida a la canción.', 'Toca C-G suave y luego Am-F fuerte.'],
-      ['Cambiar de acorde sin pausa', 'El cambio debe ser sin pausa, sin silencio. Para lograrlo, prepara tu mano antes de cambiar, no después. Piensa el siguiente acorde antes de tocarlo.', 'Cambia de C a F sin que haya silencio entre ellos.'],
-      ['Escuchar mientras tocas', 'Mientras acompañas, tienes que escuchar lo que pasa: si el cantante se atrasa, si el ritmo se va. No toques en automático, escucha.', 'Toca C-G-Am-F y escucha tu propio tempo, ¿vas parejo?'],
-      ['Reto del M6', 'Tu reto es tocar C-G-Am-F con bajo-acorde-acorde, con pedal, a 70 BPM, sin parar, 4 veces seguidas.', 'Toca C-G-Am-F 4 veces con bajo, acorde, pedal y a tiempo.'],
-      ['Repaso del Nivel 1', 'Si llegaste aquí ya sabes: Do central, 7 notas, manos, tono, semitono, escalas, acordes mayores y menores, ritmo y acompañar. ¡Ya eres Nivel 1! Ahora viene el Nivel 2.', 'Toca C-G-Am-F con bajo y acorde sin mirar.'],
-    ],
-  },
-  {
-    title: 'Formación de acordes',
-    topics: [
-      ['Tríadas', 'Una tríada es un acorde de 3 notas: raíz, tercera y quinta. Es la base de todos los acordes. Pueden ser mayores, menores, disminuidas o aumentadas según la distancia entre esas notas.', 'Toca C, Cm, Cdim y C+ seguidos y escucha cómo cambia el color.'],
-      ['Inversiones', 'Una inversión es el mismo acorde pero empezando por otra nota. Por ejemplo, Do mayor puede ser Do-Mi-Sol, Mi-Sol-Do o Sol-Do-Mi. Sirve para que tu mano no salte tanto.', 'Toca C como Do-Mi-Sol, luego como Mi-Sol-Do y luego como Sol-Do-Mi.'],
-      ['Práctica: inversiones cercanas', 'Cuando cambias de acorde, elige la inversión más cercana. Así tu mano casi no se mueve y todo suena más conectado. Los profesionales casi no mueven la mano.', 'De C con Do-Mi-Sol pasa a F con Do-Fa-La. Fíjate que el Do se queda.'],
-      ['Acordes de séptima', 'Si a una tríada le agregas la séptima, suena más moderno. Cmaj7 es Do-Mi-Sol-Si y C7 es Do-Mi-Sol-Sib. La diferencia es solo un semitono pero cambia todo el ambiente.', 'Toca Cmaj7 y luego C7 y escucha la diferencia.'],
-      ['Suspendidos', 'Un suspendido cambia la tercera por la segunda o la cuarta. Csus4 es Do-Fa-Sol. Suena como que está en el aire, como que pide resolver. Por eso siempre vuelve al acorde normal.', 'Toca Csus4 y luego resuelve a C.'],
-      ['Disminuidos', 'Un disminuido se forma con dos terceras menores seguidas y suena tenso, como de suspenso. Bdim es Si-Re-Fa. Se usa como puente para ir a otro acorde.', 'Toca Bdim y luego resuelve a C.'],
-      ['Aumentados', 'Un aumentado se forma con dos terceras mayores seguidas y suena a suspenso. C+ es Do-Mi-Sol#. Se usa para sorprender y para ir a otro acorde.', 'Toca C, luego C+ y luego F.'],
-      ['Error común: usar séptimas sin entender', 'Muchos tocan séptimas porque suenan bonitas pero no saben por qué. Primero entiende la tríada, luego agrega la séptima. Si no entiendes la base, el acorde te va a confundir.', 'Toca primero C, luego Cmaj7. ¿Qué nota agregaste? Si.'],
-      ['Bajo diferente', 'C/G significa acorde C con Sol en el bajo. La izquierda toca la nota después de la barra. Sirve para que el bajo camine.', 'Izquierda Sol, derecha Do-Mi-Sol. Eso es C/G.'],
-      ['Acorde de sexta', 'C6 agrega la sexta: Do-Mi-Sol-La. Suena dulce y clásico. Se usa mucho para terminar canciones de forma suave.', 'Toca C6 con Do-Mi-Sol-La.'],
-      ['Inversiones en la izquierda', 'La izquierda también puede invertir para no saltar. Úsalo cuando el bajo camina de un acorde a otro.', 'Izquierda Do-Mi-Sol y luego Si-Re-Sol para G.'],
-      ['Voicings básicos', 'Voicing es cómo acomodas las notas del acorde. El mismo acorde puede sonar muy distinto según cómo lo acomodes. Aprender voicings es darle tu sonido a los acordes.', 'Toca C como Do-Mi-Sol y luego como Mi-Sol-Do.'],
-      ['Práctica: acordes en todas las posiciones', 'Toca cada acorde en sus 3 posiciones: fundamental, primera inversión y segunda inversión. Así tu mano aprende todas las formas.', 'Toca C en sus 3 posiciones, luego F en sus 3 posiciones.'],
-      ['Acordes en bloque', 'En bloque tocas todas las notas al mismo tiempo y con fuerza. Ideal para coros, cuando quieres que la canción explote.', 'Toca C en bloque en negras, fuerte.'],
-      ['Reto del M7', 'Tu reto es tocar C-F-G-C usando inversiones cercanas, sin saltar, con la mano casi quieta. Si lo logras, dominaste inversiones.', 'Toca C-F-G-C con inversiones cercanas, sin saltos grandes.'],
-      ['Repaso del M7', 'Repasemos: ¿qué es una tríada? ¿qué es una inversión? ¿qué es un acorde de séptima? Si lo explicas con tus palabras, listo.', 'Explica qué es tríada e inversión con tus palabras.'],
-    ],
-  },
-  {
-    title: 'Escalas',
-    topics: [
-      ['Escalas mayores', 'Todas las mayores siguen Tono-Tono-Semitono-Tono-Tono-Tono-Semitono. Lo único que cambia son las negras según el tono. Si te aprendes la fórmula, puedes tocar cualquier mayor.', 'Toca Sol mayor: Sol-La-Si-Do-Re-Mi-Fa#-Sol.'],
-      ['Escalas menores', 'Las menores siguen Tono-Semitono-Tono-Tono-Semitono-Tono-Tono. Cada mayor tiene una menor relativa 3 semitonos abajo y usa las mismas notas.', 'Toca La menor: La-Si-Do-Re-Mi-Fa-Sol-La.'],
-      ['Pentatónica', 'La pentatónica es de solo 5 notas que casi nunca suenan mal. En Do es Do-Re-Mi-Sol-La. Por eso es la favorita para improvisar sin miedo.', 'Improvisa con Do-Re-Mi-Sol-La sobre un C.'],
-      ['Escala de blues', 'La escala de blues es la pentatónica menor con una nota extra que le da sonido rockero. En Do es Do-Mib-Fa-Fa#-Sol-Sib. Esa nota extra es la que hace que suene a blues.', 'Toca Do blues subiendo y bajando, lento.'],
-      ['Menor armónica', 'La menor armónica es la menor natural con la séptima subida medio tono. Suena más oriental, más dramática. Se usa en clásica y en canciones con tensión.', 'Toca La menor armónica: La-Si-Do-Re-Mi-Fa-Sol#-La.'],
-      ['Menor melódica', 'La menor melódica es la menor con la sexta y la séptima subidas. Se usa en jazz y clásica porque suena más suave al subir.', 'Toca La melódica: La-Si-Do-Re-Mi-Fa#-Sol#-La.'],
-      ['Error común: tocar escalas rápido y mal', 'Muchos tocan escalas rápido pero con notas desparejas y con el pulgar trabado. Mejor lento y parejo que rápido y sucio. La velocidad llega sola.', 'Toca Do mayor a 60 BPM, parejo, sin que ninguna nota suene más fuerte.'],
-      ['Escalas y acordes', 'Cada acorde sale de una escala. Si sabes la escala de Do mayor, ya sabes qué acordes puedes usar en Do. Por eso escalas y acordes van juntos.', 'De Do mayor salen C, Dm, Em, F, G y Am. Tócalos todos.'],
-      ['Digitación de escalas', 'La digitación es qué dedo va en cada nota. En Do mayor la derecha usa 1-2-3, pasa el pulgar y sigue 1-2-3-4-5. Si usas siempre la misma, tus manos lo aprenden solas.', 'Toca Do mayor con 1-2-3-1-2-3-4-5, muy lento.'],
-      ['Práctica: escalas con metrónomo', 'Toca escalas con metrónomo, una nota por click, luego dos por click. Así entrenas tiempo y dedos al mismo tiempo.', 'Toca Do mayor a 60 BPM, una nota por click, 4 veces.'],
-      ['Escala cromática', 'La cromática son las 12 notas seguidas, blancas y negras, sin saltar ninguna. Sirve para calentar y para pasos entre acordes.', 'Toca de Do a Do todas las teclas, una por una.'],
-      ['Escalas en otros tonos', 'No te quedes solo en Do. Toca Sol mayor, Re mayor, Fa mayor. Cada una tiene sus negras, pero la fórmula es la misma.', 'Toca Sol mayor, luego Re mayor, luego Fa mayor.'],
-      ['Calentamiento con escalas', 'Las escalas son el mejor calentamiento. 5 minutos de escalas antes de tocar te dejan los dedos listos.', 'Toca Do mayor, La menor y cromática como calentamiento.'],
-      ['Escuchar la escala', 'No toques escalas en automático, escucha cada nota. ¿Suena alegre o triste? ¿Suena mayor o menor? Escuchar te entrena el oído.', 'Toca Do mayor y luego La menor. ¿Cuál suena alegre y cuál triste?'],
-      ['Reto del M8', 'Tu reto es tocar Do mayor, Sol mayor y Fa mayor sin mirar, con digitación correcta, a 70 BPM.', 'Toca Do, Sol y Fa mayor seguidas, con digitación 1-2-3-1-2-3-4-5.'],
-      ['Repaso del M8', 'Repasemos: ¿cuál es la fórmula mayor? ¿cuál es la menor? ¿qué es pentatónica? Si lo sabes, listo.', 'Di la fórmula mayor: T-T-S-T-T-T-S.'],
-    ],
-  },
-  {
-    title: 'Armonía',
-    topics: [
-      ['Qué es la armonía', 'La armonía es el arte de combinar acordes para que suenen bien juntos. Si la melodía es la voz, la armonía es el fondo que le da emoción. Sin armonía, una melodía suena vacía.', 'Canta una melodía y toca un C debajo. Escucha cómo cambia.'],
-      ['Grados', 'Cada acorde de una escala tiene un número. En Do: C es 1, Dm es 2, Em es 3, F es 4, G es 5 y Am es 6. Aprenderte los números te sirve para tocar en cualquier tono.', 'Toca 1-4-5-1: C-F-G-C.'],
-      ['Primer círculo', 'El primer círculo es C-G-Am-F, en números 1-5-6-4. Está en miles de canciones de pop y worship. Si te la aprendes, ya puedes tocar un montón.', 'Toca C-G-Am-F 4 veces seguidas.'],
-      ['Progresiones', 'Una progresión es una secuencia de acordes que se repite. Por ejemplo, C-Am-F-G es la clásica de los 50. Las canciones no son acordes sueltos, son progresiones que se repiten.', 'Toca C-Am-F-G dos veces.'],
-      ['Funciones', 'Cada acorde tiene función: tónica (1) es casa, subdominante (4) es paseo, dominante (5) es tensión que pide volver. Así la música respira: casa, paseo, tensión, casa.', 'Toca C (casa), F (paseo), G (tensión), C (casa).'],
-      ['Error común: memorizar letras y no números', 'Si memorizas C-F-G-C solo en Do, cuando te pidan tocar en Re no vas a saber. Si memorizas 1-4-5-1, puedes tocar en cualquier tono. Por eso aprende con números.', 'Toca 1-4-5-1 en Do y luego en Sol: G-C-D-G.'],
-      ['Armonía mayor y menor', 'En mayor el acorde 1 es mayor, en menor el 1 es menor. En La menor los acordes son Am-Bdim-C-Dm-Em-F-G. La idea es la misma, solo cambia el color.', 'Toca Am-Dm-Em-Am.'],
-      ['El círculo de quintas', 'El círculo de quintas ordena los 12 tonos de quinta en quinta. Te dice qué tonos son vecinos y qué acordes combinan. No lo memorices todo ahora, solo entiende que los tonos cercanos combinan mejor.', 'Toca C-G-D-A siguiendo el círculo.'],
-      ['Cadencias', 'Las cadencias son los finales de frases. Perfecta es G-C (5-1), suena a final fuerte. Amén es F-C (4-1), suena a final suave, de iglesia.', 'Toca G-C y luego F-C. Escucha la diferencia.'],
-      ['Relativo menor', 'Cada mayor tiene un menor con las mismas notas, su relativo menor. Do mayor y La menor son hermanos, usan las mismas notas.', 'Toca C y luego Am. Comparten Do y Mi.'],
-      ['Práctica: progresiones con números', 'Toca la misma progresión en 3 tonos distintos usando números. Así entrenas a cambiar de tono sin pensar en letras.', 'Toca 1-5-6-4 en Do, luego en Sol, luego en Re.'],
-      ['Escuchar la progresión', 'Cierra los ojos y escucha: ¿cuándo suena a casa? ¿cuándo suena a tensión? Escuchar la función te ayuda a anticipar qué acorde viene.', 'Toca C-F-G-C y siente cuándo llega la tensión en G.'],
-      ['Crear tu progresión', 'Ahora crea tu propia progresión con 4 acordes. No tiene que ser famosa, tiene que sonar bien para ti. Así empiezas a componer.', 'Inventa una progresión de 4 acordes y tócala 4 veces.'],
-      ['Armonía y melodía', 'La melodía debe usar notas que están en los acordes. Si el acorde es C, la melodía puede usar Do, Mi o Sol. Así todo suena afinado.', 'Sobre C toca Mi-Re-Do. Sobre F toca Fa-La-Do.'],
-      ['Reto del M9', 'Tu reto es tocar 1-5-6-4 y 1-6-4-5 en Do y en Sol, sin parar, con números.', 'Toca C-G-Am-F y C-Am-F-G en Do, luego en Sol.'],
-      ['Repaso del M9', 'Repasemos: ¿qué es grado? ¿qué es tónica, subdominante y dominante? ¿qué es 1-5-6-4? Si lo sabes, listo.', 'Di en voz alta: 1 es casa, 4 es paseo, 5 es tensión.'],
-    ],
-  },
-  {
-    title: 'Acompañamiento avanzado',
-    topics: [
-      ['Acompañar con sentimiento', 'Acompañar no es solo tocar acordes, es darle sentimiento a la canción. Verso suave, coro fuerte, puente con tensión. Si tocas todo igual, suena aburrido.', 'Toca C-G-Am-F: verso suave, coro fuerte.'],
-      ['El bajo caminando', 'El bajo puede caminar de un acorde a otro, no solo tocar la raíz. Por ejemplo, de C a F puedes pasar por Mi. Eso hace que el acompañamiento suene más profesional.', 'Toca C, luego Mi en el bajo, luego F.'],
-      ['Arpegios con las dos manos', 'Puedes arpegiar con las dos manos: izquierda bajo y derecha arpegio. Suena muy bonito en baladas.', 'Izquierda Do, derecha Do-Mi-Sol-Mi en arpegio.'],
-      ['Ritmos balada y pop', 'En balada acordes largos y arpegios, todo suave. En pop acordes en corcheas marcadas, más rítmico. Son dos formas de acompañar la misma progresión.', 'Toca C en 8 corcheas parejas, como pop.'],
-      ['Error común: tapar al cantante', 'El error más común al acompañar es tocar más fuerte que el cantante. Tu trabajo es que el cantante suene bien. Si no lo escuchas, estás tocando muy fuerte.', 'Toca C suave mientras cantas. ¿Te escuchas cantar? Si no, baja el volumen.'],
-      ['Patrones de acompañamiento', 'Hay muchos patrones: bajo-acorde, arpegio, bloque, octavas. No uses siempre el mismo, cambia según la parte de la canción.', 'Toca C con bajo-acorde, luego con arpegio, luego en bloque.'],
-      ['Intros y finales', 'La intro prepara y el final cierra. Una buena intro dice en qué tono va la canción. Un buen final deja sonar el último acorde, no lo corta.', 'Toca intro C-G-Am-F suave y final C-G-C lento.'],
-      ['Uso del pedal avanzado', 'El pedal se cambia en cada acorde, no se deja pisado. Se pisa después de tocar, no antes. Si lo haces bien, todo suena limpio.', 'Toca C, pisa. Cambia a F: suelta y pisa. Hazlo 10 veces.'],
-      ['Octavas y quintas en la izquierda', 'La izquierda puede tocar octavas y quintas para dar fuerza sin ensuciar. Suena lleno pero limpio.', 'Izquierda Do-Sol, derecha la melodía.'],
-      ['Acompañar en distintos estilos', 'No se acompaña igual en pop que en worship o en balada. En pop más ritmo, en worship más espacio, en balada más arpegio.', 'Toca C-G-Am-F en estilo pop, luego en estilo balada, luego en worship.'],
-      ['Escuchar a los demás', 'Cuando tocas con otros, tienes que escuchar más de lo que tocas. Si el cantante se atrasa, tú te atrasas con él. No toques en automático.', 'Toca con una pista y sigue el tempo de la pista, no el tuyo.'],
-      ['Dinámicas en acompañamiento', 'Verso piano, coro forte, puente con crescendo. Las dinámicas hacen que la canción crezca.', 'Toca verso suave, coro fuerte, final muy suave.'],
-      ['Rellenos', 'Los rellenos son notas que tocas en las pausas de la voz. Nunca encima de la voz, solo en los huecos. Así suenas profesional sin tapar.', 'Toca rellenos solo en las pausas de la voz.'],
-      ['Práctica: acompañar 2 minutos sin parar', 'Toca 2 minutos seguidos sin parar, cambiando de patrón en cada parte. Así entrenas para tocar en vivo.', 'Toca C-G-Am-F 2 minutos sin parar, cambiando patrón.'],
-      ['Reto del M10', 'Tu reto es acompañar C-G-Am-F con bajo caminando, arpegio en el verso y bloque en el coro, con pedal.', 'Toca verso con arpegio y coro en bloque, con bajo caminando.'],
-      ['Repaso del M10', 'Repasemos: ¿qué es acompañar? ¿qué es un relleno? ¿cuándo se cambia el pedal? Si lo sabes, listo.', 'Di en voz alta: pedal se cambia en cada acorde.'],
-    ],
-  },
-  {
-    title: 'Oído musical',
-    topics: [
-      ['Qué es el oído musical', 'El oído musical es reconocer notas y acordes solo escuchando, sin ver el piano. No es un don, se entrena. Todos pueden entrenarlo con práctica diaria.', 'Escucha un Do y trata de cantarlo sin mirar.'],
-      ['Escuchar notas graves y agudas', 'Primero tienes que distinguir si una nota es grave o aguda. Es lo más básico del oído. Si no distingues eso, no puedes seguir.', 'Toco un Do grave y un Do agudo, dime cuál es cuál.'],
-      ['Reconocer Do, Mi, Sol', 'Empieza con 3 notas: Do, Mi, Sol. Son las del acorde de Do. Si las reconoces, ya puedes reconocer acordes.', 'Escucha Do, Mi o Sol y dime cuál es. Hazlo 10 veces.'],
-      ['Intervalos de oído', 'Un intervalo es la distancia entre dos notas. De oído, una tercera suena distinta a una quinta. Se aprende escuchando muchas veces.', 'Escucha Do-Mi y Do-Sol. ¿Cuál suena más cerca? Do-Mi.'],
-      ['Error común: adivinar', 'Muchos adivinan en vez de escuchar. No adivines, escucha 3 veces antes de responder. El oído se entrena escuchando con calma, no a la carrera.', 'Escucha la nota 3 veces antes de decir cuál es.'],
-      ['Reconocer acordes mayores y menores', 'Un acorde mayor suena alegre y uno menor suena triste. Esa es la primera diferencia que tienes que escuchar. Si escuchas la emoción, ya sabes si es mayor o menor.', 'Escucha C y Cm. ¿Cuál suena alegre y cuál triste?'],
-      ['Reconocer progresiones', 'Después de reconocer acordes, tienes que reconocer progresiones. Escucha C-G-Am-F y dime cuándo cambia el acorde.', 'Escucha C-G-Am-F y levanta la mano cuando cambie el acorde.'],
-      ['Cantar lo que tocas', 'Cantar lo que tocas entrena tu oído y tu memoria. Si puedes cantar una melodía, puedes tocarla.', 'Toca Do-Re-Mi y cántalo al mismo tiempo.'],
-      ['Transcribir melodías simples', 'Transcribir es escuchar una melodía y tocarla en el piano. Empieza con melodías de 3 notas, no con canciones enteras.', 'Escucha Mi-Re-Do y trata de tocarlo sin mirar.'],
-      ['Práctica diaria de oído', '5 minutos al día de oído valen más que 1 hora a la semana. Hazlo todos los días, como calentamiento.', 'Dedica 5 minutos a escuchar notas y decir cuál es.'],
-      ['Oído y cifrado', 'Si escuchas una canción y sabes que está en Do, ya sabes qué acordes buscar. El oído te ahorra tiempo.', 'Escucha una canción y trata de adivinar si es mayor o menor.'],
-      ['Escuchar el bajo', 'El bajo te dice en qué acorde estás. Si escuchas el bajo, sabes el acorde aunque no escuches la derecha.', 'Escucha solo el bajo de C-G-Am-F y dime cuándo cambia.'],
-      ['Dictado rítmico', 'Escucha un ritmo y repítelo con palmas. Así entrenas el oído rítmico, no solo el melódico.', 'Escucha un ritmo de 4 golpes y repítelo con palmas.'],
-      ['Cantando intervalos', 'Canta los intervalos para sentirlos en tu voz. Si los sientes en tu voz, los reconoces en el piano.', 'Canta Do-Mi y luego Do-Sol. Siente la diferencia.'],
-      ['Reto del M11', 'Tu reto es escuchar 5 notas y decir cuáles son, sin mirar, con 4 aciertos. Si lo logras, tu oído ya está entrenado.', 'Escucha 5 notas y dime cuáles son.'],
-      ['Repaso del M11', 'Repasemos: ¿qué es oído musical? ¿cómo suena un mayor y un menor? ¿por qué cantar ayuda? Si lo sabes, listo.', 'Di en voz alta: mayor suena alegre, menor suena triste.'],
-    ],
-  },
-  {
-    title: 'Acordes modernos',
-    topics: [
-      ['Sus2', 'El Sus2 cambia la tercera por la segunda. Csus2 es Do-Re-Sol y suena abierto, con aire. Se usa para dar respiro antes de volver al acorde normal.', 'Toca C y luego Csus2. Escucha cómo se abre.'],
-      ['Sus4', 'El Sus4 cambia la tercera por la cuarta. Csus4 es Do-Fa-Sol y suena como que pide resolver. Casi siempre después vuelve al mayor.', 'Toca Csus4 y vuelve a C.'],
-      ['Add9', 'El Add9 es el mayor más la novena. Cadd9 es Do-Mi-Sol-Re. Suena moderno, brillante, muy usado en pop y worship.', 'Toca Do-Mi-Sol y agrega Re arriba. Ese es Cadd9.'],
-      ['Maj7', 'El Maj7 es el mayor más la séptima mayor. Cmaj7 es Do-Mi-Sol-Si. Suena dulce, elegante, muy moderno.', 'Toca Cmaj7 y Fmaj7.'],
-      ['m7', 'El m7 es el menor más la séptima menor. Am7 es La-Do-Mi-Sol. Suena suave, relajado, perfecto para baladas y jazz.', 'Toca Am7 y Dm7.'],
-      ['Error común: usar muchos colores sin sentido', 'Muchos tocan add9, maj7 y sus en todos los acordes y la canción suena sucia. Usa un color por frase, no en todos los acordes. Menos es más.', 'Toca C-G-Am-F normal y solo pon add9 en el último C.'],
-      ['Acordes de 9', 'Un acorde de 9 es séptima más novena. C9 es Do-Mi-Sol-Sib-Re. Ya son 5 notas, por eso la raíz va en la izquierda y el resto en la derecha.', 'Izquierda Do, derecha Mi-Sib-Re.'],
-      ['Acordes de 11', 'Un acorde de 11 agrega la oncena. Casi siempre se quita la tercera para que no suene sucio. C11 suena como Bb sobre C. Es avanzado, no te preocupes si al principio suena raro.', 'Izquierda Do, derecha Sib-Re-Fa.'],
-      ['Acordes de 13', 'Un acorde de 13 es séptima con novena y trecena. C13 es Do-Mi-Sib-Re-La. Es de jazz, muy completo. Se usa en finales y momentos con mucho color.', 'Izquierda Do, derecha Mi-La-Sib.'],
-      ['Tensiones', 'Las tensiones son notas extra como 9, 11 y 13 que le dan color. No cambian el acorde, solo lo decoran. Se usan en acordes largos.', 'Sobre un C toca Re arriba y escucha el color.'],
-      ['Acorde 6/9', 'El 6/9 es Do-Mi-Sol-La-Re. Muy bonito para terminar canciones. Suena completo pero sin tensión.', 'Termina una canción en C6/9 y déjalo sonar.'],
-      ['Voicings modernos', 'En moderno, no toques el acorde completo, toca solo las notas importantes: tercera, séptima y tensión. Así suenas más profesional.', 'Para Cmaj7 toca solo Mi-Si-Re, sin la raíz.'],
-      ['Progresión moderna', 'Una progresión moderna mezcla tríadas con séptimas. C-Am7-Fmaj7-G suena a pop moderno. No es más difícil, solo le cambias el color a algunos acordes.', 'Toca C-Am7-Fmaj7-G.'],
-      ['Usar sus para crear tensión', 'Los sus se usan para crear tensión antes del coro. Tocas Gsus4 y luego G, y el coro entra con fuerza.', 'Toca Gsus4 y luego G, y entra al coro fuerte.'],
-      ['Reto del M12', 'Tu reto es tocar Cadd9-Gsus4-Am7-Fmaj7 sin parar, con voicings abiertos, a 70 BPM.', 'Toca Cadd9-Gsus4-Am7-Fmaj7 con voicings abiertos.'],
-      ['Repaso del M12', 'Repasemos: ¿qué es sus2, sus4, add9, maj7 y m7? Si puedes tocarlos todos, listo.', 'Toca Csus2, Csus4, Cadd9, Cmaj7 y Am7 seguidos.'],
-    ],
-  },
-  {
-    title: 'Técnicas',
-    topics: [
-      ['Arpegios modernos', 'Los arpegios modernos usan saltos de octava y tensiones. Ya no son solo Do-Mi-Sol, sino Do-Sol-Re-Mi. Suenan más amplios, como de película.', 'Toca Do-Sol-Re-Mi subiendo con la derecha.'],
-      ['Voicings', 'El voicing es cómo acomodas las notas del acorde. El mismo acorde puede sonar muy distinto según cómo lo acomodes. Aprender voicings es darle tu sonido a los acordes.', 'Toca C como Do-Mi-Sol y luego como Mi-Sol-Do.'],
-      ['Acordes abiertos', 'En un acorde abierto separas las notas en más de una octava. Suena grande y espacioso, como si hubiera más aire entre las notas. Se usa en worship y baladas.', 'Izquierda Do-Sol, derecha Mi-Sol.'],
-      ['Acordes en bloque', 'En bloque tocas todas las notas al mismo tiempo y con fuerza. Suena directo y potente. Ideal para coros.', 'Toca C en bloque en negras, fuerte.'],
-      ['Bajo y acordes', 'Esta es la técnica base: izquierda en el bajo y derecha con el acorde en inversión cercana. Así suenas completo tú solo.', 'Izquierda Do, derecha Mi-Sol-Do.'],
-      ['Error común: tocar siempre en posición fundamental', 'Si siempre tocas el acorde en posición fundamental, tu mano salta mucho y suena cortado. Usa inversiones para que tu mano casi no se mueva.', 'Toca C-F-G con inversiones cercanas, sin saltos.'],
-      ['Inversiones prácticas', 'Elige la inversión más cercana al acorde anterior. Así la mano casi no se mueve y todo suena más conectado.', 'De C con Do-Mi-Sol pasa a F con Do-Fa-La.'],
-      ['Progresión moderna con técnica', 'C-Am7-Fmaj7-G con voicings abiertos suena a pop moderno. Practica esta progresión con las 3 técnicas: bloque, arpegio y abierto.', 'Toca C-Am7-Fmaj7-G en bloque, luego en arpegio, luego abierto.'],
-      ['Notas guía', 'Las notas guía son la tercera y la séptima, que definen el acorde. Con solo esas dos ya puedes acompañar en jazz.', 'Para G7 toca solo Si y Fa. Con eso ya se entiende que es G7.'],
-      ['Quintas en la izquierda', 'La izquierda puede tocar raíz y quinta. Suena fuerte sin ensuciar.', 'Izquierda Do-Sol, derecha la melodía.'],
-      ['Octavas en la derecha', 'La derecha puede tocar la melodía en octavas para que suene más fuerte y más brillante. Se usa en solos.', 'Toca la melodía Mi-Re-Do en octavas con la derecha.'],
-      ['Técnica de muñeca en arpegios', 'En arpegios la muñeca debe moverse suave, como una ola, no tiesa. Si tu muñeca está tiesa, el arpegio suena cortado.', 'Toca un arpegio moviendo la muñeca suave, como ola.'],
-      ['Práctica: 10 minutos de técnica', '10 minutos al día de técnica valen más que 1 hora a la semana. Haz escalas, arpegios y voicings como calentamiento.', 'Haz 5 minutos de escalas y 5 minutos de arpegios.'],
-      ['Velocidad con control', 'La velocidad se logra tocando lento y parejo. Si tocas rápido y sucio, no sirve. Primero lento y limpio, luego subes.', 'Toca un arpegio a 60, luego a 70, luego a 80 BPM.'],
-      ['Reto del M13', 'Tu reto es tocar C-Am7-Fmaj7-G con voicings abiertos, sin saltos, a 80 BPM, sin parar.', 'Toca C-Am7-Fmaj7-G con voicings abiertos a 80 BPM.'],
-      ['Repaso del M13', 'Repasemos: ¿qué es voicing? ¿qué es acorde abierto? ¿qué son notas guía? Si lo sabes, listo.', 'Explica qué es voicing con tus palabras.'],
-    ],
-  },
-  {
-    title: 'Estilos',
-    topics: [
-      ['Pop', 'El pop usa acordes simples y ritmo constante en corcheas. La progresión más usada es 1-5-6-4. Lo difícil es que suene parejo y con groove.', 'Toca C-G-Am-F en corcheas, parejo.'],
-      ['Balada', 'La balada es lenta, con arpegios y mucho pedal. La intensidad crece poco a poco hasta el coro. No se trata de tocar rápido, sino con sentimiento.', 'Arpegia C-Am-F-G lento, con pedal.'],
-      ['Worship', 'En worship se usan acordes abiertos, add9 y sus, con pads de fondo. Se construye poco a poco, empezando suave y creciendo. Tu trabajo es crear ambiente.', 'Toca Cadd9-Gsus4-Am7-Fmaj7 suave.'],
-      ['Gospel', 'El gospel tiene mucho color, pasos cromáticos y bajos que caminan. Todo con groove y energía. Es uno de los estilos más exigentes.', 'Toca C-C7-F-Fm-C.'],
-      ['Jazz', 'El jazz usa séptimas y la progresión 2-5-1. El ritmo tiene swing, como un vaivén. No se toca cuadrado, se toca con swing.', 'Toca Dm7-G7-Cmaj7 con swing.'],
-      ['Error común: tocar todos los estilos igual', 'Si tocas pop, balada y worship igual, nada suena a su estilo. Cada estilo tiene su ritmo, su dinámica y su sonido. Escucha el estilo antes de tocarlo.', 'Toca C-G-Am-F en pop, luego en balada, luego en worship. ¿Suenan distinto?'],
-      ['Blues de 12 compases', 'El blues de 12 compases es una forma de 12 compases con 1-4-5 en séptimas. Es la base del rock y del soul.', 'Toca C7 4, F7 2, C7 2, G7 1, F7 1, C7 1, G7 1.'],
-      ['Contemporánea', 'La música contemporánea mezcla pop y música de cine, con acordes abiertos y mucho espacio. Menos notas, más ambiente.', 'Toca Am-F-C-G con notas largas, dejando espacio.'],
-      ['Latina', 'La música latina usa ritmos sincopados como el montuno y la bossa. La izquierda marca la clave, el patrón rítmico.', 'Toca un montuno sincopado en C-F-G.'],
-      ['Bolero', 'El bolero es lento, romántico, con séptimas y novenas. Se toca con mucho sentimiento y con el tiempo bien estirado.', 'Toca Am7-Dm7-G7-Cmaj7 lento, con sentimiento.'],
-      ['Rock', 'El rock usa acordes en bloque, con fuerza y con ritmo marcado. La izquierda marca el bajo con octavas.', 'Toca C-G-Am-F en bloque, fuerte, con octavas en la izquierda.'],
-      ['Escuchar el estilo', 'Antes de tocar un estilo, escúchalo 10 minutos. Escucha qué hace el piano, qué hace el bajo, qué ritmo tiene. Si no lo escuchas, no lo puedes tocar.', 'Escucha una canción pop y dime qué hace el piano.'],
-      ['Adaptar una progresión a cada estilo', 'La misma progresión puede sonar pop, balada o worship según cómo la toques. Cambia el ritmo y el voicing, no los acordes.', 'Toca C-G-Am-F en 3 estilos distintos.'],
-      ['Crear tu versión de un estilo', 'No copies el estilo tal cual, dale tu toque. Usa lo que sabes de voicings y dinámicas para hacer tu versión.', 'Toca una balada con tu propio voicing.'],
-      ['Reto del M14', 'Tu reto es tocar C-G-Am-F en pop, balada y worship, seguidos, sin parar, cambiando el estilo.', 'Toca C-G-Am-F en pop, luego balada, luego worship.'],
-      ['Repaso del M14', 'Repasemos: ¿cómo se toca pop? ¿cómo se toca balada? ¿cómo se toca worship? Si lo sabes, listo.', 'Di en voz alta: pop es corcheas, balada es arpegio, worship es abierto.'],
-    ],
-  },
-  {
-    title: 'Improvisación',
-    topics: [
-      ['Improvisar', 'Improvisar es crear música en el momento, sin tenerla escrita. No es tocar lo que sea, es crear con pocas notas y con sentido. Se empieza con 3 notas, no con todo el piano.', 'Toca 3 notas libres entre Do-Re-Mi sobre un C.'],
-      ['Con la pentatónica', 'La pentatónica casi nunca falla porque todas sus notas combinan. En Do es Do-Re-Mi-Sol-La. Es la herramienta más segura para empezar sin miedo.', 'Improvisa sobre C-Am-F-G usando solo Do-Re-Mi-Sol-La.'],
-      ['Con los acordes', 'Una forma más avanzada es usar las notas del acorde que está sonando. Cuando el acorde cambia, tú cambias de notas. Así siempre vas a sonar afinado.', 'Sobre F toca Fa, La o Do. Cuando cambie a G, cambia a Sol, Si o Re.'],
-      ['Melodías', 'Una buena improvisación parece una melodía que se puede cantar. No son notas sueltas, son frases. Crea una melodía corta, repítela y varíala un poquito.', 'Toca Mi-Re-Do y repítelo cambiando la última nota: Mi-Re-Mi.'],
-      ['Frases', 'Las frases son ideas cortas tipo pregunta y respuesta. Tocas algo, dejas aire, y luego respondes con otra idea. Si tocas sin parar, cansas al que escucha.', 'Toca 4 notas, haz pausa, responde con otras 4 notas.'],
-      ['Error común: tocar muchas notas', 'El error más común al improvisar es tocar muchas notas rápido para impresionar. Eso suena a ruido. Mejor pocas notas con sentido que muchas sin sentido.', 'Improvisa con solo 3 notas, lento, con pausas.'],
-      ['Adornos', 'Los adornos son notas de paso, mordentes y glissandos. Son detalles que le dan elegancia. Se usan poco y en el momento justo, no en cada nota.', 'Antes de Mi, toca rápido Re# y luego Mi.'],
-      ['Instrumental', 'Tocar instrumental es tocar la canción sin voz, con la melodía en la derecha. Abajo, con la izquierda, rellenas con acordes. Es como ser cantante y pianista a la vez.', 'Toca la melodía de un coro con la derecha y acordes suaves abajo.'],
-      ['Llamada y respuesta', 'Es cuando una mano pregunta y la otra responde. Hace que la improvisación suene como conversación. Una mano hace frase arriba y la otra responde abajo.', 'Derecha hace frase, izquierda responde en grave.'],
-      ['Blues para improvisar', 'La escala de blues te da sonido rockero o soul. En Do es Do-Mib-Fa-Fa#-Sol-Sib. Sobre C7, cualquier nota de esa escala suena con carácter.', 'Improvisa sobre C7 usando Do blues.'],
-      ['Ritmo en improvisación', 'Improvisar no es solo notas, es ritmo. Puedes improvisar con la misma nota pero cambiando el ritmo, y ya suena distinto.', 'Toca solo Do pero con ritmos distintos: negra, corchea, silencio, negra.'],
-      ['Escuchar mientras improvisas', 'Mientras improvisas, tienes que escuchar el acorde que está sonando. Si no escuchas, tocas notas que no van. Escucha el bajo.', 'Improvisa sobre C-Am-F-G escuchando el bajo.'],
-      ['Crear un solo', 'Un solo tiene forma: empieza simple, crece, llega al punto más alto y baja. No empieces con lo más difícil.', 'Improvisa un solo de 8 compases: 2 simples, 2 medios, 2 fuertes, 2 suaves.'],
-      ['Improvisar con metrónomo', 'Improvisa con metrónomo para no perderte. Si te pierdes del tiempo, todo se cae.', 'Improvisa sobre C-G-Am-F a 70 BPM con metrónomo.'],
-      ['Reto del M15', 'Tu reto es improvisar 1 minuto sobre C-Am-F-G con pentatónica, con frases y pausas, sin tocar notas fuera.', 'Improvisa 1 minuto sobre C-Am-F-G con pentatónica y frases.'],
-      ['Repaso del M15', 'Repasemos: ¿qué es improvisar? ¿qué es pentatónica? ¿qué es frase? Si lo sabes, listo.', 'Di en voz alta: improvisar es crear en el momento.'],
-    ],
-  },
-  {
-    title: 'Lectura y ritmo avanzado',
-    topics: [
-      ['Leer partituras básicas', 'Leer partitura es ver una nota escrita y saber qué tecla es. Empieza con clave de sol y notas en las líneas y espacios. No tienes que leer rápido, solo entender el sistema.', 'Lee Do-Re-Mi en partitura y tócalas.'],
-      ['Clave de sol y clave de fa', 'La clave de sol es para la derecha y la de fa para la izquierda. La derecha lee agudos y la izquierda graves. Juntas forman el pentagrama del piano.', 'Toca Do central en clave de sol y Do grave en clave de fa.'],
-      ['Valores y silencios', 'Ya sabes redonda, blanca, negra y corchea. Ahora agrega los silencios: cada figura tiene su silencio. El silencio también se lee.', 'Toca negra, silencio de negra, negra, silencio de negra.'],
-      ['Compás de 4/4 y 3/4', 'El compás te dice cuántos tiempos hay por compás. 4/4 tiene 4 tiempos, 3/4 tiene 3, como el vals. Cambia cómo cuentas.', 'Toca C en 4/4 contando 1-2-3-4, luego en 3/4 contando 1-2-3.'],
-      ['Error común: no contar', 'Muchos leen notas pero no cuentan. Sin contar, te pierdes. Siempre cuenta en voz alta cuando lees.', 'Lee una partitura contando 1-2-3-4 en voz alta.'],
-      ['Ligaduras y puntillos', 'La ligadura une dos notas y las hace durar más. El puntillo agrega la mitad del valor. Son detalles que cambian el ritmo.', 'Toca una blanca con puntillo: dura 3 tiempos.'],
-      ['Síncopa y tresillo en lectura', 'En partitura, la síncopa y el tresillo se ven con ligaduras y con un 3 arriba. Aprende a reconocerlos a la vista.', 'Lee un tresillo y tócalo lento.'],
-      ['Leer acordes en partitura', 'En partitura, los acordes se ven como notas apiladas. No las leas una por una, léelas como un bloque: es un acorde.', 'Lee Do-Mi-Sol apilados y dime qué acorde es: C.'],
-      ['Práctica: leer 4 compases', 'Lee 4 compases lentos, sin apuro. Si te equivocas, vuelve al inicio. Leer se aprende leyendo todos los días un poquito.', 'Lee 4 compases a 60 BPM, lento.'],
-      ['Ritmo con las dos manos', 'Leer con las dos manos es lo más difícil. Practica primero cada mano por separado y luego juntas, muy lento.', 'Lee mano derecha sola, luego izquierda sola, luego juntas.'],
-      ['Dictado melódico', 'Escucha una melodía de 4 notas y escríbela. Así unes oído y lectura.', 'Escucha Do-Mi-Sol-Mi y escríbelo.'],
-      ['Leer y tocar a primera vista', 'Tocar a primera vista es leer y tocar sin haber practicado. Empieza con cosas muy fáciles, no con difíciles.', 'Toca una melodía que nunca has visto, muy lento.'],
-      ['Partituras y cifrado', 'En la vida real vas a usar partitura y cifrado juntos: partitura para la melodía y cifrado para los acordes. Aprende a usar los dos.', 'Toca melodía en partitura y acordes con cifrado.'],
-      ['Metrónomo y lectura', 'Lee siempre con metrónomo. Si no usas metrónomo, te aceleras en lo fácil y te atrasas en lo difícil.', 'Lee 4 compases a 60 BPM con metrónomo.'],
-      ['Reto del M16', 'Tu reto es leer 8 compases a 60 BPM sin parar, contando en voz alta, con las dos manos.', 'Lee 8 compases a 60 BPM sin parar.'],
-      ['Repaso del M16', 'Repasemos: ¿qué es clave de sol y fa? ¿qué es 4/4? ¿qué es ligadura? Si lo sabes, listo.', 'Di en voz alta: 4/4 tiene 4 tiempos.'],
-    ],
-  },
-  {
-    title: 'Armonía avanzada',
-    topics: [
-      ['Dominantes secundarios', 'Un dominante secundario es el 5 de otro acorde. E7 lleva a Am porque Mi es el 5 de La. Sirve para darle más fuerza a la llegada a un acorde.', 'Toca C-E7-Am. Escucha cómo E7 te empuja hacia Am.'],
-      ['Sustituciones', 'Sustituir es cambiar un acorde por otro con la misma función. G7 se puede cambiar por Db7, sustitución por tritono. Suena más moderno y más jazz.', 'Toca Dm7-Db7-Cmaj7.'],
-      ['Modulaciones', 'Modular es cambiar de tonalidad dentro de la canción. De Do a Re pasando por A7. Se usa para darle un subidón a la canción.', 'Toca C-G-A7-D. Fíjate cómo A7 te lleva a Re.'],
-      ['Rearmonización', 'Rearmonizar es cambiar los acordes de una melodía conocida para darle color nuevo. La melodía es la misma, pero el fondo cambia.', 'En vez de C-F-G, toca Cmaj7-Dm7-G7 sobre la misma melodía.'],
-      ['Intercambio modal', 'Es tomar acordes del tono menor paralelo. En Do mayor tomar Fm, que es de Do menor. Da nostalgia, como recuerdo.', 'Toca C-F-Fm-C. Escucha cómo Fm le da tristeza.'],
-      ['Error común: usar avanzado sin entender básico', 'Muchos usan sustituciones y modulaciones sin entender grados. Si no dominas 1-4-5-1, lo avanzado te va a confundir. Primero domina lo básico.', 'Toca 1-4-5-1 en Do antes de intentar sustituciones.'],
-      ['Acordes alterados', 'Un alterado es un dominante con la quinta o novena alteradas. G7#5 es Sol-Si-Re#-Fa. Suena con mucha tensión y pide resolver.', 'Toca G7#5 y resuelve a C.'],
-      ['Armonía cromática', 'Es usar movimientos de semitono entre acordes. Crea tensión elegante, como bajar por escaleras. Se usa en jazz y baladas sofisticadas.', 'Toca C-C#dim-Dm7.'],
-      ['Progresión jazz avanzada', 'Una progresión jazz avanzada mezcla dominante secundario y alterado. Cmaj7-A7-Dm7-G7alt suena muy jazz, muy profesional.', 'Toca Cmaj7-A7-Dm7-G7, lento.'],
-      ['Acordes de paso', 'Un acorde de paso es un acorde breve entre dos principales para suavizar el cambio. No es protagonista, es puente.', 'Toca C-C/E-F. El C/E es solo un paso.'],
-      ['Pedal de tónica', 'Dejar la misma nota en el bajo mientras los acordes cambian arriba crea tensión. Se llama pedal de tónica.', 'Deja Do en el bajo mientras tocas C-F-G-C arriba.'],
-      ['Modulación directa', 'Modulación directa es cambiar de tono sin preparar, de golpe. Suena a subidón, como en los finales de concursos.', 'Toca C-G-Am-F en Do y luego de golpe en Re: D-A-Bm-G.'],
-      ['Círculo de quintas avanzado', 'Usa el círculo para modular a tonos vecinos. De Do puedes ir a Sol o a Fa sin que suene brusco.', 'Modula de Do a Sol usando D7.'],
-      ['Análisis de canciones', 'Analiza una canción con números: ¿qué progresión usa? ¿dónde modula? Así aprendes cómo están hechas las canciones que te gustan.', 'Analiza tu canción favorita con números.'],
-      ['Reto del M17', 'Tu reto es tocar Cmaj7-A7-Dm7-G7alt-Cmaj7 con voicings y sin parar, explicando cada acorde.', 'Toca Cmaj7-A7-Dm7-G7alt-Cmaj7.'],
-      ['Repaso del M17', 'Repasemos: ¿qué es dominante secundario? ¿qué es sustitución? ¿qué es modulación? Si lo sabes, listo.', 'Explica con tus palabras qué es dominante secundario.'],
-    ],
-  },
-  {
-    title: 'Tecnología y sonidos',
-    topics: [
-      ['Grand Piano', 'El Grand Piano es el sonido de piano de cola, el más versátil. Sirve para baladas, solos y casi todo. Si no sabes qué usar, usa Grand Piano.', 'Elige Grand Piano y toca C-G-Am-F.'],
-      ['Electric Piano Rhodes', 'El Rhodes es cálido, de los 70, ideal para soul y pop. Va muy bien con séptimas porque suena suave y con cuerpo.', 'Toca Am7-Dm7 en Rhodes.'],
-      ['Organ', 'El órgano sirve para gospel, rock y worship. Su sonido se mantiene mientras lo sostienes, no se apaga como el piano.', 'Toca un C largo en órgano y déjalo sonar.'],
-      ['Strings', 'Las cuerdas son suaves y largas. Se usan en notas sostenidas para dar ambiente. No se usan para tocar rápido.', 'Toca Do-Sol largo con Strings.'],
-      ['Pad', 'Un Pad es un colchón de sonido tipo nube, muy usado en worship. Se toca con notas largas, sin ritmo marcado.', 'Toca un Pad con Cadd9 sostenido.'],
-      ['Error común: usar mucho reverb', 'Muchos ponen reverb al máximo y todo suena borroso. El reverb es como sal, un poquito da sabor, mucho arruina.', 'Pon reverb en 30% y toca un acorde. Luego en 80% y escucha cómo se ensucia.'],
-      ['Dual / Layer', 'Dual o Layer mezcla dos sonidos a la vez, como Piano + Strings. Da más cuerpo. Se usa cuando quieres sonar más grande.', 'Activa Layer Piano+Strings y toca un C.'],
-      ['Split', 'Split divide el teclado: bajo a la izquierda y piano a la derecha. Te convierte en dos músicos a la vez.', 'Activa Split Bass/Piano y toca Do grave + C.'],
-      ['Reverb y Chorus', 'Reverb da espacio, como si tocaras en iglesia. Chorus da amplitud, como si fueran dos pianos. Úsalos con moderación.', 'Sube reverb a 30% y toca un acorde.'],
-      ['Ecualización', 'Ecualizar es ajustar graves, medios y agudos. Si hay bajista, baja tus graves para no pelearte con él.', 'Baja los graves y escucha la diferencia.'],
-      ['MIDI y USB', 'Con MIDI y USB conectas tu piano al celular o computadora para usar apps, grabar o usar otros sonidos.', 'Conecta el cable USB y abre una app de piano.'],
-      ['Ritmos', 'Los ritmos son baterías incluidas para practicar a tiempo. Empieza lento, a 70 BPM, y sube cuando lo dominas.', 'Pon un ritmo pop a 70 BPM y toca C-G.'],
-      ['Grabarte', 'Grábate siempre que practiques. Lo que tú crees que suena bien, al escucharlo grabado suena distinto. Grabarte es tu mejor maestro.', 'Grábate tocando C-G-Am-F y escúchate.'],
-      ['Apps para practicar', 'Hay apps de metrónomo, de acordes y de piano. Úsalas como ayuda, no como reemplazo de practicar.', 'Usa una app de metrónomo a 70 BPM y toca.'],
-      ['Reto del M18', 'Tu reto es tocar la misma progresión en 3 sonidos distintos: Grand Piano, Rhodes y Pad, y explicar cuándo usar cada uno.', 'Toca C-G-Am-F en Grand, Rhodes y Pad.'],
-      ['Repaso del M18', 'Repasemos: ¿para qué sirve Layer? ¿para qué sirve Split? ¿qué es reverb? Si lo sabes, listo.', 'Di en voz alta: Layer mezcla, Split divide.'],
-    ],
-  },
-  {
-    title: 'Creación y arreglos',
-    topics: [
-      ['Intros', 'Una intro prepara el ambiente antes de que entre la voz. Puede ser la progresión del coro tocada suave, o un arpegio. Una buena intro dice en qué tono va la canción.', 'Haz una intro con arpegio suave de C-G-Am-F.'],
-      ['Intermedios', 'Un intermedio es un puente instrumental entre partes. Sirve para dar respiro y meter acordes nuevos. No es la parte principal, es pausa con música.', 'Toca F-G-Em-Am como interludio.'],
-      ['Remates', 'Un remate es el golpe final de una frase, a veces con toda la banda. Da energía y marca el final de una parte.', 'Toca F-G-C con bloques fuertes, como remate.'],
-      ['Finales', 'Un final tiene que cerrar con claridad. Puede ser suave, en Cmaj7 lento, o fuerte, con C en octavas. Deja sonar el último acorde.', 'Termina en Cmaj7 lento y mantén el pedal.'],
-      ['Arreglos', 'Arreglar es decidir qué toca cada mano y cuándo. Por ejemplo, verso suave con arpegios y coro fuerte con bloques. Un buen arreglo hace que la canción crezca.', 'Toca verso con arpegios y coro con bloques.'],
-      ['Error común: tocar todo igual', 'Si tocas verso, coro y puente igual, la canción suena plana. Cada parte debe sonar distinto: verso suave, coro fuerte, puente con tensión.', 'Toca verso suave, coro fuerte, puente con tensión.'],
-      ['Acompañar a otros', 'Cuando acompañas a otros, sigue al cantante y deja espacio. Escucha más de lo que tocas. Toca rellenos solo en las pausas de la voz.', 'Toca rellenos solo cuando el cantante hace pausa.'],
-      ['Composición', 'Componer es crear canciones con progresión + melodía. Empieza con 4 acordes que te gusten y luego inventa una melodía encima. No tiene que ser perfecta, tiene que ser tuya.', 'Inventa una melodía sobre C-Am-F-G.'],
-      ['Pistas', 'Tocar con pistas exige tempo perfecto, porque la pista no te espera. Es el entrenamiento para tocar en vivo.', 'Toca sobre una pista de 80 BPM sin pararte.'],
-      ['Estructura de canción', 'Toda canción tiene estructura: Intro, verso, coro, puente y final. Conocerla te ayuda a no perderte. Antes de tocar, escribe su estructura.', 'Escribe la estructura de tu canción favorita.'],
-      ['Escribir tu canción', 'Escribe tu primera canción: elige 4 acordes, escribe una melodía de 4 frases y ponle estructura. Ya tienes una canción.', 'Escribe 4 acordes y una melodía de 4 frases.'],
-      ['Arreglar para dos manos', 'Decide qué hace cada mano: izquierda bajo y ritmo, derecha melodía y acordes. Si las dos hacen lo mismo, suena vacío.', 'Arregla C-G-Am-F: izquierda bajo, derecha acordes y melodía.'],
-      ['Crear un puente', 'El puente es la parte que rompe la monotonía. Usa acordes nuevos, un ritmo distinto o una melodía diferente.', 'Crea un puente con Em-Am-Dm-G.'],
-      ['Probar tu arreglo', 'Toca tu arreglo 3 veces seguidas. Si te aburres, el público también. Si te emociona, va bien.', 'Toca tu arreglo 3 veces y dime si te aburre o te emociona.'],
-      ['Reto del M19', 'Tu reto es crear una canción completa: intro, verso, coro y final, con C-Am-F-G.', 'Crea intro, verso, coro y final con C-Am-F-G.'],
-      ['Repaso del M19', 'Repasemos: ¿qué es intro, intermedio, remate y final? ¿qué es estructura? Si lo sabes, listo.', 'Di en voz alta: intro, verso, coro, puente, final.'],
-    ],
-  },
-  {
-    title: 'Profesional y en vivo',
-    topics: [
-      ['Dinámicas', 'Dinámicas es tocar suave o fuerte según la parte. Verso suave, coro fuerte. Si tocas todo igual, suena plano. Las dinámicas le dan vida.', 'Toca C-G suave y luego Am-F fuerte.'],
-      ['Expresión', 'Expresión es darle emoción con el tiempo, el pedal y el volumen. No todo suena igual. A veces alargas un acorde, a veces lo tocas más suave. Eso hace que suene humano.', 'Alarga un poco el último acorde de una frase.'],
-      ['Ritmo firme', 'Tener ritmo firme es mantener el tempo sin acelerar ni atrasarte. Es lo más importante para tocar en vivo. Usa metrónomo siempre.', 'Toca C en negras a 60 BPM con metrónomo.'],
-      ['Velocidad', 'La velocidad no se logra tocando rápido, se logra tocando lento y con precisión. Empiezas a 60, luego 65, luego 70. La velocidad llega sola.', 'Toca una escala a 60, luego a 65, luego a 70 BPM.'],
-      ['Independencia avanzada', 'Es lograr que cada mano toque ritmos distintos sin confundirse. Por ejemplo, izquierda en negras y derecha en corcheas. Se practica por separado y luego juntas, muy lento.', 'Izquierda en negras, derecha en corcheas, lento.'],
-      ['Error común: parar cuando te equivocas', 'En vivo, si te equivocas y paras, todos lo notan. Si te equivocas y sigues, nadie lo nota. Entrena a seguir aunque falles.', 'Practica equivocándote a propósito y siguiendo sin parar.'],
-      ['Canciones sin parar', 'En vivo no puedes parar aunque falles. Por eso entrena tocar de inicio a fin sin detenerte. Así entrenas tu mente para no bloquearte.', 'Toca C-G-Am-F 8 veces sin detenerte, aunque falles.'],
-      ['Adaptación', 'Adaptarte es cambiar de tono o estilo según quién cante. Si un cantante no llega a Do, pasas a Re sin pensarlo mucho. Por eso memorizamos con números.', 'Toca C-G-Am-F en Do y luego en Re: D-A-Bm-G.'],
-      ['En vivo', 'En vivo lo más importante es seguir. Si fallas, sigue como si nada. Si te detienes y pones cara de error, ahí sí todos lo notan.', 'Practica tocando y sonriendo aunque falles.'],
-      ['Memorizar con números', 'Memorizar con números es memorizar por grados 1-5-6-4, no por letras. Así cambias de tono fácil, porque los números son iguales en todos los tonos.', 'Toca 1-5-6-4 en Do y luego en Sol: G-D-Em-C.'],
-      ['Preparar un set', 'Un set es la lista de canciones que vas a tocar. Ordénalas: empieza suave, sube en el medio, termina fuerte. No toques todas seguidas sin respirar.', 'Escribe un set de 5 canciones: suave, media, fuerte, suave, fuerte.'],
-      ['Sonido en vivo', 'En vivo tienes que escuchar al resto y ajustar tu volumen. Si no te escuchas, no subas todo, pide que te suban en el monitor.', 'Toca con una pista y ajusta tu volumen para que suene equilibrado.'],
-      ['Control de nervios', 'Los nervios son normales. La solución es haber practicado tanto que tus manos lo hacen solas. Respira antes de tocar y empieza lento.', 'Antes de tocar, respira 3 veces y empieza suave.'],
-      ['Profesionalismo', 'Ser profesional es llegar temprano, practicar, tener tus canciones listas y ser puntual. No es solo tocar bien, es ser responsable.', 'Prepara tus 5 canciones un día antes, no el mismo día.'],
-      ['Reto del M20', 'Tu reto es tocar 3 canciones seguidas sin parar, con dinámicas, sin detenerte aunque falles, a tempo.', 'Toca 3 canciones seguidas sin parar, con dinámicas.'],
-      ['Repaso del M20', 'Repasemos: ¿qué es dinámica? ¿qué haces si fallas en vivo? ¿por qué memorizar con números? Si lo sabes, listo.', 'Di en voz alta: si fallo, sigo, no paro.'],
-    ],
-  },
-  {
-    title: 'Ritmo y tiempo maestro',
-    topics: [
-      ['El metrónomo como amigo', 'El metrónomo no es tu enemigo, es tu entrenador. Si lo usas todos los días, tu tiempo va a ser perfecto. Los profesionales lo usan siempre.', 'Toca 5 minutos al día con metrónomo a 70 BPM.'],
-      ['Subdivisión', 'Subdividir es contar los tiempos pequeños dentro de cada tiempo. En vez de contar 1-2-3-4, cuentas 1-y-2-y-3-y-4-y. Así no te pierdes en corcheas.', 'Toca corcheas contando 1-y-2-y-3-y-4-y.'],
-      ['Groove', 'El groove es esa sensación de que la música te mueve. No se trata de tocar perfecto, se trata de tocar con sensación. El groove se entrena escuchando mucho.', 'Toca C-G-Am-F con groove, moviendo tu cuerpo.'],
-      ['Swing', 'El swing es tocar las corcheas con un vaivén, no parejas. La primera un poco más larga y la segunda más corta. Así suena el jazz y el blues.', 'Toca corcheas con swing: larga-corta, larga-corta.'],
-      ['Síncopa avanzada', 'La síncopa avanzada es acentuar entre los tiempos en patrones más complejos. Así suena el latin, el gospel y el funk.', 'Toca un patrón sincopado en C-F-G.'],
-      ['Error común: tocar cuadrado', 'Tocar cuadrado es tocar todo parejo, sin groove, sin acentos. Suena a robot. Para no sonar cuadrado, acentúa y juega con el tiempo.', 'Toca C-C-C-C acentuando el 2 y el 4. ¿Suena con groove?'],
-      ['Tresillos y sextillos', 'Los tresillos son 3 notas en tiempo de 2 y los sextillos 6 en tiempo de 4. Se usan para dar feeling y velocidad.', 'Toca Do-Re-Mi en tresillo y luego en sextillo.'],
-      ['Cambios de compás', 'Cambiar de compás es pasar de 4/4 a 3/4 o a 6/8 en la misma canción. Se usa en música progresiva y en worship.', 'Toca 4 compases en 4/4 y 2 en 3/4.'],
-      ['Polirritmia básica', 'Polirritmia es tocar 3 contra 2: una mano toca 3 y la otra toca 2 al mismo tiempo. Es difícil pero entrena tu cerebro.', 'Izquierda toca 2 notas, derecha toca 3 notas en el mismo tiempo.'],
-      ['Tocar con batería', 'Tocar con batería te obliga a estar a tiempo. Escucha el hi-hat y el bombo, no solo tu piano.', 'Toca C-G-Am-F con una batería a 80 BPM.'],
-      ['Click en vivo', 'En vivo muchos usan click en el oído para no perderse. Practica con click para que no te moleste.', 'Toca con click a 80 BPM durante 2 minutos.'],
-      ['Tempo y emoción', 'El tempo cambia la emoción. La misma canción a 60 BPM suena triste y a 120 suena alegre. Elige el tempo según lo que quieres transmitir.', 'Toca C-G-Am-F a 60 y luego a 120. ¿Cómo cambia?'],
-      ['Práctica: ritmo 10 minutos', 'Dedica 10 minutos al día solo a ritmo: metrónomo, palmas, acordes en corcheas. Sin ritmo, nada suena bien.', 'Haz 10 minutos de ritmo con metrónomo.'],
-      ['Grabarte con metrónomo', 'Grábate con metrónomo y escúchate. ¿Vas a tiempo? ¿Te aceleras? Escucharte te dice la verdad.', 'Grábate tocando a 70 BPM y escúchate.'],
-      ['Reto del M21', 'Tu reto es tocar C-G-Am-F a 80 BPM con metrónomo, con síncopa, sin parar, 4 veces.', 'Toca C-G-Am-F a 80 BPM con síncopa.'],
-      ['Repaso del M21', 'Repasemos: ¿qué es groove? ¿qué es swing? ¿qué es síncopa? Si lo sabes, listo.', 'Di en voz alta: groove es sensación, swing es vaivén.'],
-    ],
-  },
-  {
-    title: 'Escenario y presentación',
-    topics: [
-      ['Preparar tu presentación', 'Preparar es tener tus canciones listas, tu sonido probado y tu set ordenado. No improvises tu set el mismo día.', 'Escribe tu set de 5 canciones un día antes.'],
-      ['Entrada al escenario', 'La entrada marca cómo te va a ver la gente. Entra tranquilo, sonríe, siéntate y respira antes de tocar. No empieces corriendo.', 'Practica entrar, sentarte, respirar y empezar.'],
-      ['Comunicación con la banda', 'En escenario tienes que comunicarte con miradas y gestos. Si vas a cambiar de parte, avisa con la cabeza. No grites.', 'Practica hacer un gesto para cambiar de verso a coro.'],
-      ['Manejo de errores en vivo', 'Si fallas, sigue. Nadie lo nota si no paras. Si paras y pones cara de error, todos lo notan. Entrena a seguir.', 'Toca y equivócate a propósito, sigue sin parar.'],
-      ['Dinámicas en vivo', 'En vivo las dinámicas son más importantes que en tu cuarto. Verso suave para que se escuche la voz, coro fuerte para que explote.', 'Toca verso suave, coro fuerte, en vivo.'],
-      ['Error común: tocar muy fuerte en vivo', 'En vivo muchos tocan muy fuerte por nervios y tapan a todos. Toca suave y deja que el sonido te ayude. Menos volumen, más control.', 'Toca en vivo al 70% de tu fuerza, no al 100%.'],
-      ['Escuchar el monitor', 'El monitor es lo que te devuelve tu sonido. Si no te escuchas, no subas todo, pide que te suban un poquito. Escuchar bien te da seguridad.', 'Toca y fíjate si te escuchas bien. Si no, ajusta.'],
-      ['Interacción con el público', 'Mira al público de vez en cuando, sonríe. No toques mirando solo al piano. La gente viene a verte, no solo a escucharte.', 'Toca y levanta la mirada cada 4 compases.'],
-      ['Final de canción en vivo', 'El final en vivo debe ser claro. Termina con un acorde fuerte, deja sonar y levanta las manos. Que la gente sepa que terminó.', 'Termina en C fuerte, deja sonar y levanta las manos.'],
-      ['Salida del escenario', 'Sal tranquilo, sonríe, no salgas corriendo. La salida también es parte de la presentación.', 'Practica salir tranquilo después de tocar.'],
-      ['Práctica: tocar frente a alguien', 'Toca frente a tu familia o amigos antes de tocar en vivo. Así entrenas los nervios.', 'Toca 2 canciones frente a tu familia.'],
-      ['Vestimenta y presencia', 'Vístete acorde al lugar. No es solo tocar bien, es verte bien. La presencia también comunica.', 'Elige tu ropa un día antes, no el mismo día.'],
-      ['Cuidar tu equipo', 'Lleva tus cables, tu pedal y tu adaptador. No dependas de que otros los tengan. El profesional lleva todo.', 'Haz una lista de tu equipo y revísala antes de salir.'],
-      ['Después del escenario', 'Después de tocar, escucha cómo te fue, qué falló y qué salió bien. Así mejoras para la próxima.', 'Después de tocar, anota 3 cosas que salieron bien y 1 por mejorar.'],
-      ['Reto del M22', 'Tu reto es tocar 3 canciones frente a alguien, sin parar, con entrada, dinámicas y final claro.', 'Toca 3 canciones frente a alguien, sin parar.'],
-      ['Repaso del M22', 'Repasemos: ¿qué haces si fallas en vivo? ¿cómo entras y sales? Si lo sabes, listo.', 'Di en voz alta: si fallo, sigo.'],
-    ],
-  },
-  {
-    title: 'Grabación y producción básica',
-    topics: [
-      ['Qué es grabar', 'Grabar es guardar tu música para que otros la escuchen después. Puedes grabar con tu celular o con tu computadora. No necesitas estudio para empezar.', 'Grábate con tu celular tocando C-G-Am-F.'],
-      ['Grabar con el celular', 'Tu celular ya es un estudio básico. Ponlo a 1 metro del piano, sin ruido de fondo, y graba. Escucha y mejora.', 'Graba 1 minuto con tu celular y escúchate.'],
-      ['Grabar con computadora', 'Con tu computadora y un cable USB puedes grabar con mejor calidad y editar. Es el siguiente paso después del celular.', 'Conecta tu piano por USB y graba en una app.'],
-      ['MIDI', 'MIDI no es sonido, es información: qué nota tocaste, cuánto duró y con qué fuerza. Con MIDI puedes cambiar el sonido después de grabar.', 'Graba en MIDI y cambia el sonido de piano a Rhodes.'],
-      ['Audio vs MIDI', 'Audio es el sonido grabado, no lo puedes cambiar. MIDI es la información, sí la puedes cambiar. Por eso MIDI es más flexible.', 'Graba lo mismo en audio y en MIDI y compáralo.'],
-      ['Error común: grabar con mucho ruido', 'Muchos graban con la tele prendida o con ruido de calle y la grabación suena sucia. Graba en silencio, con puertas cerradas.', 'Graba en un cuarto en silencio, sin tele ni ruido.'],
-      ['Edición básica', 'Editar es cortar errores, ajustar volumen y poner un poquito de reverb. No es hacer trampa, es limpiar tu grabación.', 'Graba y corta el inicio y el final donde hay silencio.'],
-      ['Mezcla básica', 'Mezclar es equilibrar: piano, voz, bajo. Que ninguno tape al otro. Si tu piano tapa la voz, baja tu volumen.', 'Graba piano y voz y ajusta para que se escuchen los dos.'],
-      ['Reverb en grabación', 'En grabación, el reverb le da espacio. Usa poco, 20-30%. Si usas mucho, suena a iglesia vacía.', 'Pon reverb en 25% a tu grabación y escucha.'],
-      ['Publicar tu música', 'Puedes publicar en redes, en YouTube o en plataformas. No esperes a ser perfecto, publica y mejora con el tiempo.', 'Publica un video de 1 minuto tocando.'],
-      ['Crear un cover', 'Un cover es tocar una canción que ya existe con tu estilo. Es la mejor forma de practicar grabación y arreglos.', 'Graba un cover de tu canción favorita con tu arreglo.'],
-      ['Derechos de autor', 'Si usas una canción de otro, dale crédito. No digas que es tuya si no lo es. Respeta el trabajo de otros.', 'Cuando publiques un cover, escribe quién es el autor original.'],
-      ['Práctica: grabar cada semana', 'Grábate cada semana y compara. Así ves tu progreso. Lo que hace 1 mes sonaba mal, hoy suena mejor.', 'Grábate hoy y guárdalo. En 1 mes grábate de nuevo y compara.'],
-      ['Escucharte con oídos críticos', 'Escúchate como si fueras otra persona. ¿Vas a tiempo? ¿Suenan limpios los acordes? Sé honesto contigo.', 'Escucha tu grabación y anota 2 cosas por mejorar.'],
-      ['Reto del M23', 'Tu reto es grabar una canción completa: intro, verso, coro y final, con buena calidad y sin ruido.', 'Graba una canción completa, sin ruido, con intro y final.'],
-      ['Repaso del M23', 'Repasemos: ¿qué es MIDI? ¿qué es audio? ¿qué es mezcla? Si lo sabes, listo.', 'Di en voz alta: MIDI es información, audio es sonido.'],
-    ],
-  },
-  {
-    title: 'Tu estilo y tu camino',
-    topics: [
-      ['Qué es tu estilo', 'Tu estilo es tu forma de tocar: qué acordes usas, qué ritmo, qué dinámicas. No se copia, se construye con el tiempo, tocando mucho.', 'Toca C-G-Am-F a tu manera, con tu ritmo y tu dinámica.'],
-      ['Escuchar a muchos pianistas', 'Escucha a muchos pianistas, no solo a uno. De cada uno toma algo: de uno el ritmo, de otro los voicings, de otro la expresión.', 'Escucha 3 pianistas distintos y dime qué te gusta de cada uno.'],
-      ['Tu repertorio', 'Tu repertorio son las canciones que dominas y puedes tocar sin pensar. Ten 10 canciones que dominas perfecto, no 50 a medias.', 'Escribe tus 10 canciones que dominas.'],
-      ['Practicar con propósito', 'No practiques por practicar. Cada día ten un objetivo: hoy ritmo, mañana voicings, pasado improvisación. Así avanzas más rápido.', 'Hoy practica solo ritmo, 20 minutos.'],
-      ['Error común: compararte', 'Compararte con otros te frustra. Cada quien tiene su camino. Compárate contigo de hace 3 meses, no con otros.', 'Compara tu grabación de hoy con la de hace 3 meses. ¿Mejoraste?'],
-      ['Tu rutina de práctica', 'Una buena rutina es: 5 min calentamiento, 10 min técnica, 10 min canciones, 5 min oído. 30 minutos al día con rutina valen más que 2 horas sin rumbo.', 'Haz rutina de 30 min: calentamiento, técnica, canciones, oído.'],
-      ['Tocar todos los días', 'Tocar 20 minutos todos los días es mejor que 2 horas un día a la semana. La constancia es lo que hace al maestro.', 'Toca 20 minutos hoy, 20 mañana, 20 pasado. Sin fallar.'],
-      ['Enseñar a otros', 'Enseñar a otros te hace aprender el doble. Si puedes explicar algo, es porque lo dominas. Enseña a alguien lo que sabes.', 'Enséñale a alguien el Do central y las 7 notas.'],
-      ['Tocar con otros músicos', 'Tocar con otros te enseña a escuchar, a seguir y a adaptarte. No toques siempre solo, busca a alguien para tocar.', 'Toca con un guitarrista o cantante una canción.'],
-      ['Tu primera presentación', 'Tu primera presentación no tiene que ser perfecta, tiene que ser valiente. Toca frente a alguien, aunque te dé nervios.', 'Toca 1 canción frente a tu familia esta semana.'],
-      ['Metas a 3 meses', 'Ponte metas claras: en 3 meses quiero tocar 5 canciones, improvisar con pentatónica y tocar con metrónomo a 80 BPM. Sin metas, no avanzas.', 'Escribe tus 3 metas para los próximos 3 meses.'],
-      ['Metas a 1 año', 'En 1 año puedes estar tocando en vivo, grabando y acompañando. Pero solo si practicas todos los días. Visualiza dónde quieres estar.', 'Escribe dónde quieres estar en 1 año con el piano.'],
-      ['Disciplina y motivación', 'La motivación se acaba, la disciplina queda. Los días que no tienes ganas, toca 10 minutos. Eso te mantiene en el camino.', 'Hoy aunque no tengas ganas, toca 10 minutos.'],
-      ['Disfrutar el proceso', 'No esperes a ser maestro para disfrutar. Disfruta cada módulo, cada canción, cada avance. El piano es para disfrutar, no para sufrir.', 'Toca hoy una canción que te gusta, solo por disfrutar.'],
-      ['Reto final del curso', 'Tu reto final es tocar 3 canciones, improvisar 1 minuto, tocar con metrónomo a 80 BPM y grabarlo todo. Si lo logras, ¡eres Maestro!', 'Toca 3 canciones + improvisación de 1 minuto y grábalo.'],
-      ['Repaso final', 'Repasemos todo el curso: Nivel 1 principiante, Nivel 2 básico, Nivel 3 intermedio, Nivel 4 avanzado, Nivel 5 maestro. Si llegaste aquí, ¡felicidades, eres Maestro!', 'Toca C-G-Am-F con todo lo que aprendiste: bajo, acordes, pedal, dinámica y groove.'],
-    ],
-  },
-]
-
-export const MODULES: Module[] = RAW.map((m, i) => ({
-  id: i + 1,
-  level: i < 6 ? 1 : i < 11 ? 2 : i < 16 ? 3 : i < 20 ? 4 : 5,
-  title: m.title,
-  topics: m.topics.map(([title, text, example, play], j) => ({
-    id: `${i + 1}-${j + 1}`,
-    title,
-    text,
-    example,
-    play,
-  })),
-}))
-
-export const ALL_TOPICS = MODULES.flatMap((m) => m.topics.map((t) => ({ ...t, module: m })))
