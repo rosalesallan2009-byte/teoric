@@ -107,6 +107,9 @@ function escalaDe(tono:string, tipo:string){
   if (tipo==="Mayor"){ intervalos=[0,2,4,5,7,9,11,12]; nombreTipo="mayor" }
   if (tipo==="Menor natural"){ intervalos=[0,2,3,5,7,8,10,12]; nombreTipo="menor natural" }
   if (tipo==="Pentatónica"){ intervalos=[0,2,4,7,9,12]; nombreTipo="pentatónica" }
+  if (tipo==="Blues"){ intervalos=[0,3,5,6,7,10,12]; nombreTipo="blues" }
+  if (tipo==="Rock"){ intervalos=[0,2,4,5,7,9,10,12]; nombreTipo="rock" }
+  if (tipo==="Soul"){ intervalos=[0,2,3,5,7,9,10,12]; nombreTipo="soul" }
   const notas = intervalos.map(s=>ORDEN[(root+s)%12])
   return { notas, nombreTipo, pcs: [...new Set(notas)] }
 }
@@ -127,7 +130,6 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
   const [tipoEscala, setTipoEscala] = useState("Mayor")
   const [tonoHoja, setTonoHoja] = useState("D")
   const [escalaPendiente, setEscalaPendiente] = useState<{ notas:string[], tono:string } | null>(null)
-  // Practicar escala
   const [practicaEscala, setPracticaEscala] = useState<{ notas:string[], tono:string, paso:number } | null>(null)
   const [teclaError, setTeclaError] = useState<string | null>(null)
   const [mensajeError, setMensajeError] = useState("")
@@ -232,13 +234,11 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
   },[seleccionadas, practicando, paso, progresion])
 
   const tocarTecla = (nota:string, oct:number) => {
-    // Si estás practicando escala, revisa si es la correcta
     if (practicaEscala){
       const esperada = practicaEscala.notas[practicaEscala.paso]
       const clave = claveDe(nota, oct)
       try { playChord([midiDeNota(nota, oct)]) } catch {}
       if (aSostenido(nota) === aSostenido(esperada)){
-        // Bien, pasa a la siguiente
         setTeclaError(null); setMensajeError("")
         setBienEscala(true)
         setSeleccionadas([clave])
@@ -254,7 +254,6 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
           }
         }, 600)
       } else {
-        // Mal, tecla ROJA y tienes que volver a ponerla bien
         setTeclaError(clave)
         setMensajeError(`Esa no, es ${NOMBRE[aSostenido(esperada)]}`)
         setSeleccionadas([])
@@ -429,7 +428,7 @@ export function PianoHub({ tab, params }: { tab?: string; params?: any }){
               ))}
             </div>
             <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
-              {["Mayor","Menor natural","Pentatónica"].map(t=>(
+              {["Mayor","Menor natural","Pentatónica","Blues","Rock","Soul"].map(t=>(
                 <button key={t} onClick={()=>setTipoEscala(t)} className={tipoEscala===t ? "shrink-0 rounded-full bg-black px-4 py-2 text-[15px] font-bold text-white" : "shrink-0 rounded-full bg-white border-2 border-black px-4 py-2 text-[15px] font-bold text-black"}>{t}</button>
               ))}
             </div>
