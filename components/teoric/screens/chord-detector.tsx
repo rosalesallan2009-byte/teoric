@@ -60,7 +60,7 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
   const onCorrectRef = useRef(onCorrect)
   onCorrectRef.current = onCorrect
 
-  // ARREGLADO 1: detectChord con try/catch y memo, para que no se calcule en cada render y no tumbe la pagina
+  // ARREGLADO: con try/catch y memo, si algo falla no tumba la pagina
   const result = useMemo(() => {
     try {
       return detectChord(keys)
@@ -69,7 +69,6 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
     }
   }, [keys])
 
-  // ARREGLADO 2: solo usar el id del acorde para el efecto, no el objeto entero
   const resultChordId = result.kind === 'chord' ? result.chord.id : null
 
   useEffect(() => {
@@ -96,7 +95,6 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
   const toggle = (m: number) => setKeys((k) => (k.includes(m) ? k.filter((x) => x !== m) : [...k, m].sort((a, b) => a - b)))
 
   const addMissing = () => {
-    // ARREGLADO 3: si no hay teclas, no calcular Math.min(...[]) que da Infinity y se cuelga
     if (result.kind !== 'incomplete' || !result.suggestion) return
     if (keys.length === 0) return
     const base = Math.min(...keys)
