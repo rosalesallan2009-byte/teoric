@@ -1,4 +1,3 @@
-// UN SOLO ARCHIVO: src/data/curriculum.ts
 export type Concept = { title: string; what: string; example: string; howToUse: string; play: string; mistake: string; check: string }
 export type Module = { id: number; level: number; title: string; subtitle: string; concepts: Concept[] }
 export const LEVELS = [
@@ -9,64 +8,114 @@ export const LEVELS = [
   { id: 5, title: 'Nivel 5 - Pro', subtitle: 'Trucos, estilos, en vivo, crear' },
 ]
 const c = (title: string, what: string, example: string, howToUse: string, play: string, mistake: string, check: string): Concept => ({ title, what, example, howToUse, play, mistake, check })
-
 export const MODULES: Module[] = [
   { id: 1, level: 1, title: 'Conoce tu piano', subtitle: 'Blancas, negras, grave y agudo', concepts: [
-    c('Blancas y negras',
-      'El piano tiene grupos de 2 negras y 3 negras que se repiten todo el tiempo.\nEsos grupos son tu mapa, si los ubicas ya nunca te pierdes.\nTodo lo que aprendas empieza buscando esos grupos.',
-      'Busca el grupo de 2 negras, luego el de 3, luego otro de 2.',
-      'Cuando te sientes a tocar, primero busca los grupos. Así encuentras cualquier nota sin adivinar.',
-      'grupo-2', 'Confundir el grupo de 2 con el de 3.', '¿Cuántas negras tiene el grupo chiquito? 2'),
-    c('Grave y agudo',
-      'Grave es izquierda, suena bajo y grueso, como voz de hombre.\nAgudo es derecha, suena alto y finito, como voz de niño.\nSi vas a la izquierda bajas, si vas a la derecha subes.',
-      'Toca una tecla bien a la izquierda, luego una bien a la derecha.',
-      'Cuando una canción dice “baja” vas a la izquierda, cuando dice “sube” vas a la derecha. Así no te pierdes.',
-      'grave', 'Tocar grave arriba.', '¿Dónde suena grave? Izquierda'),
-    c('Do central',
-      'Do es la blanca que está justo antes del grupo de 2 negras.\nEl Do central es el que está en el medio del piano.\nEs tu punto de inicio, de ahí partes para todo.',
-      'Busca el grupo de 2 del centro, la blanca antes es Do central.',
-      'Cada vez que empieces una lección, primero pon tu dedo en Do central. Ahí empiezas siempre.',
-      'C', 'Creer que cualquier Do es el central.', 'Toca Do central.'),
-    c('Las 7 blancas',
-      'Las blancas son 7 notas que se repiten: C-D-E-F-G-A-B.\nDespués de B vuelve otra vez C, pero más agudo.\nCon esas 7 ya puedes tocar melodías completas.',
-      'Toca en orden: C-D-E-F-G-A-B, de izquierda a derecha.',
-      'Para tocar una melodía solo usas esas 7 blancas, no necesitas las negras al inicio.',
-      'C D E F G A B', 'Saltarte una blanca en el orden.', 'Toca C-D-E-F-G-A-B en orden.'),
-    c('Tu primer sonido',
-      'No tienes que tocar rápido, tienes que tocar claro.\nUn sonido limpio vale más que 10 notas apuradas.\nPresiona la tecla hasta el fondo y escucha como suena.',
-      'Toca C, escúchalo 2 segundos, suelta, luego D.',
-      'Cuando practiques, toca lento y escucha cada nota. Así tu oído aprende más rápido.',
-      'C', 'Tocar apurado sin escuchar.', 'Toca C y escúchalo 2 segundos.'),
+    c('Blancas y negras','El piano tiene grupos de 2 negras y 3 negras que se repiten todo el tiempo.\nEsos grupos son tu mapa, si los ubicas ya nunca te pierdes.\nTodo lo que aprendas empieza buscando esos grupos.','Busca el grupo de 2, luego el de 3, luego otro de 2.','Cuando te sientes a tocar, primero busca los grupos. Asi encuentras cualquier nota sin adivinar.','grupo-2','Confundir el grupo de 2 con el de 3.','¿Cuantas negras tiene el grupo chiquito? 2'),
+    c('Grave y agudo','Grave es izquierda, suena bajo y grueso, como voz de hombre.\nAgudo es derecha, suena alto y finito, como voz de niño.\nSi vas a la izquierda bajas, si vas a la derecha subes.','Toca una tecla bien a la izquierda, luego una bien a la derecha.','Cuando una cancion dice baja vas a la izquierda, cuando dice sube vas a la derecha.','grave','Tocar grave arriba.','¿Donde suena grave? Izquierda'),
+    c('Do central','Do es la blanca que esta justo antes del grupo de 2 negras.\nEl Do central es el que esta en el medio del piano.\nEs tu punto de inicio, de ahi partes para todo.','Busca el grupo de 2 del centro, la blanca antes es Do central.','Cada vez que empieces, primero pon tu dedo en Do central. Ahi empiezas siempre.','C','Creer que cualquier Do es el central.','Toca Do central.'),
+    c('Las 7 blancas','Las blancas son 7 notas que se repiten: C-D-E-F-G-A-B.\nDespues de B vuelve otra vez C, pero mas agudo.\nCon esas 7 ya puedes tocar melodias completas.','Toca en orden C-D-E-F-G-A-B.','Para tocar una melodia solo usas esas 7 blancas, no necesitas las negras al inicio.','C D E F G A B','Saltarte una blanca en el orden.','Toca C-D-E-F-G-A-B en orden.'),
   ]},
   { id: 2, level: 1, title: 'Las 7 notas y el cifrado', subtitle: 'C-D-E-F-G-A-B, Do-Re-Mi', concepts: [
-    c('Do-Re-Mi en cifrado',
-      'En música usamos letras para no escribir todo el nombre.\nC es Do, D es Re, E es Mi, F es Fa, G es Sol, A es La, B es Si.\nSi ves C en una canción, ya sabes que es Do.',
-      'Lee: C = Do, D = Re, E = Mi, F = Fa, G = Sol, A = La, B = Si.',
-      'Cuando veas una canción con letras arriba, esas letras son los acordes que tienes que tocar.',
-      'C D E F G A B', 'Leer C como si fuera Re.', '¿Qué nota es G? Sol'),
-    c('Do-Re-Mi cantado',
-      'Las notas también se cantan: Do-Re-Mi-Fa-Sol-La-Si.\nEs el mismo orden que C-D-E-F-G-A-B, solo con otro nombre.\nSi te sabes cantar Do-Re-Mi, ya te sabes las notas.',
-      'Canta: Do-Re-Mi-Fa-Sol-La-Si mientras tocas C-D-E-F-G-A-B.',
-      'Cuando no recuerdes una nota, cántala con Do-Re-Mi y te sale sola.',
-      'C D E F G A B', 'Cantarlo al revés.', 'Canta Do-Re-Mi mientras tocas.'),
-    c('Subir y bajar',
-      'Subir es ir a la derecha, cada tecla suena más aguda.\nBajar es ir a la izquierda, cada tecla suena más grave.\nNo hay truco, es solo caminar en el piano.',
-      'Toca C-D-E subiendo, luego E-D-C bajando.',
-      'Para hacer una melodía que sube, vas a la derecha. Para que baje, vas a la izquierda.',
-      'C D E', 'Subir yendo a la izquierda.', 'Toca C-D-E y vuelve E-D-C.'),
-    c('Vecinos',
-      'Dos teclas que están pegadas son vecinas, no hay nada entre ellas.\nC y D son vecinas, D y E también, y así todas.\nSi sabes quien es vecino de quien, no te pierdes.',
-      'Toca C-D, son vecinas. Luego D-E, también vecinas.',
-      'Para aprenderte las notas, piensa en vecinos: después de C siempre viene D.',
-      'C D', 'Saltar de C a E creyendo que son vecinas.', '¿Quién es vecino de D? E'),
-    c('Tu primera melodía con notas',
-      'Ya sabes las notas, ahora únelas para hacer música.\nUna melodía es solo notas en orden, con un ritmo.\nNo necesitas saber mucho para que suene bonito.',
-      'Toca: C-C-D-D-E-E, lento.',
-      'Cuando quieras tocar una canción, primero toca solo las notas, sin ritmo, lento. Luego le pones ritmo.',
-      'C C D D E E', 'Querer tocar rápido la primera vez.', 'Toca C-C-D-D-E-E lento.'),
+    c('Cifrado','En musica usamos letras para no escribir todo el nombre.\nC es Do, D es Re, E es Mi, F es Fa, G es Sol, A es La, B es Si.\nSi ves C en una cancion, ya sabes que es Do.','Lee: C = Do, D = Re, E = Mi.','Cuando veas una cancion con letras arriba, esas letras son los acordes que tienes que tocar.','C D E F G A B','Leer C como si fuera Re.','¿Que nota es G? Sol'),
+    c('Subir y bajar','Subir es ir a la derecha, cada tecla suena mas aguda.\nBajar es ir a la izquierda, cada tecla suena mas grave.\nNo hay truco, es solo caminar en el piano.','Toca C-D-E subiendo, luego E-D-C bajando.','Para hacer una melodia que sube, vas a la derecha. Para que baje, vas a la izquierda.','C D E','Subir yendo a la izquierda.','Toca C-D-E y vuelve E-D-C.'),
+    c('Do-Re-Mi cantado','Las notas tambien se cantan: Do-Re-Mi-Fa-Sol-La-Si.\nEs el mismo orden que C-D-E-F-G-A-B, solo con otro nombre.\nSi te sabes cantar Do-Re-Mi, ya te sabes las notas.','Canta Do-Re-Mi mientras tocas C-D-E.','Cuando no recuerdes una nota, cantala con Do-Re-Mi y te sale sola.','C D E','Cantarlo al reves.','Canta Do-Re-Mi mientras tocas.'),
+    c('Primera melodia','Ya sabes las notas, ahora unelas para hacer musica.\nUna melodia es solo notas en orden, con un ritmo.\nNo necesitas saber mucho para que suene bonito.','Toca C-C-D-D-E-E, lento.','Cuando quieras tocar una cancion, primero toca solo las notas, sin ritmo, lento. Luego le pones ritmo.','C C D D E E','Querer tocar rapido la primera vez.','Toca C-C-D-D-E-E lento.'),
   ]},
-  { id: 3, level: 1, title: 'Dedos y postura', subtitle: '1-2-3-4-5, sin tensión', concepts: [
-    c('Números de los dedos',
-      'Cada dedo tiene un número, no se llama por su nombre.\nPulgar es 1, índice es 2, medio es 3, anular es 4, meñique es 5.\nAsí cuando veas un 1 en una partitura, sabes que es el pulgar.',
-      'Pon tu mano derecha y cuenta: 1-2-3-4-5 del pulgar al meñique.',
-      'Cuando una lección te diga “dedo 3”, usas el medio. Así tocas sin cru
+  { id: 3, level: 1, title: 'Dedos y postura', subtitle: '1-2-3-4-5, sin tension', concepts: [
+    c('Numeros de los dedos','Cada dedo tiene un numero, no se llama por su nombre.\nPulgar es 1, indice es 2, medio es 3, anular es 4, menique es 5.\nAsi cuando veas un 1, sabes que es el pulgar.','Pon tu mano derecha y cuenta 1-2-3-4-5.','Cuando una leccion te diga dedo 3, usas el medio. Asi tocas sin cruzar los dedos mal.','dedos','Usar siempre el indice para todo.','¿Que dedo es el 1? Pulgar'),
+    c('Postura','La mano va como si tuvieras una naranja agarrada, redondita.\nLos dedos caen solos sobre las teclas, no estirados.\nSi te duele la muneca, es que estas tenso, suelta.','Pon tu mano en forma de C sobre C-D-E-F-G.','Antes de tocar, revisa: mano redonda, muneca suelta, hombros abajo. Asi tocas mas tiempo sin cansarte.','C D E F G','Tocar con la mano plana y tensa.','Pon tu mano en forma de C.'),
+    c('Pulgar por debajo','Cuando se te acaban los dedos, el pulgar pasa por debajo para seguir.\nEs como caminar, un pie pasa al otro para seguir avanzando.\nSin esto no puedes tocar escalas largas.','Toca C con 1, D con 2, E con 3, luego pasa el 1 por debajo a F.','Cuando toques una escala que sube, al llegar al dedo 3, pasa el pulgar por debajo y sigues sin parar.','C D E F','Levantar toda la mano para seguir.','Toca C-D-E y pasa el pulgar a F.'),
+    c('Tocar parejo','Todas las notas tienen que sonar igual de fuerte, no una fuerte y otra bajita.\nSi una suena mas fuerte, es que ese dedo esta apretando mas.\nTocar parejo es lo que hace que suene profesional.','Toca C-D-E-F-G, todas con la misma fuerza.','Cuando acompanes una cancion, toca parejo para que no tape la voz de quien canta.','C D E F G','Apretar con el pulgar mas fuerte.','Toca 5 notas todas igual de fuerte.'),
+  ]},
+  { id: 4, level: 1, title: 'Pulso y ritmo', subtitle: 'Latido, compas, silencio', concepts: [
+    c('Pulso','El pulso es el latido de la musica, siempre igual, como el corazon.\nSi no tienes pulso, la cancion se desarma aunque toques bien las notas.\nTodo se toca siguiendo ese latido, no a lo loco.','Cuenta 1-2-3-4, 1-2-3-4 mientras das palmadas.','Toca cada nota en su pulso, no antes ni despues. Asi suenas en tiempo.','C','Tocar a lo loco sin contar.','Toca C en cada pulso: C-C-C-C.'),
+    c('Compas de 4','Un compas de 4 es un grupo de 4 pulsos, luego vuelve a empezar.\nEl primer pulso es el mas fuerte, ahi empieza el compas.\nAsi sabes donde estas en la cancion.','1 fuerte, 2-3-4 suaves, luego otra vez 1 fuerte.','Cuenta 1-2-3-4 siempre, el 1 te dice donde empieza el compas.','C','No marcar el 1 fuerte.','Toca C fuerte en 1, suave en 2-3-4.'),
+    c('Negra y silencio','Una negra dura 1 pulso, suena y se acaba.\nUn silencio es no tocar nada por 1 pulso, pero sigues contando.\nLa musica tambien necesita pausas para respirar.','Toca C, silencio, C, silencio, contando 1-2-3-4.','Cuando veas silencio, no toques pero sigue contando, si no te pierdes.','C','Tocar en el silencio.','Toca C en 1, nada en 2, C en 3.'),
+  ]},
+  { id: 5, level: 1, title: 'Tu primera cancion', subtitle: 'Melodia completa sin parar', concepts: [
+    c('Leer una melodia','Una melodia escrita es solo una fila de letras en orden.\nLees de izquierda a derecha, como lees un libro.\nCada letra es una tecla que tienes que tocar.','Lee: C-D-E-D-C.','Lee primero toda la melodia en voz alta, luego tocala. Asi no te paras a leer.','C D E D C','Pararte a leer nota por nota.','Toca C-D-E-D-C sin parar.'),
+    c('Mano derecha sola','Al inicio tocas solo con la derecha para aprender la melodia.\nLa izquierda espera, no la mezcles todavia.\nSi mezclas todo al inicio, te confundes.','Toca la melodia solo con derecha.','Aprende primero la melodia con derecha 5 veces, luego agregas izquierda.','C D E F G','Mezclar izquierda antes de tiempo.','Toca la melodia 5 veces solo con derecha.'),
+    c('Terminar sin parar','Una cancion buena no se para a la mitad aunque te equivoques.\nSi te equivocas, sigues, no vuelves atras.\nEso es lo que hace que suene como cancion de verdad.','Toca C-D-E-F-G sin parar aunque falles una.','Si fallas, sigue hasta el final. La gente no nota si sigues, si nota si paras.','C D E F G','Parar y volver a empezar.','Toca la melodia completa sin parar.'),
+  ]},
+  { id: 6, level: 2, title: 'Tono y semitono', subtitle: 'Sostenidos, bemoles, E-F y B-C', concepts: [
+    c('Tono y semitono','Semitono es ir a la tecla de al lado, pegada, sin saltar ninguna.\nTono es saltar una tecla, ir a la de mas alla.\nCon esto entiendes por que hay negras entre algunas blancas y otras no.','C a C# es semitono, C a D es tono.','Cuando veas una escala, cuenta tonos y semitonos para saber si esta bien.','C C# D','Creer que tono y semitono son lo mismo.','Toca C - C# - D.'),
+    c('Sostenido y bemol','Sostenido # es subir un semitono, ir a la tecla de la derecha.\nBemol b es bajar un semitono, ir a la tecla de la izquierda.\nC# y Db son la misma tecla, solo cambia el nombre.','C# es la negra despues de C. Db es la misma tecla.','Si te piden C#, toca la negra de la derecha de C. Si te piden Db, la misma tecla.','C C# D','Pensar que C# y Db son teclas diferentes.','Toca C, luego C#, luego D.'),
+    c('Donde no hay negras','Entre E-F no hay negra, estan pegadas, es semitono.\nEntre B-C tampoco hay negra, estan pegadas.\nPor eso la escala no es pareja, tiene esos dos lugares pegados.','Toca E-F, estan pegadas. Toca B-C, tambien pegadas.','Cuando toques escala, recuerda E-F y B-C estan pegadas, no busques negra ahi.','E F','Buscar negra entre E-F.','Toca E-F y B-C.'),
+  ]},
+  { id: 7, level: 2, title: 'Escala Do mayor', subtitle: 'Tono-tono-semitono', concepts: [
+    c('Escala Do mayor','La escala de Do mayor es C-D-E-F-G-A-B-C.\nTiene el orden: tono-tono-semitono-tono-tono-tono-semitono.\nSi te aprendes este orden, ya te sabes todas las escalas mayores.','Toca C-D-E-F-G-A-B-C.','Para armar otra escala mayor, usa el mismo orden tono-tono-semitono, no memorices nota por nota.','C D E F G A B C','Tocar la escala sin orden.','Toca C-D-E-F-G-A-B-C.'),
+    c('Para que sirve la escala','La escala es el material con el que se hace una cancion.\nSi una cancion esta en Do, usa solo las notas de esa escala.\nAsi sabes que notas puedes usar y cuales no.','Cancion en Do = solo blancas.','Cuando improvises en Do, usa solo notas de la escala de Do, no negras.','C D E F G A B','Usar negras en cancion en Do.','Inventa melodia solo con blancas.'),
+  ]},
+  { id: 8, level: 2, title: 'Acordes mayores', subtitle: 'Regla 4+3, C-F-G', concepts: [
+    c('Que es un acorde','Un acorde son 3 notas juntas, saltando una tecla: 1-3-5.\nNo son notas pegadas, son notas con un salto entre ellas.\nEsas 3 juntas suenan llenas, no suenan como notas solas.','C-E-G es el acorde de Do.','Cuando acompanes, tocas acordes, no notas solas. Asi suenas lleno.','C E G','Tocar notas pegadas creyendo que es acorde.','Toca C-E-G al mismo tiempo.'),
+    c('Regla 4+3','Un acorde mayor se hace con 4 semitonos + 3 semitonos.\nC a E son 4, E a G son 3, por eso C es mayor.\nCon esta regla puedes armar cualquier acorde mayor sin memorizar.','C (4) E (3) G = C mayor. F (4) A (3) C = F mayor.','Para armar un mayor, cuenta 4 y luego 3 desde la nota que te pidan.','C E G','Memorizar acordes sin regla.','Arma C con 4+3, luego F con 4+3.'),
+    c('Los 3 que necesitas','Con C-F-G acompanas muchisimas canciones en Do.\nC es el inicio, F es el medio, G es el que te devuelve a C.\nSi te sabes esos 3, ya puedes acompanar.','Toca C - F - G - C.','Para acompanar una cancion en Do, usa solo C-F-G, no necesitas mas.','C F G C','Querer aprender 20 acordes antes de tocar.','Toca C 4 pulsos, F 4, G 4, C 4.'),
+  ]},
+  { id: 9, level: 2, title: 'Acordes menores', subtitle: 'Regla 3+4, Am-Dm-Em', concepts: [
+    c('Que es menor','Un acorde menor suena triste, mas oscuro, mas suave.\nSe hace con 3 semitonos + 4 semitonos, al reves que el mayor.\nMayor es alegre, menor es triste, esa es la diferencia.','A-C-E es Am, suena triste. C-E-G es C, suena alegre.','Si la cancion suena triste, casi seguro usa menores.','A C E','Confundir mayor con menor.','Toca C mayor, luego Am, escucha la diferencia.'),
+    c('Regla 3+4','Un acorde menor es 3 semitonos + 4 semitonos.\nA a C son 3, C a E son 4, por eso Am es menor.\nCon esto armas cualquier menor sin memorizar.','Am = A (3) C (4) E. Dm = D (3) F (4) A.','Para armar un menor, cuenta 3 y luego 4 desde la nota que te pidan.','A C E','Usar 4+3 para menor.','Arma Am con 3+4, luego Dm con 3+4.'),
+    c('Mayor a menor','Si bajas la nota del medio un semitono, un mayor se vuelve menor.\nC-E-G mayor, C-Eb-G menor, solo cambio E a Eb.\nEse cambio chiquito cambia todo el sentimiento.','Toca C mayor, luego baja E a Eb, ahora es Cm.','Si te piden Cm y solo sabes C, baja la nota del medio un semitono.','C Eb G','Bajar la nota equivocada.','Toca C mayor, luego Cm.'),
+  ]},
+  { id: 10, level: 2, title: 'Bajo mano izquierda', subtitle: 'Bajo + acorde', concepts: [
+    c('Bajo','El bajo es la nota grave que toca la izquierda, es la base.\nSin bajo, el acorde suena vacio, sin cuerpo.\nEl bajo le dice a todos en que acorde estas.','Derecha C-E-G, izquierda C grave.','Siempre toca el bajo con izquierda en el 1, ahi empieza el compas.','C','No tocar bajo.','Izquierda C grave, derecha C-E-G.'),
+    c('Bajo + acorde','La forma basica de acompanar es: izquierda toca el bajo, derecha toca el acorde.\nIzquierda en 1, derecha en 2-3-4, o las dos juntas en 1.\nAsi suenas como pianista, no como si tocaras con una mano.','Izquierda C, derecha C-E-G.','Practica primero izquierda sola, luego derecha sola, luego las dos juntas lento.','C','Tocar todo con derecha.','Toca C grave con izquierda, luego acorde con derecha.'),
+    c('Bajo quinta','A veces la izquierda no toca solo la nota, toca la nota y su quinta.\nC y G, F y C, G y D, suenan mas llenos.\nEs el truco para sonar mas grande.','Para C, izquierda toca C-G.','Cuando ya domines bajo solo, agrega la quinta para sonar mas lleno.','C G','Tocar solo una nota siempre.','Izquierda C-G, derecha C-E-G.'),
+  ]},
+  { id: 11, level: 3, title: 'Numeros 1-5-6-4', subtitle: 'La progresion de todo pop', concepts: [
+    c('Numeros','En vez de decir C-G-Am-F, decimos 1-5-6-4.\n1 es Do, 5 es Sol, 6 es La menor, 4 es Fa.\nCon numeros puedes tocar la misma cancion en cualquier tono.','En Do, 1-5-6-4 = C-G-Am-F.','Aprende la cancion con numeros, no con letras, asi la puedes mover de tono.','C G Am F','Memorizar solo letras.','Toca C-G-Am-F diciendo 1-5-6-4.'),
+    c('Progresion de todas partes','1-5-6-4 esta en cientos de canciones pop.\nSi te la sabes, ya te sabes media radio.\nEs la progresion mas usada porque suena bien siempre.','C-G-Am-F, repite.','Cuando escuches una cancion pop, prueba 1-5-6-4, casi siempre es esa.','C G Am F','Aprender cancion por cancion sin ver el patron.','Toca C-G-Am-F 4 veces sin parar.'),
+  ]},
+  { id: 12, level: 3, title: 'Cambiar de tono', subtitle: 'Transportar con numeros', concepts: [
+    c('Cambiar de tono','Cambiar de tono es mover toda la cancion mas arriba o mas abajo.\nSi una cancion te queda muy alta para cantar, la bajas.\nNo cambias la cancion, solo la mueves.','Cancion en C, la pasas a G.','Si te queda alta, baja el 1. Si te queda baja, sube el 1.','G D Em C','Aprender otra vez toda la cancion.','Toca C-G-Am-F, luego G-D-Em-C.'),
+    c('Transportar con numeros','Con numeros es facil: 1-5-6-4 en C es C-G-Am-F, en G es G-D-Em-C.\nNo memorizas otra vez, solo mueves el 1.\nEl 1 es tu nuevo Do.','Si 1 es G, entonces 5 es D, 6 es Em, 4 es C.','Mueve solo el 1, todo lo demas se mueve solo.','G D Em C','Mover cada acorde por separado.','Toca 1-5-6-4 en C, luego en G.'),
+  ]},
+  { id: 13, level: 3, title: 'Escala menor', subtitle: 'Am, relativa mayor-menor', concepts: [
+    c('Escala menor natural','La escala menor suena triste, es A-B-C-D-E-F-G-A.\nTiene el orden: tono-semitono-tono-tono-semitono-tono-tono.\nEs la que usan las canciones tristes y las baladas.','Toca A-B-C-D-E-F-G-A.','Si la cancion suena triste, usa escala menor, no mayor.','A B C D E F G A','Usar escala mayor para cancion triste.','Toca escala menor de Am subiendo y bajando.'),
+    c('Relativa mayor-menor','Cada mayor tiene una menor que usa las mismas notas.\nC mayor y Am usan las mismas 7 notas, solo empiezan en diferente lugar.\nPor eso suenan parecidas pero una alegre y otra triste.','C mayor = C-D-E-F-G-A-B, Am = A-B-C-D-E-F-G.','Si sabes C mayor, ya sabes Am, son las mismas teclas.','C D E F G A B','Aprender Am como si fuera nueva.','Toca C mayor, luego Am.'),
+  ]},
+  { id: 14, level: 3, title: 'Pentatonica', subtitle: '5 notas, improvisar sin miedo', concepts: [
+    c('Que es pentatonica','Pentatonica son 5 notas, no 7, es la escala sin las dos que suenan mal.\nC-D-E-G-A, quitamos F y B que son las que chocan.\nCon esas 5 puedes improvisar sin equivocarte casi nunca.','C-D-E-G-A.','Cuando quieras improvisar, usa solo pentatonica, todo suena bien.','C D E G A','Improvisar con 7 notas y chocar.','Toca C-D-E-G-A subiendo y bajando.'),
+    c('Improvisar','Con pentatonica puedes tocar cualquier orden y suena bien.\nNo tienes que pensar, solo tocar notas de la pentatonica.\nEs la escala que usan para solos y adornos.','Toca C-E-G-A-E-D-C en el orden que quieras.','Improvisa 1 minuto solo con pentatonica, sin pensar.','C D E G A','Tener miedo a improvisar.','Inventa melodia solo con C-D-E-G-A.'),
+  ]},
+  { id: 15, level: 3, title: 'Ritmos', subtitle: 'Bam-cha-cha, pop', concepts: [
+    c('Ritmo base','El ritmo es como repartes los acordes en el tiempo.\nNo es solo que acorde tocas, es cuando lo tocas.\nUn mismo acorde con diferente ritmo suena a otro estilo.','C en 1-2-3-4 parejo vs C en 1 y 3.','Cambia el ritmo, no los acordes, para cambiar de estilo.','C','Tocar siempre igual.','Toca C en 1-2-3-4, luego solo en 1 y 3.'),
+    c('Bam-cha-cha','Bam es el bajo en 1, cha-cha son los acordes en 2 y 3.\nEs el ritmo de balada y de pop lento.\nCon esto ya acompanas baladas completas.','Izquierda C en 1, derecha acorde en 2 y 3.','Para balada, usa bam-cha-cha, suave, sin apurar.','C','Tocar todo en 1.','Toca C grave en 1, acorde en 2 y 3.'),
+    c('Ritmo pop','Pop es bajo en 1, acorde en 2 y 4, mas movido.\nSuena mas para bailar, mas energia.\nCon este ritmo suenas a radio, no a clase.','C en 1, acorde en 2, nada en 3, acorde en 4.','Para pop, marca 2 y 4, no 1-2-3-4 parejo.','C','Tocar pop como balada.','Toca C-G-Am-F con ritmo pop.'),
+  ]},
+  { id: 16, level: 4, title: 'Inversiones', subtitle: 'Mismo acorde, otra posicion', concepts: [
+    c('Que es inversion','Inversion es tocar el mismo acorde pero con otra nota abajo.\nC-E-G, C/E, C/G son el mismo acorde, solo cambia el bajo.\nSirve para que la mano no salte tanto.','C-E-G, luego E-G-C, luego G-C-E.','Cuando pases de C a F, busca la inversion que quede mas cerca, no saltes.','C E G','Saltar de acorde a acorde.','Toca C-E-G, luego E-G-C sin saltar.'),
+    c('Primera inversion','Primera inversion es poner la tercera abajo: E-G-C para C.\nSuena mas suave, menos fuerte que el acorde normal.\nSe usa para pasar de un acorde a otro sin saltar.','C normal a F primera inversion, sin saltar.','Usa primera inversion para unir acordes, no para empezar.','E G C','Usar siempre acorde normal.','Toca C-E-G, luego F-A-C cerca.'),
+  ]},
+  { id: 17, level: 4, title: 'Acordes con color', subtitle: '7, maj7, sus4, add9', concepts: [
+    c('Septima','Si le agregas la septima al acorde, suena con mas color, mas jazzero.\nC7 es C-E-G-Bb, suena a blues, a que quiere ir a otro lado.\nCmaj7 es C-E-G-B, suena mas suave, mas sonado.','C = C-E-G, C7 = C-E-G-Bb.','Usa C7 cuando quieras ir a F, suena que quiere moverse.','C E G Bb','Usar siempre acordes simples.','Toca C, luego C7, escucha que quiere moverse.'),
+    c('Sus4 y Add9','Sus4 es cambiar la tercera por la cuarta, suena en suspenso.\nC sus4 es C-F-G, luego resuelve a C normal.\nAdd9 es C-E-G-D, suena mas lleno, mas pop.','Csus4 = C-F-G, luego C-E-G. Cadd9 = C-E-G-D.','Usa sus4 antes de resolver a normal, y add9 para sonar mas pop.','C F G','Tocar siempre triadas.','Toca Csus4, luego C. Luego Cadd9.'),
+  ]},
+  { id: 18, level: 4, title: 'Cadencias', subtitle: 'Como terminar frases', concepts: [
+    c('Que es cadencia','Cadencia es como termina una frase, como el punto en una oracion.\nHay cadencias que suenan a final, y otras que suenan a seguir.\nSin cadencia, la cancion suena que nunca termina.','G-C suena a final. Dm-G suena a seguir.','Termina tus frases con cadencia, no dejes la cancion colgada.','G C','Terminar en cualquier acorde.','Toca G luego C, siente que termino.'),
+    c('Perfecta y plagal','G-C es la cadencia perfecta, es la mas fuerte para terminar.\nF-C es la cadencia plagal, suena a amen, a iglesia.\nPerfecta es fuerte, plagal es suave.','G-C fuerte, F-C suave.','Para final fuerte usa G-C, para final suave usa F-C.','G C','Usar siempre la misma.','Toca G-C, luego F-C.'),
+  ]},
+  { id: 19, level: 4, title: 'Acompanar cancion', subtitle: 'Intro, verso, coro', concepts: [
+    c('Estructura','Una cancion tiene intro, verso, coro, puente.\nIntro presenta, verso cuenta, coro repite lo importante, puente cambia.\nSi sabes donde estas, sabes que tocar.','Intro C-F, verso C-G-Am-F, coro fuerte.','Antes de tocar, marca donde es verso y donde es coro.','C F G','Tocar todo igual.','Toca intro suave, verso suave, coro fuerte.'),
+    c('Verso vs coro','En verso tocas suave, pocos acordes, dejas espacio para cantar.\nEn coro tocas mas fuerte, mas ritmo, mas lleno.\nNo es cambiar acordes, es cambiar energia.','Verso suave, coro fuerte.','En verso baja tu volumen, en coro subelo.','C G Am F','Tocar coro como verso.','Toca C-G-Am-F suave 2 veces, luego fuerte 2 veces.'),
+  ]},
+  { id: 20, level: 4, title: 'Blues', subtitle: '12 compases, C7-F7-G7', concepts: [
+    c('Blues de 12','El blues tiene 12 compases con una forma fija: 1-1-1-1-4-4-1-1-5-4-1-5.\nSiempre es la misma forma, solo cambia el tono.\nSi te sabes la forma, ya sabes tocar blues en cualquier tono.','En C: C-C-C-C-F-F-C-C-G-F-C-G.','Cuenta 1 al 12, no te pierdas en el compas 5 que cambia a 4.','C F G','Tocar blues sin forma.','Toca los 12 compases en C sin parar.'),
+    c('Septimas en blues','En blues todos los acordes son septimas: C7-F7-G7.\nPor eso suena a blues, no a pop.\nSin septimas, no suena a blues.','C7-F7-G7.','En blues usa siempre 7, no triadas.','C7 F7 G7','Tocar blues con triadas.','Toca C7 4 compases, F7 2, C7 2, G7-F7-C7-G7.'),
+  ]},
+  { id: 21, level: 5, title: 'Trucos pro', subtitle: 'Paso, bajo caminando, adornos', concepts: [
+    c('Acordes de paso','Un acorde de paso es un acorde chiquito entre dos acordes grandes para unirlos.\nNo es parte de la cancion, es solo un puente.\nHace que el cambio suene suave, no brusco.','De C a F, pasas por C/E en medio.','Pon un acorde de paso cuando el salto de C a F te suene brusco.','C C/E F','Saltar brusco de acorde a acorde.','Toca C, luego C/E, luego F.'),
+    c('Bajo caminando','Bajo caminando es tocar notas que caminan de un acorde al otro.\nC - D - E - F, caminas nota por nota.\nSuena profesional, como jazz.','Para ir de C a F, izquierda toca C-D-E-F.','Usa bajo caminando en el ultimo compas antes de cambiar de acorde.','C D E F','Saltar de bajo a bajo.','Izquierda C-D-E-F mientras derecha toca C y F.'),
+  ]},
+  { id: 22, level: 5, title: 'Estilos', subtitle: 'Pop, balada, rock, worship', concepts: [
+    c('Pop y balada','Pop es acordes simples, ritmo claro, 1-5-6-4.\nBalada es lento, suave, con mucho espacio.\nPop es simple y pegajoso, balada es sentimiento, no velocidad.','Pop: C-G-Am-F ritmo pop. Balada: C-Am-F-G lento.','Si es pop, marca 2 y 4. Si es balada, deja espacio, toca menos notas.','C G Am F','Tocar balada como pop.','Toca la misma progresion primero pop, luego balada.'),
+    c('Rock y worship','Rock es mas fuerte, acordes con mas energia, ritmo marcado.\nWorship es mas abierto, con add9 y sus4, mas suave pero lleno.\nCada estilo cambia el ritmo, no los acordes.','Rock: C-G-Am-F fuerte. Worship: Cadd9-G-Bm-Asus4 suave.','Para worship usa add9 y sus4, no triadas secas.','Cadd9 G','Tocar worship como rock.','Toca la misma progresion como rock y luego como worship.'),
+  ]},
+  { id: 23, level: 5, title: 'Tocar en vivo', subtitle: 'No parar, escuchar, setlist', concepts: [
+    c('No parar','En vivo, si te equivocas, sigues, no paras.\nLa gente no se da cuenta si sigues, si se da cuenta si paras.\nTu trabajo es seguir, no tocar perfecto.','Toca una cancion y si fallas una nota, sigue hasta el final.','Si fallas, sigue, no vuelvas atras.','C G Am F','Parar y volver a empezar.','Toca C-G-Am-F 4 veces sin parar aunque falles.'),
+    c('Setlist','Un setlist es la lista de canciones en orden, de suave a fuerte.\nEmpiezas suave, subes en el medio, terminas fuerte.\nSin setlist, te cansas y la gente se aburre.','1 balada, 2 pop, 1 fuerte, 1 final.','Ordena tus canciones suave - medio - fuerte antes de tocar.','C','Tocar en cualquier orden.','Elige 3 canciones, ordenalas suave-medio-fuerte.'),
+  ]},
+  { id: 24, level: 5, title: 'Crea tu cancion', subtitle: 'Progresion + melodia + forma', concepts: [
+    c('Tu progresion','Elige 4 acordes que te gusten, esa es tu progresion.\nNo busques la perfecta, busca la que te suene bien a ti.\nCon 4 acordes ya tienes una cancion.','Elige C-Am-F-G.','Elige tu progresion y tocala 4 veces, si te gusta, esa es.','C Am F G','Buscar la progresion perfecta.','Toca tu progresion 4 veces.'),
+    c('Tu melodia y tu cancion','Tu melodia usa solo notas de tu progresion y de tu escala.\nSi tu progresion es en C, tu melodia usa solo blancas.\nUna cancion completa es intro + verso + coro con tu progresion y tu melodia.','Sobre C-Am-F-G, inventa melodia con C-D-E-G-A.','Izquierda progresion, derecha melodia. Luego ordena intro-verso-coro.','C D E G A','Inventar notas fuera de la escala.','Izquierda C-Am-F-G, derecha inventa melodia.'),
+  ]},
+]
