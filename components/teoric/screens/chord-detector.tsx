@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { Eraser, Plus, Volume2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { href } from '@/lib/router'
@@ -56,10 +56,21 @@ type Practice = {
 
 export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expected?: string | null; onCorrect?: () => void; practice?: Practice; autoLit?: number[] }) {
   const [keys, setKeys] = useState<number[]>([])
-  const result = detectChord(keys)
   const yaAviso = useRef<string | null>(null)
   const onCorrectRef = useRef(onCorrect)
   onCorrectRef.current = onCorrect
+
+  // ARREGLADO 1: detectChord con try/catch y memo, para que no se calcule en cada render y no tumbe la pagina
+  const result = useMemo(() => {
+    try {
+      return detectChord(keys)
+    } catch {
+      return { kind: 'incomplete', message: 'Toca 3 teclas' } as const
+    }
+  }, [keys])
+
+  // ARREGLADO 2: solo usar el id del acorde para el efecto, no el objeto entero
+  const resultChordId = result.kind === 'chord' ? result.chord.id : null
 
   useEffect(() => {
     if (autoLit && autoLit.length > 0) setKeys(autoLit)
@@ -67,6 +78,7 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
 
   useEffect(() => {
     if (!expected) { yaAviso.current = null; return; }
+    if (!resultChordId) return;
     if (result.kind !== 'chord') return;
     const detectado = chordDisplay(result.chord);
     if (normDetectado(detectado) !== normExpected(expected)) return;
@@ -75,7 +87,7 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
     onCorrectRef.current?.();
     const t = setTimeout(() => setKeys([]), 900);
     return () => clearTimeout(t);
-  }, [result, expected]);
+  }, [resultChordId, expected, result]);
 
   useEffect(() => {
     if (yaAviso.current && yaAviso.current !== expected) yaAviso.current = null;
@@ -84,16 +96,19 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
   const toggle = (m: number) => setKeys((k) => (k.includes(m) ? k.filter((x) => x !== m) : [...k, m].sort((a, b) => a - b)))
 
   const addMissing = () => {
+    // ARREGLADO 3: si no hay teclas, no calcular Math.min(...[]) que da Infinity y se cuelga
     if (result.kind !== 'incomplete' || !result.suggestion) return
+    if (keys.length === 0) return
     const base = Math.min(...keys)
     const added = result.suggestion.missing.map((n) => {
       let m = base + ((n.pc - (base % 12) + 12) % 12)
-      while (keys.includes(m) || m < base) m += 12
+      let guard = 0
+      while ((keys.includes(m) || m < base) && guard < 24) { m += 12; guard++ }
       return m > END ? m - 12 : m
     })
     const next = [...new Set([...keys, ...added])].sort((a, b) => a - b)
     setKeys(next)
-    playChord(next)
+    try { playChord(next) } catch {}
   }
 
   const litKeys = [...new Set([...keys, ...(autoLit ?? [])])]
@@ -132,7 +147,7 @@ export function ChordDetector({ expected, onCorrect, practice, autoLit }: { expe
       <p className="text-sm font-semibold text-muted-foreground">Teclas: {keys.length ? keys.map((k) => SHARP_ES[k % 12]).join(' - ') : 'ninguna'}</p>
       <PianoKeyboard start={START} end={END} lit={litKeys} onKey={toggle} size="lg" />
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => playChord(keys)} disabled={!keys.length} className={btn('yellow', 'lg')}><Volume2 className="size-5" aria-hidden /> Escuchar</button>
+        <button type="button" onClick={() => { try { playChord(keys) } catch {} }} disabled={!keys.length} className={btn('yellow', 'lg')}><Volume2 className="size-5" aria-hidden /> Escuchar</button>
         <button type="button" onClick={() => setKeys([])} disabled={!keys.length} className={btn('black', 'lg')}><Eraser className="size-5" aria-hidden /> Limpiar</button>
       </div>
       {practice?.terminado && (<div className="mt-3 rounded-xl border-2 border-black bg-green-300 p-4 text-center"><p className="text-lg font-extrabold text-black">¡Lo lograste! 🎉 ¡Muy bien!</p><p className="text-sm font-bold text-black">Tocaste: {practice.prog.join(" - ")}</p><button onClick={practice.onEmpezar} className="mt-2 rounded-full bg-black px-4 py-2 text-xs font-bold text-white">🔁 Practicar otra vez</button></div>)}
