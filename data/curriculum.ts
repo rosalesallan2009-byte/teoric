@@ -1,4 +1,4 @@
-// UN SOLO ARCHIVO: src/data/curriculum.ts - NO lo partas en carpeta
+// UN SOLO ARCHIVO: src/data/curriculum.ts
 export type Concept = { title: string; what: string; example: string; howToUse: string; play: string; mistake: string; check: string }
 export type Module = { id: number; level: number; title: string; subtitle: string; concepts: Concept[] }
 export const LEVELS = [
@@ -8,13 +8,65 @@ export const LEVELS = [
   { id: 4, title: 'Nivel 4 - Avanzado', subtitle: 'Inversiones, color, cadencias, acompanar' },
   { id: 5, title: 'Nivel 5 - Pro', subtitle: 'Trucos, estilos, en vivo, crear' },
 ]
-// c = titulo, que es (corto), ejemplo, como emplearlo (corto), que tocar, error comun, mini check
 const c = (title: string, what: string, example: string, howToUse: string, play: string, mistake: string, check: string): Concept => ({ title, what, example, howToUse, play, mistake, check })
+
 export const MODULES: Module[] = [
   { id: 1, level: 1, title: 'Conoce tu piano', subtitle: 'Blancas, negras, grave y agudo', concepts: [
-    c('Blancas y negras','El piano tiene grupos de 2 negras y 3 negras que se repiten.','Busca el grupo de 2 negras, luego el de 3.','Para encontrar cualquier nota sin perderte, siempre busca el grupo de 2.','grupo-2','Confundir los grupos.','¿Cuantas negras tiene el grupo chiquito? 2'),
-    c('Grave y agudo','Grave = izquierda, abajo. Agudo = derecha, arriba.','Toca una tecla de la izquierda y una de la derecha.','Si una canción te dice grave, vas a la izquierda.','grave','Tocar grave arriba.','¿Donde suena grave? Izquierda'),
-    c('Do central','Do es la blanca antes del grupo de 2 negras. El central esta en el medio.','Busca el grupo de 2 del centro, la blanca antes es Do.','Todo empieza en Do central, es tu punto de inicio.','C','Creer que cualquier Do es el central.','Toca Do central.'),
+    c('Blancas y negras',
+      'El piano tiene grupos de 2 negras y 3 negras que se repiten todo el tiempo.\nEsos grupos son tu mapa, si los ubicas ya nunca te pierdes.\nTodo lo que aprendas empieza buscando esos grupos.',
+      'Busca el grupo de 2 negras, luego el de 3, luego otro de 2.',
+      'Cuando te sientes a tocar, primero busca los grupos. Así encuentras cualquier nota sin adivinar.',
+      'grupo-2', 'Confundir el grupo de 2 con el de 3.', '¿Cuántas negras tiene el grupo chiquito? 2'),
+    c('Grave y agudo',
+      'Grave es izquierda, suena bajo y grueso, como voz de hombre.\nAgudo es derecha, suena alto y finito, como voz de niño.\nSi vas a la izquierda bajas, si vas a la derecha subes.',
+      'Toca una tecla bien a la izquierda, luego una bien a la derecha.',
+      'Cuando una canción dice “baja” vas a la izquierda, cuando dice “sube” vas a la derecha. Así no te pierdes.',
+      'grave', 'Tocar grave arriba.', '¿Dónde suena grave? Izquierda'),
+    c('Do central',
+      'Do es la blanca que está justo antes del grupo de 2 negras.\nEl Do central es el que está en el medio del piano.\nEs tu punto de inicio, de ahí partes para todo.',
+      'Busca el grupo de 2 del centro, la blanca antes es Do central.',
+      'Cada vez que empieces una lección, primero pon tu dedo en Do central. Ahí empiezas siempre.',
+      'C', 'Creer que cualquier Do es el central.', 'Toca Do central.'),
+    c('Las 7 blancas',
+      'Las blancas son 7 notas que se repiten: C-D-E-F-G-A-B.\nDespués de B vuelve otra vez C, pero más agudo.\nCon esas 7 ya puedes tocar melodías completas.',
+      'Toca en orden: C-D-E-F-G-A-B, de izquierda a derecha.',
+      'Para tocar una melodía solo usas esas 7 blancas, no necesitas las negras al inicio.',
+      'C D E F G A B', 'Saltarte una blanca en el orden.', 'Toca C-D-E-F-G-A-B en orden.'),
+    c('Tu primer sonido',
+      'No tienes que tocar rápido, tienes que tocar claro.\nUn sonido limpio vale más que 10 notas apuradas.\nPresiona la tecla hasta el fondo y escucha como suena.',
+      'Toca C, escúchalo 2 segundos, suelta, luego D.',
+      'Cuando practiques, toca lento y escucha cada nota. Así tu oído aprende más rápido.',
+      'C', 'Tocar apurado sin escuchar.', 'Toca C y escúchalo 2 segundos.'),
   ]},
-  // ... aqui siguen M2 hasta M24, en el mismo archivo, en orden, mismo formato corto
-]
+  { id: 2, level: 1, title: 'Las 7 notas y el cifrado', subtitle: 'C-D-E-F-G-A-B, Do-Re-Mi', concepts: [
+    c('Do-Re-Mi en cifrado',
+      'En música usamos letras para no escribir todo el nombre.\nC es Do, D es Re, E es Mi, F es Fa, G es Sol, A es La, B es Si.\nSi ves C en una canción, ya sabes que es Do.',
+      'Lee: C = Do, D = Re, E = Mi, F = Fa, G = Sol, A = La, B = Si.',
+      'Cuando veas una canción con letras arriba, esas letras son los acordes que tienes que tocar.',
+      'C D E F G A B', 'Leer C como si fuera Re.', '¿Qué nota es G? Sol'),
+    c('Do-Re-Mi cantado',
+      'Las notas también se cantan: Do-Re-Mi-Fa-Sol-La-Si.\nEs el mismo orden que C-D-E-F-G-A-B, solo con otro nombre.\nSi te sabes cantar Do-Re-Mi, ya te sabes las notas.',
+      'Canta: Do-Re-Mi-Fa-Sol-La-Si mientras tocas C-D-E-F-G-A-B.',
+      'Cuando no recuerdes una nota, cántala con Do-Re-Mi y te sale sola.',
+      'C D E F G A B', 'Cantarlo al revés.', 'Canta Do-Re-Mi mientras tocas.'),
+    c('Subir y bajar',
+      'Subir es ir a la derecha, cada tecla suena más aguda.\nBajar es ir a la izquierda, cada tecla suena más grave.\nNo hay truco, es solo caminar en el piano.',
+      'Toca C-D-E subiendo, luego E-D-C bajando.',
+      'Para hacer una melodía que sube, vas a la derecha. Para que baje, vas a la izquierda.',
+      'C D E', 'Subir yendo a la izquierda.', 'Toca C-D-E y vuelve E-D-C.'),
+    c('Vecinos',
+      'Dos teclas que están pegadas son vecinas, no hay nada entre ellas.\nC y D son vecinas, D y E también, y así todas.\nSi sabes quien es vecino de quien, no te pierdes.',
+      'Toca C-D, son vecinas. Luego D-E, también vecinas.',
+      'Para aprenderte las notas, piensa en vecinos: después de C siempre viene D.',
+      'C D', 'Saltar de C a E creyendo que son vecinas.', '¿Quién es vecino de D? E'),
+    c('Tu primera melodía con notas',
+      'Ya sabes las notas, ahora únelas para hacer música.\nUna melodía es solo notas en orden, con un ritmo.\nNo necesitas saber mucho para que suene bonito.',
+      'Toca: C-C-D-D-E-E, lento.',
+      'Cuando quieras tocar una canción, primero toca solo las notas, sin ritmo, lento. Luego le pones ritmo.',
+      'C C D D E E', 'Querer tocar rápido la primera vez.', 'Toca C-C-D-D-E-E lento.'),
+  ]},
+  { id: 3, level: 1, title: 'Dedos y postura', subtitle: '1-2-3-4-5, sin tensión', concepts: [
+    c('Números de los dedos',
+      'Cada dedo tiene un número, no se llama por su nombre.\nPulgar es 1, índice es 2, medio es 3, anular es 4, meñique es 5.\nAsí cuando veas un 1 en una partitura, sabes que es el pulgar.',
+      'Pon tu mano derecha y cuenta: 1-2-3-4-5 del pulgar al meñique.',
+      'Cuando una lección te diga “dedo 3”, usas el medio. Así tocas sin cru
