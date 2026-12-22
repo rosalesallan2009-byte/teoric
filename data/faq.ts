@@ -3,12 +3,13 @@ import { buildChord, notesEs, CIRCLE, SHARP_ORDER, FLAT_ORDER, type ChordTypeId 
 
 export type Faq = { id: string; level: number; q: string; a: string }
 
+// ARREGLADO: antes usaba m.topics y t.text (viejo). Ahora usa m.concepts y t.what (nuevo)
 const topicFaqs: Faq[] = MODULES.flatMap((m) =>
-  m.topics.map((t) => ({
-    id: `t-${t.id}`,
+  (m.concepts ?? []).map((t: any, i: number) => ({
+    id: `t-${m.id}-${i}`,
     level: m.level,
     q: `¿Qué es "${t.title}"?`,
-    a: `${t.text} Pruébalo: ${t.example}`,
+    a: `${t.what} Ejemplo: ${t.example} Cómo emplearlo: ${t.howToUse}`,
   })),
 )
 
