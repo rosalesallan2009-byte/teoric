@@ -37,7 +37,7 @@ export function HomeScreen() {
         <p className="text-pretty text-xl font-semibold leading-snug">De tu primera nota a tocar como profesional</p>
       </header>
       <button onClick={compartirApp} className="bg-black text-white rounded-full px-3 py-1.5 text-[12px] font-bold">Compartir</button>
-    <PianoKeyboard start={60} end={76} lite={false} />
+    <PianoKeyboard start={60} end={76} />
 
       <section aria-label="Tu progreso" className="grid grid-cols-3 gap-2">
         <Stat icon={<Flame className="size-5" aria-hidden />} value={`${p.streak}`} label={p.streak === 1 ? 'día de racha' : 'días de racha'} />
