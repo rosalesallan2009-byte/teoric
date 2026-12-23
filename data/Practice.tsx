@@ -1,37 +1,117 @@
+// Genera TODO menos progresiones: escalas y acordes en todas las tonalidades
+
 export type PracticeItem = {
   id: string
-  category: string // Escalas, Acordes, Intervalos, Inversiones, Progresiones, Jazz
+  category: string
   title: string
-  steps: string[] // lo que tiene que tocar, en orden
+  steps: string[]
   hint: string
 }
 
-export const PRACTICE: PracticeItem[] = [
-  // ESCALAS
-  { id: 'esc-do', category: 'Escalas', title: 'Escala Do mayor', steps: ['C','D','E','F','G','A','B','C2'], hint: 'T-T-S-T-T-T-S' },
-  { id: 'esc-sol', category: 'Escalas', title: 'Escala Sol mayor', steps: ['G','A','B','C2','D','E','F#','G2'], hint: 'Lleva Fa#' },
-  { id: 'esc-fa', category: 'Escalas', title: 'Escala Fa mayor', steps: ['F','G','A','Bb','C2','D','E','F2'], hint: 'Lleva Sib' },
-  { id: 'esc-lam', category: 'Escalas', title: 'Escala La menor', steps: ['A','B','C2','D','E','F','G','A2'], hint: 'Relativa de Do' },
+const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+const DISPLAY: Record<string, string> = {
+  'C#': 'C# / Db', 'D#': 'D# / Eb', 'F#': 'F# / Gb', 'G#': 'G# / Ab', 'A#': 'A# / Bb',
+}
 
-  // ACORDES - tocas nota por nota del acorde
-  { id: 'ac-c', category: 'Acordes', title: 'Acorde C mayor', steps: ['C','E','G'], hint: '1-3-5' },
-  { id: 'ac-am', category: 'Acordes', title: 'Acorde Am', steps: ['A','C2','E'], hint: '1-b3-5' },
-  { id: 'ac-f', category: 'Acordes', title: 'Acorde F mayor', steps: ['F','A','C2'], hint: '1-3-5' },
-  { id: 'ac-g', category: 'Acordes', title: 'Acorde G mayor', steps: ['G','B','D'], hint: '1-3-5' },
-  { id: 'ac-cmaj7', category: 'Acordes', title: 'Acorde Cmaj7', steps: ['C','E','G','B'], hint: 'Agrega la 7ma mayor' },
-  { id: 'ac-g7', category: 'Acordes', title: 'Acorde G7', steps: ['G','B','D','F'], hint: '7ma menor' },
+function from(root: string, semitones: number[]) {
+  const start = NOTES.indexOf(root)
+  return semitones.map((s) => NOTES[(start + s) % 12])
+}
 
-  // INTERVALOS
-  { id: 'int-3', category: 'Intervalos', title: 'Tercera mayor Do-Mi', steps: ['C','E'], hint: '4 semitonos' },
-  { id: 'int-5', category: 'Intervalos', title: 'Quinta justa Do-Sol', steps: ['C','G'], hint: '7 semitonos' },
-  { id: 'int-8', category: 'Intervalos', title: 'Octava Do-Do', steps: ['C','C2'], hint: 'Mismo nombre, más agudo' },
+function label(n: string) { return DISPLAY[n] || n }
 
-  // INVERSIONES
-  { id: 'inv-1', category: 'Inversiones', title: 'C 1ra inversión', steps: ['E','G','C2'], hint: 'Empieza en la 3ra' },
-  { id: 'inv-2', category: 'Inversiones', title: 'C 2da inversión', steps: ['G','C2','E'], hint: 'Empieza en la 5ta' },
+export const PRACTICE: PracticeItem[] = []
 
-  // PROGRESIONES - tocas el bajo / fundamental de cada acorde
-  { id: 'prog-pop', category: 'Progresiones', title: 'Progresión C-G-Am-F', steps: ['C','G','A','F'], hint: 'I-V-vi-IV' },
-  { id: 'prog-251', category: 'Progresiones', title: 'II-V-I en Do', steps: ['D','G','C'], hint: 'Dm7-G7-Cmaj7, toca la fundamental' },
-  { id: 'prog-145', category: 'Progresiones', title: 'I-IV-V en Do', steps: ['C','F','G'], hint: 'C-F-G' },
-]
+// 1. ESCALAS - en las 12 tonalidades
+const ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+
+ROOTS.forEach((r) => {
+  const name = label(r)
+  PRACTICE.push({
+    id: `esc-may-${r}`, category: 'Escalas Mayores',
+    title: `Escala ${name} mayor`,
+    steps: from(r, [0, 2, 4, 5, 7, 9, 11, 12]),
+    hint: 'Mayor: T-T-S-T-T-T-S',
+  })
+  PRACTICE.push({
+    id: `esc-men-nat-${r}`, category: 'Escalas Menores',
+    title: `Escala ${name} menor natural`,
+    steps: from(r, [0, 2, 3, 5, 7, 8, 10, 12]),
+    hint: 'Menor natural: T-S-T-T-S-T-T',
+  })
+  PRACTICE.push({
+    id: `esc-men-arm-${r}`, category: 'Escalas Menores',
+    title: `Escala ${name} menor armónica`,
+    steps: from(r, [0, 2, 3, 5, 7, 8, 11, 12]),
+    hint: 'Armónica: sube el 7mo',
+  })
+  PRACTICE.push({
+    id: `esc-men-mel-${r}`, category: 'Escalas Menores',
+    title: `Escala ${name} menor melódica`,
+    steps: from(r, [0, 2, 3, 5, 7, 9, 11, 12]),
+    hint: 'Melódica: sube 6to y 7mo',
+  })
+})
+
+// 2. ACORDES - todos los tipos, en las 12 raíces
+ROOTS.forEach((r) => {
+  const name = label(r)
+  const chords: { suffix: string; title: string; semis: number[]; hint: string }[] = [
+    { suffix: '', title: 'mayor', semis: [0, 4, 7], hint: '1-3-5 | 4+3' },
+    { suffix: 'm', title: 'menor', semis: [0, 3, 7], hint: '1-b3-5 | 3+4' },
+    { suffix: 'dim', title: 'disminuido', semis: [0, 3, 6], hint: '1-b3-b5' },
+    { suffix: 'aug', title: 'aumentado', semis: [0, 4, 8], hint: '1-3-#5' },
+    { suffix: 'sus2', title: 'sus2', semis: [0, 2, 7], hint: 'Sin 3ra, con 2da' },
+    { suffix: 'sus4', title: 'sus4', semis: [0, 5, 7], hint: 'Sin 3ra, con 4ta' },
+    { suffix: 'maj7', title: 'maj7', semis: [0, 4, 7, 11], hint: '7ma mayor' },
+    { suffix: 'm7', title: 'm7', semis: [0, 3, 7, 10], hint: 'Menor + 7ma menor' },
+    { suffix: '7', title: '7 dominante', semis: [0, 4, 7, 10], hint: 'Mayor + 7ma menor' },
+    { suffix: 'm7b5', title: 'm7b5', semis: [0, 3, 6, 10], hint: 'Semidisminuido' },
+    { suffix: 'dim7', title: 'dim7', semis: [0, 3, 6, 9], hint: 'Disminuido + 7ma dim' },
+    { suffix: 'add9', title: 'add9', semis: [0, 4, 7, 14], hint: 'Agrega 9na sin 7ma' },
+  ]
+  chords.forEach((c) => {
+    PRACTICE.push({
+      id: `ac-${r}-${c.suffix || 'maj'}`,
+      category: 'Acordes',
+      title: `Acorde ${name}${c.suffix} ${c.title}`,
+      steps: from(r, c.semis),
+      hint: c.hint,
+    })
+  })
+})
+
+// 3. INTERVALOS - desde cada nota
+ROOTS.forEach((r) => {
+  const name = label(r)
+  PRACTICE.push({
+    id: `int-3may-${r}`, category: 'Intervalos',
+    title: `3ra mayor desde ${name}`,
+    steps: from(r, [0, 4]), hint: '4 semitonos',
+  })
+  PRACTICE.push({
+    id: `int-3men-${r}`, category: 'Intervalos',
+    title: `3ra menor desde ${name}`,
+    steps: from(r, [0, 3]), hint: '3 semitonos',
+  })
+  PRACTICE.push({
+    id: `int-5-${r}`, category: 'Intervalos',
+    title: `5ta justa desde ${name}`,
+    steps: from(r, [0, 7]), hint: '7 semitonos',
+  })
+})
+
+// 4. INVERSIONES - para mayor y menor
+ROOTS.forEach((r) => {
+  const name = label(r)
+  PRACTICE.push({
+    id: `inv1-${r}`, category: 'Inversiones',
+    title: `${name} 1ra inversión`,
+    steps: from(r, [4, 7, 12]), hint: 'Empieza en la 3ra',
+  })
+  PRACTICE.push({
+    id: `inv2-${r}`, category: 'Inversiones',
+    title: `${name} 2da inversión`,
+    steps: from(r, [7, 12, 16]), hint: 'Empieza en la 5ta',
+  })
+})
