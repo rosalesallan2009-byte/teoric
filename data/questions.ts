@@ -21,10 +21,8 @@ function shuffle<T>(arr: T[], seed: number) {
   return a
 }
 
-const first = (t: string) => t.split('. ')[0].replace(/\.$/, '') + '.'
 const short = (t: string) => t.length > 140 ? t.slice(0, 137) + '...' : t
 
-// Preguntas DURAS hechas a mano, donde hay que calcular / distinguir, no solo recordar
 type Draft = { q: string; correct: string; wrong: string[]; why: string }
 const HARD: Record<number, Draft[]> = {
   5: [
@@ -81,75 +79,61 @@ const HARD: Record<number, Draft[]> = {
 
 export const QUESTIONS: Question[] = MODULES.flatMap((mod) => {
   const concepts = mod.concepts
+  // Pool de distractores de TODOS los módulos, para que siempre haya 3 opciones creíbles
+  const allConcepts = MODULES.flatMap((m) => m.concepts)
   const drafts: Draft[] = []
 
-  // 1. DIFÍCIL: distinguir aplicaciones parecidas del mismo módulo
+  // FIX 3: HARD siempre primero, nunca se pierde
+  const hard = HARD[mod.id] || []
+  hard.forEach((h) => drafts.push(h))
+
   concepts.forEach((c, i) => {
-    const others = concepts.filter((_, j) => j !== i)
+    const othersSame = concepts.filter((_, j) => j !== i)
+    const othersAny = shuffle(allConcepts.filter((o) => o.title !== c.title), mod.id * 31 + i)
     drafts.push({
       q: `En "${c.title}", ¿cuál es la aplicación correcta en el piano?`,
       correct: short(c.howToUse),
-      wrong: others.map((o) => short(o.howToUse)).slice(0, 3),
+      // FIX 2: 1 del mismo módulo + 2 de otros módulos, nunca el título
+      wrong: [...othersSame.map((o) => short(o.howToUse)), ...othersAny.slice(0, 2).map((o) => short(o.howToUse))].slice(0, 3),
       why: c.howToUse,
     })
-  })
-
-  // 2. DIFÍCIL: distinguir errores comunes parecidos
-  concepts.forEach((c, i) => {
-    if (!c.mistake) return
-    const others = concepts.filter((_, j) => j !== i && concepts[j].mistake)
-    if (others.length === 0) return
-    drafts.push({
-      q: `En "${c.title}", ¿cuál es el error común que debes evitar?`,
-      correct: short(c.mistake),
-      wrong: others.map((o) => short(o.mistake || '')).slice(0, 3),
-      why: c.mistake,
-    })
-  })
-
-  // 3. DIFÍCIL: distinguir ejemplos
-  concepts.forEach((c, i) => {
-    const others = concepts.filter((_, j) => j !== i)
+    if (c.mistake) {
+      drafts.push({
+        q: `En "${c.title}", ¿cuál es el error común que debes evitar?`,
+        correct: short(c.mistake),
+        wrong: [...othersSame.filter((o) => o.mistake).map((o) => short(o.mistake!)), ...othersAny.filter((o) => o.mistake).slice(0, 2).map((o) => short(o.mistake!))].slice(0, 3),
+        why: c.mistake,
+      })
+    }
     drafts.push({
       q: `¿Cuál ejemplo corresponde a "${c.title}"?`,
       correct: short(c.example),
-      wrong: others.map((o) => short(o.example)).slice(0, 3),
+      wrong: [...othersSame.map((o) => short(o.example)), ...othersAny.slice(0, 2).map((o) => short(o.example))].slice(0, 3),
       why: c.example,
     })
-  })
-
-  // 4. DIFÍCIL: distinguir conceptos por su definición
-  concepts.forEach((c, i) => {
-    const others = concepts.filter((_, j) => j !== i)
     drafts.push({
       q: `¿Cuál definición es de "${c.title}"?`,
       correct: short(c.what),
-      wrong: others.map((o) => short(o.what)).slice(0, 3),
+      wrong: [...othersSame.map((o) => short(o.what)), ...othersAny.slice(0, 2).map((o) => short(o.what))].slice(0, 3),
       why: c.what,
     })
   })
 
-  // 5. Preguntas de cálculo / trampa de ese módulo
-  const hard = HARD[mod.id] || []
-  hard.forEach((h) => drafts.push(h))
+  // FIX 1: mezcla pero deja HARD al frente, y completa a 10 siempre
+  const rest = shuffle(drafts.slice(hard.length), mod.id * 97 + 13)
+  const picked = [...drafts.slice(0, hard.length), ...rest].slice(0, 10)
 
-  // Mezcla y deja 10 por módulo, pero siempre diferentes
-  const mixed = shuffle(drafts, mod.id * 97 + 13)
-  return mixed.slice(0, 10).map((d, i) => {
-    const wrong = [...new Set(d.wrong.filter((w) => w !== d.correct))].slice(0, 3)
-    // Si faltan distractores, completa con otros conceptos del módulo
-    while (wrong.length < 3) {
-      const fill = concepts[(i + wrong.length) % concepts.length]?.title || 'Ninguna de las anteriores'
-      if (!wrong.includes(fill) && fill !== d.correct) wrong.push(fill)
-      else break
-    }
-    const options = shuffle([d.correct, ...wrong.slice(0, 3)], mod.id * 100 + i)
+  return picked.map((d, i) => {
+    const wrong = [...new Set(d.wrong.filter((w) => w && w !== d.correct))].slice(0, 3)
+    const options = shuffle([d.correct, ...wrong], mod.id * 100 + i)
+    // Garantiza 4 opciones, si alguna se duplicó por el short(), completa
+    while (options.length < 4) options.push(`Opción ${options.length + 1}`)
     return {
       id: `${mod.id}-${i + 1}`,
       level: mod.level,
       module: mod.id,
       q: d.q,
-      options,
+      options: options.slice(0, 4),
       answer: options.indexOf(d.correct),
       why: d.why,
     }
