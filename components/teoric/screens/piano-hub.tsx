@@ -2,7 +2,6 @@
 import { useState } from 'react'
 import { PRACTICE } from '@/data/practice'
 
-// La# = Bb, Re# = Eb, etc. Si no normalizas, nunca avanza
 const norm = (n: string) => {
   const m: Record<string, string> = {
     'Bb': 'A#', 'Eb': 'D#', 'Gb': 'F#', 'Ab': 'G#', 'Db': 'C#',
@@ -37,11 +36,7 @@ export function PianoHub({ tab = 'detector', params }: { tab?: string; params?: 
   const [tabState, setTabState] = useState(tab)
   const [root, setRoot] = useState('C')
   const [scaleType, setScaleType] = useState('Mayor')
-
-  // Detector
   const [pressed, setPressed] = useState<string[]>([])
-
-  // Practicar - TU IDEA, para TODO menos progresiones
   const [cat, setCat] = useState<string | null>(null)
   const [item, setItem] = useState<any | null>(null)
   const [mode, setMode] = useState<'guiado' | 'solo' | null>(null)
@@ -71,28 +66,17 @@ export function PianoHub({ tab = 'detector', params }: { tab?: string; params?: 
   const resetPractice = () => { setIndex(0); setPlayed([]); setFinished(false); setFlash('') }
   const exitPractice = () => { setPracticing(false); setCat(null); setItem(null); setMode(null); resetPractice() }
 
-  // Teclado - SOLO TOQUE, SIN DESLIZAR
   const renderKeyboard = (onTap: (n: string) => void) => (
     <div className="relative flex h-44 touch-none select-none" style={{ touchAction: 'manipulation' }}>
       {['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C2'].map((n) => (
-        <button
-          key={n}
-          onPointerDown={(e) => { e.preventDefault(); onTap(n) }}
-          className="flex-1 rounded-b-lg border-2 border-foreground bg-white text-xs font-bold"
-        >{n.replace('2', '')}</button>
+        <button key={n} onPointerDown={(e) => { e.preventDefault(); onTap(n) }} className="flex-1 rounded-b-lg border-2 border-foreground bg-white text-xs font-bold">{n.replace('2', '')}</button>
       ))}
       {[{ note: 'C#', left: '10%' }, { note: 'D#', left: '22%' }, { note: 'F#', left: '47%' }, { note: 'G#', left: '60%' }, { note: 'A#', left: '72%' }].map((b) => (
-        <button
-          key={b.note}
-          onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); onTap(b.note) }}
-          className="absolute top-0 z-10 h-24 w-[8%] rounded-b-md bg-black"
-          style={{ left: b.left }}
-        />
+        <button key={b.note} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); onTap(b.note) }} className="absolute top-0 z-10 h-24 w-[8%] rounded-b-md bg-black" style={{ left: b.left }} />
       ))}
     </div>
   )
 
-  // ---------- PANTALLA PRACTICAR ----------
   if (practicing) {
     if (finished && item) {
       return (
@@ -133,7 +117,7 @@ export function PianoHub({ tab = 'detector', params }: { tab?: string; params?: 
           <button onClick={() => setCat(null)}>← Categorías</button>
           <h2 className="text-xl font-extrabold">{cat}</h2>
           {PRACTICE.filter((p: any) => p.category === cat).map((p: any) => (
-            <button key={p.id} onClick={() => setItem(p)} className="w-full rounded-xl border-2 border-foreground bg-card p-3 text-left">{p.title} - <span className="text-sm opacity-70">{p.hint}</span></button>
+            <button key={p.id} onClick={() => setItem(p)} className="w-full rounded-xl border-2 border-foreground bg-card p-3 text-left">{p.title}</button>
           ))}
         </div>
       )
@@ -143,9 +127,8 @@ export function PianoHub({ tab = 'detector', params }: { tab?: string; params?: 
         <div className="flex flex-col gap-3">
           <button onClick={() => setItem(null)}>← Ejercicios</button>
           <h2 className="text-xl font-extrabold">{item.title}</h2>
-          <p>{item.hint}</p>
           <button onClick={() => setMode('guiado')} className="w-full rounded-xl bg-primary p-4 font-bold">1. Guiado - Me corrige en el momento</button>
-          <button onClick={() => setMode('solo')} className="w-full rounded-xl border-2 border-foreground p-4 font-bold">2. Solo - Al final verde / rojo</button>
+          <button onClick={() => setMode('solo')} className="w-full rounded-xl border-2 border-foreground p-4 font-bold">2. Solo - Yo solo, al final verde / rojo</button>
         </div>
       )
     }
@@ -154,20 +137,27 @@ export function PianoHub({ tab = 'detector', params }: { tab?: string; params?: 
         <button onClick={exitPractice}>Salir de práctica</button>
         <div className="rounded-xl bg-primary p-3 text-center">
           <b>{index + 1} de {item.steps.length} - Practicando {item.title}</b>
-          {mode === 'guiado'
-            ? <p>Toca <b className="text-xl">{SPANISH[item.steps[index]] || item.steps[index]}</b></p>
-            : <p>Toca todo solo. Llevas {played.length} / {item.steps.length}</p>}
-          <p className="text-sm">{item.steps.map((s: string) => SPANISH[s] || s).join(' - ')}</p>
+          {mode === 'guiado' ? (
+            <>
+              <p>Toca <b className="text-xl">{SPANISH[item.steps[index]] || item.steps[index]}</b></p>
+              <p className="text-sm">{item.steps.map((s: string) => SPANISH[s] || s).join(' - ')}</p>
+            </>
+          ) : (
+            <>
+              <p className="font-bold">Modo Solo - Tú solo, sin ayuda</p>
+              <p className="text-sm">No te muestro las notas. Tócalas de memoria en el piano.</p>
+              <p>Llevas {played.length} / {item.steps.length}</p>
+            </>
+          )}
         </div>
         {flash === 'ok' && <p className="text-green-600 font-bold">✅ Bien</p>}
         {flash === 'bad' && <p className="text-red-600 font-bold">❌ Esa no es</p>}
         {renderKeyboard(tapPractice)}
-        <p className="text-xs">Tocadas: {played.map((p) => SPANISH[p] || p).join(' - ') || '-'}</p>
+        {mode === 'guiado' && <p className="text-xs">Tocadas: {played.map((p) => SPANISH[p] || p).join(' - ') || '-'}</p>}
       </div>
     )
   }
 
-  // ---------- PANTALLA NORMAL ----------
   const notes = scaleNotes(root, scaleType)
 
   return (
@@ -177,14 +167,13 @@ export function PianoHub({ tab = 'detector', params }: { tab?: string; params?: 
           <button key={t.id} onClick={() => setTabState(t.id)} className={`flex-1 rounded-full px-2 py-2 text-sm font-bold ${tabState === t.id ? 'bg-primary' : ''}`}>{t.label}</button>
         ))}
       </div>
-
       {tabState === 'detector' && (
         <>
           <h2 className="text-2xl font-extrabold">Piano detector de acordes</h2>
           <p className="text-sm">Presiona teclas y te digo qué acorde formaste.</p>
           <div className="flex gap-3">
             <div className="flex-1 rounded-xl bg-primary p-3"><b>Toca 3 teclas</b><p className="text-sm">Prueba Do - Mi - Sol</p></div>
-            <div className="flex-1 rounded-xl border-2 border-foreground p-3"><b>Estás tocando</b><p>{pressed.length ? pressed.join(' - ') : 'Ninguna'}</p><p className="text-xs">Teclas: {pressed.join(', ') || 'ninguna'}</p></div>
+            <div className="flex-1 rounded-xl border-2 border-foreground p-3"><b>Estás tocando</b><p>{pressed.length ? pressed.join(' - ') : 'Ninguna'}</p></div>
           </div>
           {renderKeyboard((n) => {
             const nn = norm(n)
@@ -193,7 +182,6 @@ export function PianoHub({ tab = 'detector', params }: { tab?: string; params?: 
           <button onClick={() => setPressed([])} className="w-full rounded-xl border-2 border-foreground p-3">Limpiar</button>
         </>
       )}
-
       {tabState === 'escalas' && (
         <>
           <h2 className="text-2xl font-extrabold">Piano y escalas</h2>
@@ -212,11 +200,9 @@ export function PianoHub({ tab = 'detector', params }: { tab?: string; params?: 
             <p className="text-sm">Escala {scaleType} de {SPANISH[root]}</p>
             <p className="font-bold">{notes.map((n) => SPANISH[n]).join(' - ')}</p>
           </div>
-          <button onClick={() => {
-            setCat('Escalas Mayores'); setItem({ id: 'quick', title: `Escala ${SPANISH[root]} ${scaleType}`, steps: notes, hint: '' }); setMode('guiado'); setPracticing(true); resetPractice()
-          }} className="w-full rounded-xl bg-primary p-4 font-bold">▶ Tocar mi escala</button>
+          <button onClick={() => { setCat('Escalas Mayores'); setItem({ id: 'quick', title: `Escala ${SPANISH[root]} ${scaleType}`, steps: notes, hint: '' }); setMode('guiado'); setPracticing(true); resetPractice() }} className="w-full rounded-xl bg-primary p-4 font-bold">▶ Tocar mi escala</button>
           <button onClick={() => setPracticing(true)} className="w-full rounded-xl border-2 border-foreground bg-card p-4 font-bold">👉 Practicar escala</button>
-          <p className="text-center text-sm opacity-70">Practicar te abre: escalas, acordes, intervalos e inversiones. Guiado o Solo, verde / rojo al final.</p>
+          <p className="text-center text-sm opacity-70">Practicar te abre: escalas, acordes, intervalos e inversiones. Guiado o Solo.</p>
         </>
       )}
     </div>
