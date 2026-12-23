@@ -5,12 +5,11 @@ import { LearnScreen } from './screens/learn'
 import { ModuloScreen } from './screens/modulo'
 import { ExamScreen } from './screens/exam'
 import { PianoHub } from './screens/piano-hub'
-import Practice from './components/Practice'
 
 const NAV = [
   { id: 'inicio', label: 'Inicio', icon: '🏠', match: ['inicio'] },
-  { id: 'aprender', label: 'Aprender', icon: '📚', match: ['aprender', 'modulo', 'examen', 'practicar'] },
-  { id: 'piano', label: 'Piano', icon: '🎹', match: ['piano'] },
+  { id: 'aprender', label: 'Aprender', icon: '📚', match: ['aprender', 'modulo', 'examen'] },
+  { id: 'piano', label: 'Piano', icon: '🎹', match: ['piano', 'practicar'] },
   { id: 'perfil', label: 'Perfil', icon: '👤', match: ['perfil'] },
 ]
 
@@ -44,7 +43,7 @@ export function TeoricApp() {
         <h1 className="text-3xl font-extrabold">Aprende piano 🎹</h1>
         <p className="text-sm opacity-70">Teoría, piano, escalas y práctica. Paso a paso.</p>
         <a href="#/teoric/piano" className="rounded-xl bg-primary p-4 font-bold">🎹 Ir al Piano ▶</a>
-        <a href="#/teoric/practicar" className="rounded-xl border-2 border-foreground bg-card p-4 font-bold">🎯 Practicar - Guiado / Solo ▶</a>
+        <a href="#/teoric/piano" className="rounded-xl border-2 border-foreground bg-card p-4 font-bold">🎯 Practicar - Guiado / Solo ▶</a>
         <a href="#/teoric/aprender" className="rounded-xl border-2 border-foreground bg-card p-4 font-bold">📚 Aprender ▶</a>
         <div className="rounded-xl border-2 border-foreground p-4">
           <b>Racha: {progress?.streak || 0} días 🔥</b>
@@ -59,7 +58,7 @@ export function TeoricApp() {
   } else if (route === 'examen') {
     screen = <ExamScreen id={params.id} />
   } else if (route === 'practicar') {
-    screen = <Practice onBack={() => navigate('aprender')} />
+    screen = <PianoHub tab="detector" />
   } else if (route === 'piano') {
     screen = <PianoHub tab="detector" />
   } else if (route === 'perfil') {
