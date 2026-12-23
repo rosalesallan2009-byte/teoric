@@ -1,27 +1,20 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useProgress, touchStreak } from '@/lib/progress'
-import { LearnScreen } from './screens/learn'
-import { ModuloScreen } from './screens/modulo'
-import { ExamScreen } from './screens/exam'
 import { PianoHub } from './screens/piano-hub'
 
 const NAV = [
   { id: 'inicio', label: 'Inicio', icon: '🏠', match: ['inicio'] },
-  { id: 'aprender', label: 'Aprender', icon: '📚', match: ['aprender', 'modulo', 'examen'] },
   { id: 'piano', label: 'Piano', icon: '🎹', match: ['piano', 'practicar'] },
   { id: 'perfil', label: 'Perfil', icon: '👤', match: ['perfil'] },
 ]
 
 export function TeoricApp() {
   const [route, setRoute] = useState('inicio')
-  const [params, setParams] = useState<any>({})
   const progress = useProgress()
 
   const navigate = (path: string) => {
-    const parts = path.split('/')
-    setRoute(parts[0])
-    setParams({ id: parts[1] ? Number(parts[1]) : undefined })
+    setRoute(path.split('/')[0])
     window.scrollTo(0, 0)
   }
 
@@ -41,25 +34,16 @@ export function TeoricApp() {
     screen = (
       <div className="flex flex-col gap-4">
         <h1 className="text-3xl font-extrabold">Aprende piano 🎹</h1>
-        <p className="text-sm opacity-70">Teoría, piano, escalas y práctica. Paso a paso.</p>
+        <p className="text-sm opacity-70">Piano, escalas y práctica.</p>
         <a href="#/teoric/piano" className="rounded-xl bg-primary p-4 font-bold">🎹 Ir al Piano ▶</a>
         <a href="#/teoric/piano" className="rounded-xl border-2 border-foreground bg-card p-4 font-bold">🎯 Practicar - Guiado / Solo ▶</a>
-        <a href="#/teoric/aprender" className="rounded-xl border-2 border-foreground bg-card p-4 font-bold">📚 Aprender ▶</a>
         <div className="rounded-xl border-2 border-foreground p-4">
           <b>Racha: {progress?.streak || 0} días 🔥</b>
           <p className="text-sm">XP: {progress?.xp || 0} • Nivel: {progress?.level || 1}</p>
         </div>
       </div>
     )
-  } else if (route === 'aprender') {
-    screen = <LearnScreen navigate={navigate} progress={progress} />
-  } else if (route === 'modulo') {
-    screen = <ModuloScreen id={params.id} navigate={navigate} />
-  } else if (route === 'examen') {
-    screen = <ExamScreen id={params.id} />
-  } else if (route === 'practicar') {
-    screen = <PianoHub tab="detector" />
-  } else if (route === 'piano') {
+  } else if (route === 'piano' || route === 'practicar') {
     screen = <PianoHub tab="detector" />
   } else if (route === 'perfil') {
     screen = (
@@ -70,6 +54,8 @@ export function TeoricApp() {
         <p>Nivel: {progress?.level || 1}</p>
       </div>
     )
+  } else {
+    screen = <PianoHub tab="detector" />
   }
 
   return (
