@@ -28,7 +28,6 @@ export function LearnScreen() {
     } catch { setBloqueo(true) }
   }, [])
 
-  // Si MODULES viene vacio o roto, no tumbar la pagina
   const modules = Array.isArray(MODULES) ? MODULES : []
   const unlocked = typeof p?.unlocked === 'number' ? p.unlocked : 1
   const best = p?.best ?? {}
@@ -45,6 +44,16 @@ export function LearnScreen() {
   return (
     <>
       <PageHeader title="Niveles y módulos" subtitle={bloqueo ? "Aprueba el examen de cada módulo con 8 o más para desbloquear el siguiente." : "Modo Libre: puedes entrar a cualquier módulo."} />
+
+      {/* TU IDEA: Practicar Guiado / Solo */}
+      <a href={href(`practicar`)} className="flex items-center gap-3 rounded-xl border-2 border-foreground bg-primary px-4 py-4 shadow-block-sm" style={{ marginBottom: 12 }}>
+        <span className="text-2xl">🎯</span>
+        <span className="flex flex-1 flex-col">
+          <span className="font-heading text-lg font-extrabold leading-tight">Practicar - Guiado / Solo</span>
+          <span className="text-sm opacity-90">🎹 Escalas • Acordes • Intervalos • Inversiones • Verde / Rojo</span>
+        </span>
+        <span className="font-extrabold">▶</span>
+      </a>
 
       <a href={href(`juego-oido`)} className="flex items-center gap-3 rounded-xl border-2 border-foreground bg-primary px-4 py-4 shadow-block-sm" style={{marginBottom: 12}}>
         <span className="text-2xl">👂</span>
@@ -77,7 +86,6 @@ export function LearnScreen() {
               const locked = bloqueo ? id > unlocked : false
               const passed = id < unlocked
               const bestNote = best[id]
-              // ARREGLADO: soporta curriculum VIEJO (topics) y NUEVO (concepts)
               const concepts = Array.isArray(m?.concepts) ? m.concepts : Array.isArray(m?.topics) ? m.topics : []
               const content = (
                 <>
