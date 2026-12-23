@@ -1,5 +1,3 @@
-// Genera TODO menos progresiones: escalas y acordes en todas las tonalidades
-
 export type PracticeItem = {
   id: string
   category: string
@@ -22,7 +20,6 @@ function label(n: string) { return DISPLAY[n] || n }
 
 export const PRACTICE: PracticeItem[] = []
 
-// 1. ESCALAS - en las 12 tonalidades
 const ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 
 ROOTS.forEach((r) => {
@@ -53,7 +50,6 @@ ROOTS.forEach((r) => {
   })
 })
 
-// 2. ACORDES - todos los tipos, en las 12 raíces
 ROOTS.forEach((r) => {
   const name = label(r)
   const chords: { suffix: string; title: string; semis: number[]; hint: string }[] = [
@@ -81,7 +77,6 @@ ROOTS.forEach((r) => {
   })
 })
 
-// 3. INTERVALOS - desde cada nota
 ROOTS.forEach((r) => {
   const name = label(r)
   PRACTICE.push({
@@ -101,7 +96,6 @@ ROOTS.forEach((r) => {
   })
 })
 
-// 4. INVERSIONES - para mayor y menor
 ROOTS.forEach((r) => {
   const name = label(r)
   PRACTICE.push({
