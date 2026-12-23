@@ -10,7 +10,8 @@ export default function Practice({ onBack }: { onBack?: () => void }) {
   const [flash, setFlash] = useState<'ok' | 'bad' | ''>('')
   const [finished, setFinished] = useState(false)
 
-  const tap = (note: string) => {
+  const tap = (raw: string) => {
+    const note = raw.replace('2', '')
     if (!item || !mode || finished) return
     if (mode === 'guiado') {
       if (note === item.steps[index]) {
@@ -29,31 +30,26 @@ export default function Practice({ onBack }: { onBack?: () => void }) {
 
   const reset = () => { setIndex(0); setPlayed([]); setFinished(false); setFlash('') }
 
-  // Pantalla 1: categorías
   if (!cat) return (
     <div style={{ padding: 16 }}>
       <button onClick={onBack}>← Volver</button>
       <h2>Practicar</h2>
-      {['Escalas', 'Acordes', 'Intervalos', 'Inversiones', 'Progresiones'].map((c) => (
+      {['Escalas Mayores', 'Escalas Menores', 'Acordes', 'Intervalos', 'Inversiones'].map((c) => (
         <button key={c} onClick={() => setCat(c)} style={{ display: 'block', width: '100%', padding: 14, marginBottom: 8, borderRadius: 12 }}>{c}</button>
       ))}
     </div>
   )
 
-  // Pantalla 2: elige ejercicio
   if (!item) return (
     <div style={{ padding: 16 }}>
       <button onClick={() => setCat(null)}>← Categorías</button>
       <h2>{cat}</h2>
       {PRACTICE.filter((p) => p.category === cat).map((p) => (
-        <button key={p.id} onClick={() => setItem(p)} style={{ display: 'block', width: '100%', padding: 14, marginBottom: 8, borderRadius: 12 }}>
-          {p.title} - {p.hint}
-        </button>
+        <button key={p.id} onClick={() => setItem(p)} style={{ display: 'block', width: '100%', padding: 14, marginBottom: 8, borderRadius: 12 }}>{p.title} - {p.hint}</button>
       ))}
     </div>
   )
 
-  // Pantalla 3: elige modo
   if (!mode) return (
     <div style={{ padding: 16 }}>
       <button onClick={() => setItem(null)}>← Ejercicios</button>
@@ -64,7 +60,6 @@ export default function Practice({ onBack }: { onBack?: () => void }) {
     </div>
   )
 
-  // Pantalla 4: resultado
   if (finished) return (
     <div style={{ padding: 16 }}>
       <h2>Resultado - {item.title}</h2>
@@ -85,7 +80,6 @@ export default function Practice({ onBack }: { onBack?: () => void }) {
     </div>
   )
 
-  // Pantalla 5: tocando
   return (
     <div style={{ padding: 16 }}>
       <button onClick={() => setMode(null)}>← Cambiar modo</button>
@@ -96,12 +90,16 @@ export default function Practice({ onBack }: { onBack?: () => void }) {
       }
       {flash === 'ok' && <p style={{ color: 'green' }}>✅ Bien</p>}
       {flash === 'bad' && <p style={{ color: 'red' }}>❌ Esa no es</p>}
-      <div style={{ display: 'flex', gap: 4, marginTop: 12 }}>
-        {['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C2', 'D2', 'E2', 'F2', 'G2', 'A2'].map((n) => (
-          <button key={n} onPointerDown={(e) => { e.preventDefault(); tap(n) }} style={{ flex: 1, height: 110, background: '#fff', border: '1px solid #000', borderRadius: 8, fontSize: 11 }}>{n}</button>
+
+      <div style={{ position: 'relative', display: 'flex', height: 150, touchAction: 'manipulation', userSelect: 'none' }}>
+        {['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C2'].map((n) => (
+          <button key={n} onPointerDown={(e) => { e.preventDefault(); tap(n) }} style={{ flex: 1, background: '#fff', border: '1px solid #000', borderRadius: '0 0 8px 8px' }}>{n.replace('2', '')}</button>
+        ))}
+        {[{ note: 'C#', left: '10%' }, { note: 'D#', left: '22%' }, { note: 'F#', left: '47%' }, { note: 'G#', left: '60%' }, { note: 'A#', left: '72%' }].map((b) => (
+          <button key={b.note} onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); tap(b.note) }} style={{ position: 'absolute', left: b.left, top: 0, width: '8%', height: 90, background: '#000', color: '#fff', borderRadius: '0 0 6px 6px', zIndex: 2 }} />
         ))}
       </div>
-      {/* Para negras, agrega tus botones de # con el mismo tap() */}
+      <p style={{ fontSize: 12 }}>Negras: C# = Db, D# = Eb, F# = Gb, G# = Ab, A# = Bb</p>
       <p style={{ fontSize: 12 }}>Tocadas: {played.join(' - ') || '-'}</p>
     </div>
   )
