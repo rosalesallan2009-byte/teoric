@@ -1,137 +1,93 @@
 'use client'
-
 import { useEffect, useState } from 'react'
-import { BookOpen,Dices,Home, LayoutGrid, Music, Piano } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { href, useRoute, navigate } from '@/lib/router'
-import { touchStreak } from '@/lib/progress'
-import { HomeScreen } from './screens/home'
+import { useProgress, touchStreak } from '@/lib/progress'
 import { LearnScreen } from './screens/learn'
-import { ModuleScreen } from './screens/module'
+import { ModuloScreen } from './screens/modulo'
 import { ExamScreen } from './screens/exam'
-import { ChordLibrary } from './screens/chord-library'
-import { ChordDetail } from './screens/chord-detail'
-import { ChordGameScreen } from './screens/chord-game'
 import { PianoHub } from './screens/piano-hub'
-import { CircleScreen } from './screens/circle'
-import { TricksScreen } from './screens/tricks'
-import { FaqScreen } from './screens/faq'
-import { MoreScreen } from './screens/more'
-import { ModosScreen } from './screens/ModosScreen'
-import { TeoriaProScreen } from './screens/teoria-pro'
-import { JuegoOidoScreen } from './screens/juego-oido'
-import { BuscadorScreen } from './screens/BuscadorScreen'
 import Practice from './components/Practice'
 
 const NAV = [
-  { to: 'inicio', label: 'Inicio', icon: Home, match: ['inicio'] },
-  { to: 'aprender', label: 'Aprender', icon: BookOpen, match: ['aprender', 'modulo', 'examen', 'practicar'] },
-  { to: 'acordes', label: 'Acordes', icon: Music, match: ['acordes', 'acorde', 'juego-acordes'] },
-  { to: 'piano', label: 'Piano', icon: Piano, match: ['piano', 'hoja'] },
-  { to: 'modos', label: 'Modos', icon: Dices, match: ['modos'] },
-  { to: 'mas', label: 'Más', icon: LayoutGrid, match: ['mas', 'circulo', 'trucos', 'preguntas'] },
+  { id: 'inicio', label: 'Inicio', icon: '🏠', match: ['inicio'] },
+  { id: 'aprender', label: 'Aprender', icon: '📚', match: ['aprender', 'modulo', 'examen', 'practicar'] },
+  { id: 'piano', label: 'Piano', icon: '🎹', match: ['piano'] },
+  { id: 'perfil', label: 'Perfil', icon: '👤', match: ['perfil'] },
 ]
 
 export function TeoricApp() {
-  const { segments, params } = useRoute()
-  const [section = 'inicio', arg] = segments
+  const [route, setRoute] = useState('inicio')
+  const [params, setParams] = useState<any>({})
+  const progress = useProgress()
+
+  const navigate = (path: string) => {
+    const parts = path.split('/')
+    setRoute(parts[0])
+    setParams({ id: parts[1] ? Number(parts[1]) : undefined })
+    window.scrollTo(0, 0)
+  }
 
   useEffect(() => {
     touchStreak()
-    const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement).closest('a[href^="#/"]')
-      if (!a) return
-      e.preventDefault()
-      const to = a.getAttribute('href')!.replace(/^#\/?/, '')
-      navigate(to)
+    const onHash = () => {
+      const h = window.location.hash.replace('#/teoric/', '')
+      if (h) navigate(h)
     }
-    document.addEventListener('click', onClick)
-    return () => document.removeEventListener('click', onClick)
+    window.addEventListener('hashchange', onHash)
+    onHash()
+    return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  let screen: React.ReactNode
-  switch (section) {
-    case 'aprender':
-      screen = <LearnScreen />
-      break
-    case 'practicar':
-      // TU IDEA: Guiado / Solo, verde / rojo, para todo menos progresiones
-      screen = <Practice onBack={() => navigate('aprender')} />
-      break
-    case 'modulo':
-      screen = <ModuleScreen id={Number(arg)} />
-      break
-    case 'examen':
-      screen = <ExamScreen key={arg} id={Number(arg)} />
-      break
-    case 'acordes':
-      screen = <ChordLibrary />
-      break
-    case 'acorde':
-      screen = <ChordDetail key={arg} id={decodeURIComponent(arg ?? '')} />
-      break
-    case 'juego-acordes':
-      screen = <ChordGameScreen />
-      break
-    case 'juego-oido':
-      screen = <JuegoOidoScreen />
-      break
-    case 'piano':
-      screen = <PianoHub tab={arg ?? 'detector'} params={params} />
-      break
-    case 'hoja':
-      screen = <PianoHub tab="hoja" params={params} />
-      break
-    case 'circulo':
-      screen = <CircleScreen />
-      break
-    case 'trucos':
-      screen = <TricksScreen />
-      break
-    case 'preguntas':
-      screen = <FaqScreen />
-      break
-    case 'modos':
-      screen = <ModosScreen />
-      break
-    case 'teoria-pro':
-      screen = <TeoriaProScreen />
-      break
-    case 'buscador':
-      screen = <BuscadorScreen />
-      break
-    case 'mas':
-      screen = <MoreScreen />
-      break
-    default:
-      screen = <HomeScreen />
+  let screen: any = null
+  if (route === 'inicio') {
+    screen = (
+      <div className="flex flex-col gap-4">
+        <h1 className="text-3xl font-extrabold">Aprende piano 🎹</h1>
+        <p className="text-sm opacity-70">Teoría, piano, escalas y práctica. Paso a paso.</p>
+        <a href="#/teoric/piano" className="rounded-xl bg-primary p-4 font-bold">🎹 Ir al Piano ▶</a>
+        <a href="#/teoric/practicar" className="rounded-xl border-2 border-foreground bg-card p-4 font-bold">🎯 Practicar - Guiado / Solo ▶</a>
+        <a href="#/teoric/aprender" className="rounded-xl border-2 border-foreground bg-card p-4 font-bold">📚 Aprender ▶</a>
+        <div className="rounded-xl border-2 border-foreground p-4">
+          <b>Racha: {progress?.streak || 0} días 🔥</b>
+          <p className="text-sm">XP: {progress?.xp || 0} • Nivel: {progress?.level || 1}</p>
+        </div>
+      </div>
+    )
+  } else if (route === 'aprender') {
+    screen = <LearnScreen navigate={navigate} progress={progress} />
+  } else if (route === 'modulo') {
+    screen = <ModuloScreen id={params.id} navigate={navigate} />
+  } else if (route === 'examen') {
+    screen = <ExamScreen id={params.id} />
+  } else if (route === 'practicar') {
+    screen = <Practice onBack={() => navigate('aprender')} />
+  } else if (route === 'piano') {
+    screen = <PianoHub tab="detector" />
+  } else if (route === 'perfil') {
+    screen = (
+      <div className="flex flex-col gap-3">
+        <h1 className="text-2xl font-extrabold">Perfil</h1>
+        <p>Racha: {progress?.streak || 0} días 🔥</p>
+        <p>XP: {progress?.xp || 0}</p>
+        <p>Nivel: {progress?.level || 1}</p>
+      </div>
+    )
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col">
-      <main key={section + (arg ?? '')} className="flex flex-1 flex-col gap-6 px-4 pb-28 pt-4">{screen}</main>
-      <nav aria-label="Menú principal" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-foreground bg-card pb-safe">
-        <ul className="mx-auto flex max-w-xl">
-          {NAV.map((item) => {
-            const active = item.match.includes(section)
-            const Icon = item.icon
+    <div className="pb-24">
+      <div className="mx-auto max-w-md px-4 pt-4">{screen}</div>
+      <nav className="fixed bottom-0 left-0 right-0 border-t-2 border-foreground bg-card">
+        <div className="mx-auto flex max-w-md">
+          {NAV.map((n) => {
+            const active = n.match.includes(route)
             return (
-              <li key={item.to} className="flex-1">
-                <button
-                  type="button"
-                  onClick={() => navigate(item.to)}
-                  aria-current={active ? 'page' : undefined}
-                  className="flex w-full flex-col items-center gap-1 pt-2 text-xs font-semibold"
-                >
-                  <span className={cn('flex h-8 w-12 items-center justify-center rounded-full transition-colors', active ? 'bg-primary ring-2 ring-foreground' : '')}>
-                    <Icon className="size-5" aria-hidden />
-                  </span>
-                  <span className={active ? 'text-foreground' : 'text-muted-foreground'}>{item.label}</span>
-                </button>
-              </li>
+              <a key={n.id} href={`#/teoric/${n.id}`} className={`flex-1 py-3 text-center text-xs font-bold ${active ? 'bg-primary' : ''}`}>
+                <div className="text-xl">{n.icon}</div>
+                {n.label}
+              </a>
             )
           })}
-        </ul>
+        </div>
       </nav>
     </div>
   )
