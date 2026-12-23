@@ -21,10 +21,11 @@ import { ModosScreen } from './screens/ModosScreen'
 import { TeoriaProScreen } from './screens/teoria-pro'
 import { JuegoOidoScreen } from './screens/juego-oido'
 import { BuscadorScreen } from './screens/BuscadorScreen'
+import Practice from './components/Practice'
 
 const NAV = [
   { to: 'inicio', label: 'Inicio', icon: Home, match: ['inicio'] },
-  { to: 'aprender', label: 'Aprender', icon: BookOpen, match: ['aprender', 'modulo', 'examen'] },
+  { to: 'aprender', label: 'Aprender', icon: BookOpen, match: ['aprender', 'modulo', 'examen', 'practicar'] },
   { to: 'acordes', label: 'Acordes', icon: Music, match: ['acordes', 'acorde', 'juego-acordes'] },
   { to: 'piano', label: 'Piano', icon: Piano, match: ['piano', 'hoja'] },
   { to: 'modos', label: 'Modos', icon: Dices, match: ['modos'] },
@@ -52,6 +53,10 @@ export function TeoricApp() {
   switch (section) {
     case 'aprender':
       screen = <LearnScreen />
+      break
+    case 'practicar':
+      // TU IDEA: Guiado / Solo, verde / rojo, para todo menos progresiones
+      screen = <Practice onBack={() => navigate('aprender')} />
       break
     case 'modulo':
       screen = <ModuleScreen id={Number(arg)} />
@@ -93,7 +98,6 @@ export function TeoricApp() {
       screen = <TeoriaProScreen />
       break
     case 'buscador':
-      // 👀 RUTA SECRETA SOLO PARA CREADOR: no está en el menú de abajo, pero sí existe
       screen = <BuscadorScreen />
       break
     case 'mas':
